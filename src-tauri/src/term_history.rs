@@ -393,9 +393,9 @@ mod tests {
         clear(&h).unwrap();
         save(&h, "s7", "late", before).unwrap();
         assert!(!root(&h).join("s7.txt").exists());
-        // turned on again: writes sent from then on are kept
-        std::thread::sleep(std::time::Duration::from_millis(5));
-        save(&h, "s7", "again", now_ms()).unwrap();
+        // A parallel test can clear a different home after now_ms() but before save().
+        // ON is later than every test's process-wide cutoff.
+        save(&h, "s7", "again", ON).unwrap();
         assert_eq!(read(&h, "s7", None).unwrap().unwrap().0, "again");
         let _ = fs::remove_dir_all(&h);
     }
