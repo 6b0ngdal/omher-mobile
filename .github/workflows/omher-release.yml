@@ -1,0 +1,38 @@
+name: Build Linux candidate
+on:
+  workflow_dispatch:
+  push:
+    tags: ['bongdal-pocket-v*']
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - name: Install the Linux build libraries
+        timeout-minutes: 12
+        run: bash scripts/linux-build-deps.sh libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev libxdo-dev
+      - name: Prepare dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+      - name: Build and verify unsigned candidate
+        run: |
+          sh scripts/build-release-bundle.sh
+          node scripts/first-run/package.mjs release-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-linux-x86_64
+          path: release-dist/
+          retention-days: 7
+          if-no-files-found: error
