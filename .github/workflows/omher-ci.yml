@@ -1,4 +1,4 @@
-name: Pocket checks
+name: OMHER Mobile checks
 on:
   push:
     branches: [main]

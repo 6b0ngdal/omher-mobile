@@ -4,9 +4,20 @@
   <defs>
     <linearGradient id="rainbow"><stop stop-color="#b782ed"/><stop offset=".28" stop-color="#fa80ab"/><stop offset=".55" stop-color="#f59d68"/><stop offset=".8" stop-color="#e8b743"/><stop offset="1" stop-color="#a5cc57"/></linearGradient>
     <filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-opacity=".2"/></filter>
+    <path id="type" d="M1 0h5v1h1v5H6v1H1V6H0V1h1zm1 2v3h3V2z
+      M8 7V0h2v1h1v1h1V1h1V0h2v7h-2V3h-1v1h-1V3h-1v4z
+      M16 0h2v3h3V0h2v7h-2V5h-3v2h-2z M24 0h6v2h-4v1h3v1h-3v1h4v2h-6z
+      M31 0h6v1h1v3h-2v1h1v1h1v1h-3V6h-1V5h-1v2h-2zm2 2v1h3V2z
+      M42 7V0h2v1h1v1h1V1h1V0h2v7h-2V3h-1v1h-1V3h-1v4z
+      M51 0h5v1h1v5h-1v1h-5V6h-1V1h1zm1 2v3h3V2z
+      M58 0h6v1h1v2h-1v1h1v2h-1v1h-6zm2 2v1h3V2zm0 2v1h3V4z
+      M66 0h2v7h-2z M69 0h2v5h4v2h-6z M76 0h6v2h-4v1h3v1h-3v1h4v2h-6z"/>
     <path id="wing" d="M141 160C119 148 105 130 93 98c13 10 29 15 46 17l8 13-27-9c6 8 15 13 27 17l4 10-25-10c5 7 11 11 19 15z"/>
   </defs>
-  <text x="180" y="36" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="32" fill="url(#rainbow)">OMHER Mobile</text>
+  <g transform="translate(36.5 8) scale(3.5)" fill-rule="evenodd">
+    <use href="#type" x=".35" y=".75" fill="#674977" opacity=".55"/>
+    <use href="#type" fill="url(#rainbow)"/>
+  </g>
   <rect x="82" y="61" width="196" height="196" rx="45" fill="white" stroke="#ddd" filter="url(#lift)"/>
   <g fill="#09090c">
     <use href="#wing"/><use href="#wing" transform="translate(360) scale(-1 1)"/>
