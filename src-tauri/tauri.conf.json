@@ -3,7 +3,7 @@
   "productName": "bongdal-pocket",
   "mainBinaryName": "bongdal-pocket",
   "version": "1.0.0",
-  "identifier": "io.github.6b0ngdal.bongdal-pocket",
+  "identifier": "io.github.user6b0ngdal.bongdalpocket",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:5207",

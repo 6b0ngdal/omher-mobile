@@ -121,7 +121,9 @@ describe("installing omher on a phone", () => {
     expect(conf.productName).toBe("bongdal-pocket");
     expect(conf.mainBinaryName).toBe("bongdal-pocket");
     expect(cargo).toMatch(/^\[package\]\r?\nname = "bongdal-pocket"$/m);
-    expect(conf.identifier).toBe("io.github.6b0ngdal.bongdal-pocket");
+    // Linux single-instance uses this identifier for its D-Bus service and object path.
+    for (const component of conf.identifier.split(".")) expect(component).toMatch(/^[A-Za-z_][A-Za-z0-9_]*$/);
+    expect(conf.identifier).toBe("io.github.user6b0ngdal.bongdalpocket");
     expect(conf.app.windows[0].title).toBe(APP_NAME);
   });
 
