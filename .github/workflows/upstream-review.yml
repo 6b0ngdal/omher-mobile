@@ -1,0 +1,24 @@
+name: Review upstream changes
+on:
+  schedule:
+    - cron: '17 1 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Summarize upstream files without running upstream code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/compare/main...rlaope:main" > "$RUNNER_TEMP/changes.json"
+          {
+            echo '## Oh My Hermes changes for review'
+            jq -r '"[Review \(.ahead_by) upstream commits](\(.html_url))"' "$RUNNER_TEMP/changes.json"
+            echo 'Review apps/omher changes against the mobile root. Keep unrelated upstream components out of the phone bundle.'
+            jq -r '.files[] | "    " + .filename' "$RUNNER_TEMP/changes.json"
+          } >> "$GITHUB_STEP_SUMMARY"
