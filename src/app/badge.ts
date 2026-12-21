@@ -29,7 +29,7 @@ export function useAsksBadge(): void {
   const n = badgeCount(selectAsks(s).length + selectUnreadTotal(s) + bots + terms + blocked);
   useEffect(() => {
     if (typeof document !== "undefined") {
-      const baseTitle = phonePage() ? "Bongdal Pocket" : "omher";
+      const baseTitle = phonePage() ? "OMHER Mobile" : "omher";
       document.title = n > 0 ? `(${n}) ${baseTitle}` : baseTitle;
     }
     // an installed phone app shows the count on its own icon (the server's Dock is not the phone's)

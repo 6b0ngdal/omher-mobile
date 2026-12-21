@@ -1034,7 +1034,7 @@ mod tests {
 
     #[test]
     fn linux_opt_server_binary_stays_manual_and_never_self_updates() {
-        // An Bongdal Pocket server install under /opt/omher-remote/bin/bongdal-pocket is not an AppImage bundle,
+        // An OMHER Mobile server install under /opt/omher-remote/bin/omher-mobile is not an AppImage bundle,
         // so updates::mode must stay Manual (no background download or overwrite with upstream desktop).
         assert_eq!(mode(Os::Linux, None, false, false, false), Mode::Manual);
         assert_eq!(mode(Os::Linux, None, true, true, false), Mode::Manual);

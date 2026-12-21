@@ -2,7 +2,7 @@ name: Build Linux candidate
 on:
   workflow_dispatch:
   push:
-    tags: ['bongdal-pocket-v*']
+    tags: ['omher-mobile-v*']
 permissions:
   contents: read
 jobs:

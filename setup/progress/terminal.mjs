@@ -12,7 +12,7 @@ export function showTerminal(progress, { input, output = process.stdout } = {}) 
   function draw() {
     const card = progress.read();
     if (!card) return;
-    const rows = ["Bongdal Pocket", "", ...card.lines, "",
+    const rows = ["OMHER Mobile", "", ...card.lines, "",
       expanded ? "H Hide history   J/K Scroll   Q Close" : "H Show history   Q Close"];
     if (expanded) {
       offset = Math.min(offset, Math.max(0, card.history.length - capacity()));

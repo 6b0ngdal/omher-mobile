@@ -11,7 +11,7 @@ import { startServer } from "./server.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.join(HERE, "..");
-const APP_NAME = "Bongdal Pocket";
+const APP_NAME = "OMHER Mobile";
 const DESKTOP_HEAD = '<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>omher</title></head>';
 
 let cleanup = [];
@@ -113,17 +113,17 @@ describe("installing omher on a phone", () => {
     if (fs.existsSync(built)) expect(fs.readFileSync(built, "utf8")).not.toMatch(/manifest|apple-mobile|serviceWorker/);
   });
 
-  it("separates Bongdal Pocket app identity, binary and space-free product name from desktop omher", () => {
+  it("separates OMHER Mobile app identity, binary and space-free product name from desktop omher", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(APP, "package.json"), "utf8"));
     const conf = JSON.parse(fs.readFileSync(path.join(APP, "src-tauri", "tauri.conf.json"), "utf8"));
     const cargo = fs.readFileSync(path.join(APP, "src-tauri", "Cargo.toml"), "utf8");
-    expect(pkg.name).toBe("bongdal-pocket");
-    expect(conf.productName).toBe("bongdal-pocket");
-    expect(conf.mainBinaryName).toBe("bongdal-pocket");
-    expect(cargo).toMatch(/^\[package\]\r?\nname = "bongdal-pocket"$/m);
+    expect(pkg.name).toBe("omher-mobile");
+    expect(conf.productName).toBe("omher-mobile");
+    expect(conf.mainBinaryName).toBe("omher-mobile");
+    expect(cargo).toMatch(/^\[package\]\r?\nname = "omher-mobile"$/m);
     // Linux single-instance uses this identifier for its D-Bus service and object path.
     for (const component of conf.identifier.split(".")) expect(component).toMatch(/^[A-Za-z_][A-Za-z0-9_]*$/);
-    expect(conf.identifier).toBe("io.github.user6b0ngdal.bongdalpocket");
+    expect(conf.identifier).toBe("io.github.user6b0ngdal.omhermobile");
     expect(conf.app.windows[0].title).toBe(APP_NAME);
   });
 

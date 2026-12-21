@@ -83,7 +83,7 @@ test("the dialog shows the exact text; unticking a line takes it out of the addr
   await expect(dlg).toContainText("sends the selected text to GitHub");
   expect(opened).toEqual([]);
   const body = page.getByTestId("report-body");
-  await expect(body).toContainText("- Bongdal Pocket 1.2.4");
+  await expect(body).toContainText("- OMHER Mobile 1.2.4");
   await expect(body).toContainText("- macOS 15.6 (aarch64)");
   await expect(body).toContainText("- Display language: en");
   await expect(body).toContainText("- Runs: on this computer");
@@ -101,7 +101,7 @@ test("the dialog shows the exact text; unticking a line takes it out of the addr
   await expect(dlg).toHaveCount(0);
   expect(opened).toHaveLength(1);
   const url = opened[0]!;
-  expect(url.startsWith("https://github.com/6b0ngdal/bongdal-pocket/issues/new?title=Bongdal%20Pocket%3A%20&body=")).toBe(true);
+  expect(url.startsWith("https://github.com/6b0ngdal/omher-mobile/issues/new?title=OMHER%20Mobile%3A%20&body=")).toBe(true);
   expect(url.endsWith("&labels=bug")).toBe(true);
   expect(bodyOf(url)).toBe(shown);
   expect(bodyOf(url)).not.toContain("Display language");
@@ -165,7 +165,7 @@ test("private values reach neither the shown text nor the address, with the trac
   }
   expect(bodyOf(url)).toBe(shown);
   // what passed its check is still there
-  expect(shown).toContain("- Bongdal Pocket 1.2.4");
+  expect(shown).toContain("- OMHER Mobile 1.2.4");
   expect(shown).toContain("- macOS 15.6\n");
 });
 

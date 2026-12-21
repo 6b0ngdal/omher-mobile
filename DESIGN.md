@@ -1,4 +1,4 @@
-# Contribute to the Bongdal Pocket phone view
+# Contribute to the OMHER Mobile phone view
 
 Start with one task, such as reopening a chat after a disconnect. Capture the same state at 390px, 699px and 700px. The first two use `.window.narrow`; the last is a desktop control. A narrow window is not proof of touch input, a phone connection or permission to run a command. Keep those conditions separate.
 

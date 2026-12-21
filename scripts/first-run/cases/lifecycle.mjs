@@ -27,9 +27,9 @@ export function bundle(platform, version) {
   const { arch, platform: os } = platforms[platform];
   const target = os === "darwin" ? platform : os === "win32" ? "windows-x64" : `linux-${arch}`;
   const suffix = os === "linux" ? `linux-${arch === "x64" ? "x86_64" : arch}.tar.gz` : `${target}.zip`;
-  const name = `bongdal-pocket-${version}-${suffix}`;
+  const name = `omher-mobile-${version}-${suffix}`;
   const bytes = Buffer.from(`fixture:${target}:${version}`);
-  const tag = `bongdal-pocket-v${version}`;
+  const tag = `omher-mobile-v${version}`;
   const assets = publish(tag, [{ target, name, bytes }]);
   pages[0] = { repository: fixtureRepository, page: 1, next: null,
     releases: [{ tag, draft: false, prerelease: false, assets }] };
@@ -67,7 +67,7 @@ export function scenario(ctx, target) {
   });
   function check(version) {
     const changed = differences(baseline, snapshot(dir)).filter(path =>
-      !/^users\/u1\/\.(mobile-lifecycle-fixture|bongdal-pocket-setup-fixture)(\/|$)/.test(path));
+      !/^users\/u1\/\.(mobile-lifecycle-fixture|omher-mobile-setup-fixture)(\/|$)/.test(path));
     assert.deepEqual(changed, [], `${target}: changed work, settings or identity`);
     const read = name => JSON.parse(fs.readFileSync(join(store, name), "utf8"));
     if (!version) {

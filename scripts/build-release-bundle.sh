@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds a standalone Linux x86_64 release bundle for Bongdal Pocket so users can install
+# Builds a standalone Linux x86_64 release bundle for OMHER Mobile so users can install
 # remote web mode without Rust, Node dev dependencies, or a source checkout.
 #
 # Usage:
@@ -56,18 +56,18 @@ const rust = fs.readFileSync("src-tauri/Cargo.toml", "utf8").match(/^version *= 
 const changelog = fs.readFileSync("CHANGELOG.md", "utf8");
 const escaped = typeof version === "string" ? version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "";
 const hasChangelog = Boolean(escaped) && new RegExp(`^## \\[${escaped}\\](?:\\s|$)`, "m").test(changelog);
-if (require("./package.json").name !== "bongdal-pocket" ||
+if (require("./package.json").name !== "omher-mobile" ||
     typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(version) ||
     version !== config.version || version !== rust || !hasChangelog ||
-    config.productName !== "bongdal-pocket" || (config.mainBinaryName ?? config.productName) !== "bongdal-pocket") {
+    config.productName !== "omher-mobile" || (config.mainBinaryName ?? config.productName) !== "omher-mobile") {
   console.error("inconsistent product name, version, or changelog entry");
   process.exit(2);
 }
 console.log(version);
 NODE
 )
-PRODUCT_NAME=bongdal-pocket
-BUNDLE_NAME="bongdal-pocket-${VERSION}-linux-x86_64"
+PRODUCT_NAME=omher-mobile
+BUNDLE_NAME="omher-mobile-${VERSION}-linux-x86_64"
 ARCHIVE="$BUNDLE_NAME.tar.gz"
 for file in "$OUT_DIR/$ARCHIVE" "$OUT_DIR/SHA256SUMS.txt"; do
   if [ -e "$file" ] || [ -L "$file" ]; then echo "refusing to overwrite $file" >&2; exit 2; fi
@@ -75,7 +75,7 @@ done
 STAGE=$(mktemp -d "$OUT_DIR/.omher-bundle-XXXXXXXX")
 trap 'rm -rf -- "$STAGE"' EXIT
 trap 'exit 1' HUP INT TERM
-BIN="$ROOT/src-tauri/target/release/bongdal-pocket"
+BIN="$ROOT/src-tauri/target/release/omher-mobile"
 if [ "$SKIP_BUILD" -eq 0 ]; then
   export PATH="$HOME/.cargo/bin:$PATH"
   export COREPACK_ENABLE_NETWORK=0
@@ -111,7 +111,7 @@ const [bin, skip, log, rootDir, cargoHome, rustupHome] = process.argv.slice(2);
 function fail(message) { console.error(message); process.exit(2); }
 if (skip === "0") {
   const built = fs.readFileSync(log, "utf8").trim().split("\n").map(line => JSON.parse(line))
-    .filter(row => row.reason === "compiler-artifact" && row.target?.kind.includes("bin") && row.target.name === "bongdal-pocket");
+    .filter(row => row.reason === "compiler-artifact" && row.target?.kind.includes("bin") && row.target.name === "omher-mobile");
   if (built.length !== 1 || built[0].executable !== bin) fail("unexpected cargo output path");
 }
 const program = fs.lstatSync(bin);
@@ -164,7 +164,7 @@ install -d -m 0755 \
   "$BDIR/lib/omher/bridge" \
   "$BDIR/remote/pwa"
 
-install -m 0755 "$BIN" "$BDIR/bin/bongdal-pocket"
+install -m 0755 "$BIN" "$BDIR/bin/omher-mobile"
 install -m 0644 "$ROOT/bridge/omher_bridge.py" "$BDIR/lib/omher/bridge/omher_bridge.py"
 if [ "$PRODUCT_NAME" != "omher" ]; then
   install -d -m 0755 "$BDIR/lib/$PRODUCT_NAME/bridge"
@@ -184,7 +184,7 @@ done
 node -e '
 const fs = require("fs");
 const [version, productName, outPath] = process.argv.slice(1);
-fs.writeFileSync(outPath, JSON.stringify({ name: "bongdal-pocket", productName, private: true, version }, null, 2) + "\n");
+fs.writeFileSync(outPath, JSON.stringify({ name: "omher-mobile", productName, private: true, version }, null, 2) + "\n");
 ' "$VERSION" "$PRODUCT_NAME" "$BDIR/package.json"
 chmod 0644 "$BDIR/package.json"
 

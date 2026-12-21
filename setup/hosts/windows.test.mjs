@@ -16,13 +16,13 @@ function makeSignedFixturePkg() {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
   const pin = publicKey.export({ format: "jwk" }).x;
   const files = {
-    "bin/bongdal-pocket.exe": "fixture-exe-1.10.0",
+    "bin/omher-mobile.exe": "fixture-exe-1.10.0",
     "dist/index.html": "<html>ok</html>",
   };
   const payloadSha256 = createWindowsPayloadDigest(files);
   const publisher = "OMHER Fixture Test Publisher";
   const body = Buffer.from(JSON.stringify({
-    product: "bongdal-pocket",
+    product: "omher-mobile",
     target: "windows-x64",
     arch: "x64",
     scope: "per-user",
@@ -33,7 +33,7 @@ function makeSignedFixturePkg() {
   return {
     trust: { pin, expectedPublisher: publisher },
     pkg: {
-      product: "bongdal-pocket",
+      product: "omher-mobile",
       target: "windows-x64",
       arch: "x64",
       scope: "per-user",
@@ -98,7 +98,7 @@ test("preflightWindows validates Korean/space user path, signed package, and kee
   assert.equal(res.supported, false);
   assert.equal(res.liveEnabled, false);
   assert.equal(res.reason, "live-unverified");
-  assert.equal(res.installPath, "C:\\Users\\김 철수\\AppData\\Local\\Bongdal Pocket");
+  assert.equal(res.installPath, "C:\\Users\\김 철수\\AppData\\Local\\OMHER Mobile");
   assert.equal(res.autostart.hive, "HKCU");
   assert.equal(res.autostart.trigger, "user-logon");
   assert.equal(res.firewall.firewallScope, "loopback-only");
@@ -142,7 +142,7 @@ test("preflightWindows requires explicit read/write isolation mounts when routed
     user: "김 철수",
     mode: "fixture",
     isolation: {
-      guestHome: "/home/bongdal-pocket",
+      guestHome: "/home/omher-mobile",
       readOnlyPaths: [{ windowsPath: "C:\\Users\\김 철수\\AppData\\Local\\OMHER Config", guestPath: "/workspace/config" }],
       readWritePaths: [{ windowsPath: "C:\\Users\\김 철수\\Documents\\작업 폴더", guestPath: "/workspace/work" }],
     },

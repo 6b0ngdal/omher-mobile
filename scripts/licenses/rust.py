@@ -76,7 +76,7 @@ def main():
         row = dict(name=key[0], version=key[1], scope=scope)
         rows.append(row)
         if "source" not in pkg:
-            if key[0] != "bongdal-pocket":
+            if key[0] != "omher-mobile":
                 raise ValueError(key)
             row["scope"] = "project"
             continue

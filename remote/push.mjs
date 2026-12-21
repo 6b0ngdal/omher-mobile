@@ -1,5 +1,5 @@
 // Self-hosted Web Push (RFC 8030 / RFC 8291 aes128gcm / RFC 8292 VAPID ES256) and opt-in
-// external alert fan-out for Bongdal Pocket remote web mode. Node built-ins only (zero npm deps).
+// external alert fan-out for OMHER Mobile remote web mode. Node built-ins only (zero npm deps).
 import crypto from "node:crypto";
 import dns from "node:dns";
 import fs from "node:fs";
@@ -56,7 +56,7 @@ const COPY = {
     waiting: "Waiting for your response.",
     finished: "Task completed.",
     failed: "The turn failed.",
-    testTitle: "Bongdal Pocket test push",
+    testTitle: "OMHER Mobile test push",
     testBody: "Closed-app notifications are active on this device.",
   },
   ko: {
@@ -71,7 +71,7 @@ const COPY = {
     waiting: "응답을 기다리고 있어요.",
     finished: "작업이 완료됐어요.",
     failed: "요청이 실패했어요.",
-    testTitle: "Bongdal Pocket 테스트 알림",
+    testTitle: "OMHER Mobile 테스트 알림",
     testBody: "앱이 닫혀 있어도 이 기기에서 알림을 받을 수 있어요.",
   },
   ja: {
@@ -86,7 +86,7 @@ const COPY = {
     waiting: "応答を待っています。",
     finished: "作業が完了しました。",
     failed: "ターンが失敗しました。",
-    testTitle: "Bongdal Pocket テスト通知",
+    testTitle: "OMHER Mobile テスト通知",
     testBody: "アプリを閉じていてもこの端末で通知を受け取れます。",
   },
   zh: {
@@ -101,7 +101,7 @@ const COPY = {
     waiting: "正在等待你的回复。",
     finished: "任务已完成。",
     failed: "本次回复失败了。",
-    testTitle: "Bongdal Pocket 测试推送",
+    testTitle: "OMHER Mobile 测试推送",
     testBody: "应用关闭时此设备也能收到通知。",
   },
 };
@@ -531,7 +531,7 @@ export function decryptWebPushPayload(ciphertext, uaPrivateKey, authSecretRaw) {
 // ---- External Alert Fan-Out Formatting ----
 
 function formatWebhookRequest(target, note) {
-  const title = String(note.title || "Bongdal Pocket");
+  const title = String(note.title || "OMHER Mobile");
   const body = String(note.body || "");
   const line = body ? `${title}\n${body}` : title;
   if (target.kind === "telegram") {
@@ -571,7 +571,7 @@ function formatWebhookRequest(target, note) {
   return {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      source: "bongdal-pocket",
+      source: "omher-mobile",
       kind: note.kind,
       title,
       body,
@@ -1104,7 +1104,7 @@ export function createPushService({
     const results = await Promise.all(currentSubs.map((sub) => {
       const lang = VALID_LANGS.has(sub.lang) ? sub.lang : config.lang;
       const localized = localizeNote(sub.details || note.test ? note : {
-        kind: note.kind, who: "Bongdal Pocket",
+        kind: note.kind, who: "OMHER Mobile",
       }, lang);
       const actions = [];
       let actionToken = null;
@@ -1133,7 +1133,7 @@ export function createPushService({
       };
       return sendWebPushRaw(sub, payload);
     }));
-    const hookNote = note.test ? note : { kind: note.kind, who: "Bongdal Pocket" };
+    const hookNote = note.test ? note : { kind: note.kind, who: "OMHER Mobile" };
     const webhookResults = inflight.cancelled || note.skipWebhooks || (!note.test && !enabledFor(note))
       ? [] : await fanOutWebhooks(localizeNote(hookNote, config.lang));
     if (inflightDispatches.get(tag) === inflight) inflightDispatches.delete(tag);

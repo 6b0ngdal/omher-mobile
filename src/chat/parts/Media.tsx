@@ -364,7 +364,7 @@ function FileCard({ bot, file }: { bot: string; file: MediaFile }) {
   // a file on another computer (a bot over SSH) has no path here to open: only its name and size show
   // (on a server, rule 47, every bot's file is there)
   if (file.remote || remoteOnly()) return <FileRow name={file.name} size={file.size} title={t("peer.fileThere")} testId="media-file" />;
-  // Bongdal Pocket: opening it would open it on the server's screen; the phone saves its bytes instead
+  // OMHER Mobile: opening it would open it on the server's screen; the phone saves its bytes instead
   if (phonePage())
     return (
       <FileRow name={file.name} size={file.size} title={file.path} testId="media-file">

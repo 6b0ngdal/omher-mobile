@@ -49,7 +49,7 @@ test("gates report in guide order and change nothing", async t => {
   const fixture = pc(t);
   const before = snapshot(fixture.dir);
   // Several problems at once: the earliest step in the guide wins.
-  const both = await fixture.ask(latest, { guide: "bongdal-pocket-install-agent/0", tool: { ...tool, onTarget: false } });
+  const both = await fixture.ask(latest, { guide: "omher-mobile-install-agent/0", tool: { ...tool, onTarget: false } });
   assert.deepEqual(shape(both), ["guide", "user", "guide-unread", "read-guide"]);
   const cases = [
     [{ tool: { ...tool, onTarget: false }, answers: { token: "x" } }, "pc", "read-only-tool"],
@@ -133,7 +133,7 @@ test("a handover leaves the card waiting on the person, and the next agent resum
     ["user", "Prepare tools · Your turn", "Repeat setup with an AI outside Mobile", "", "0/5 checked"]);
   fixture.check(older);
   // A card opened after the handover reconstructs the same pause from the saved event alone, without re-sending a request.
-  const saved = JSON.parse(fs.readFileSync(join(fixture.request.home, ".bongdal-pocket-setup-fixture/checkpoint"), "utf8")).data.event;
+  const saved = JSON.parse(fs.readFileSync(join(fixture.request.home, ".omher-mobile-setup-fixture/checkpoint"), "utf8")).data.event;
   assert.deepEqual(saved, handover.setup.event);
   const reopened = createProgress();
   reopened.update({ event: saved });

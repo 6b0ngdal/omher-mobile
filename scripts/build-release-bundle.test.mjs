@@ -13,8 +13,8 @@ afterEach(() => {
   for (const root of temporary.splice(0)) fs.rmSync(root, { force: true, recursive: true });
 });
 
-const archive = "bongdal-pocket-1.0.0-linux-x86_64.tar.gz";
-const binary = "src-tauri/target/release/bongdal-pocket";
+const archive = "omher-mobile-1.0.0-linux-x86_64.tar.gz";
+const binary = "src-tauri/target/release/omher-mobile";
 const installer = "remote/install-service.sh";
 const entry = "dist/assets/index-Abcd1234.js";
 
@@ -54,9 +54,9 @@ function fixture() {
     "dist/her/nous.vrm", "dist/assets/pdfjs-1.0/cmaps/test.bcmap",
     "remote/server.mjs", "remote/relay.mjs", "remote/access.mjs", "remote/push.mjs",
     "remote/wire.js", "remote/phone.js"]) write(file, "fixture\n");
-  write("package.json", JSON.stringify({ name: "bongdal-pocket", version: "1.0.0" }));
-  write("src-tauri/tauri.conf.json", JSON.stringify({ productName: "bongdal-pocket", version: "1.0.0" }));
-  write("src-tauri/Cargo.toml", '[package]\nname = "bongdal-pocket"\nversion = "1.0.0"\n');
+  write("package.json", JSON.stringify({ name: "omher-mobile", version: "1.0.0" }));
+  write("src-tauri/tauri.conf.json", JSON.stringify({ productName: "omher-mobile", version: "1.0.0" }));
+  write("src-tauri/Cargo.toml", '[package]\nname = "omher-mobile"\nversion = "1.0.0"\n');
   write(binary, fs.readFileSync("/bin/true"), 0o755);
   write("tools/pnpm", "#!/bin/sh\nexit 8\n", 0o755);
   write("node_modules/typescript/bin/tsc", `
@@ -82,8 +82,8 @@ done
 [ "$offline" -eq 1 ] || exit 11
 printf '%s' "\${CARGO_ENCODED_RUSTFLAGS:-}" > cargo-encoded-rustflags.txt
 mkdir -p "$target/release"
-cp /bin/false "$target/release/bongdal-pocket"
-printf '{"reason":"compiler-artifact","target":{"name":"bongdal-pocket","kind":["bin"]},"executable":"%s/release/bongdal-pocket"}\\n' "$target"
+cp /bin/false "$target/release/omher-mobile"
+printf '{"reason":"compiler-artifact","target":{"name":"omher-mobile","kind":["bin"]},"executable":"%s/release/omher-mobile"}\\n' "$target"
 `, 0o755);
   const run = (...args) => spawnSync("sh", ["scripts/build-release-bundle.sh", ...args, "publication"], {
     cwd: root, encoding: "utf8", env: {
@@ -106,7 +106,7 @@ describe.skipIf(process.platform !== "linux" || process.arch !== "x64")("Linux r
     const packaged = file => local("publication/" + archive.slice(0, -7) + "/" + file);
     expect(JSON.parse(fs.readFileSync(packaged("dist/third-party-licenses.json"), "utf8")))
       .toContainEqual(expect.objectContaining({ name: "katex", text: "Synthetic katex license" }));
-    expect(fs.readFileSync(packaged("bin/bongdal-pocket")).equals(fs.readFileSync("/bin/false"))).toBe(true);
+    expect(fs.readFileSync(packaged("bin/omher-mobile")).equals(fs.readFileSync("/bin/false"))).toBe(true);
     expect(fs.readFileSync(packaged(installer)).equals(fs.readFileSync(path.join(repo, installer)))).toBe(true);
     const links = fs.readFileSync(packaged("README.md"), "utf8").matchAll(/\]\(([^):#\s]+)\)/g);
     for (const [, file] of links) expect(fs.existsSync(packaged(file)), file).toBe(true);
@@ -120,7 +120,7 @@ describe.skipIf(process.platform !== "linux" || process.arch !== "x64")("Linux r
       "dist/assets/pdfjs-1.0/cmaps/test.bcmap"]) {
       expect(fs.readFileSync(packaged(file)).equals(fs.readFileSync(local(file))), file).toBe(true);
     }
-    for (const entry of ["bin/bongdal-pocket", installer, "setup/bootstrap.sh"]) {
+    for (const entry of ["bin/omher-mobile", installer, "setup/bootstrap.sh"]) {
       expect(fs.statSync(packaged(entry)).mode & 0o111).toBe(0o111);
     }
     for (const file of ["setup/run.test.mjs", "setup/hosts/probes/fixture-bridge.mjs", "scripts/first-run/catalog.mjs",
@@ -169,8 +169,8 @@ describe.skipIf(process.platform !== "linux" || process.arch !== "x64")("Linux r
         fs.utimesSync(local(name), 1, 1);
       }
       if (issue === "missing notice") fs.unlinkSync(local("THIRD_PARTY_NOTICES.md"));
-      if (issue === "version") write("package.json", JSON.stringify({ name: "bongdal-pocket", version: "2.0.0" }));
-      if (issue === "changelog version") write("CHANGELOG.md", "# Bongdal Pocket changes\n\n## [0.9.0] - Old\n");
+      if (issue === "version") write("package.json", JSON.stringify({ name: "omher-mobile", version: "2.0.0" }));
+      if (issue === "changelog version") write("CHANGELOG.md", "# OMHER Mobile changes\n\n## [0.9.0] - Old\n");
       if (issue === "private file") write("dist/.env", "fixture");
       if (issue === "sourcemap") write("dist/assets/index-Abcd1234.js.map", "{}");
       if (issue === "wrong executable") write(binary, "wrong executable\n", 0o755);

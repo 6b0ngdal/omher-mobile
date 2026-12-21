@@ -35,7 +35,7 @@ function makeSigner() {
 
 function makeSignedPackage(signer, overrides = {}) {
   const files = overrides.files ?? {
-    "bin/bongdal-pocket.exe": "fixture-win-exe-1.10.0",
+    "bin/omher-mobile.exe": "fixture-win-exe-1.10.0",
     "dist/index.html": "<html>mobile 1.10.0</html>",
     "remote/server.mjs": "// fixture server",
   };
@@ -76,20 +76,20 @@ function tempScratch(t) {
 }
 
 test("Korean and space user paths pass while system scope, traversal, and other-user paths fail", () => {
-  const good = validateWindowsUserPath("C:\\Users\\김 철수\\AppData\\Local\\Bongdal Pocket\\current\\bin\\bongdal-pocket.exe", "김 철수");
-  assert.equal(good, "C:\\Users\\김 철수\\AppData\\Local\\Bongdal Pocket\\current\\bin\\bongdal-pocket.exe");
+  const good = validateWindowsUserPath("C:\\Users\\김 철수\\AppData\\Local\\OMHER Mobile\\current\\bin\\omher-mobile.exe", "김 철수");
+  assert.equal(good, "C:\\Users\\김 철수\\AppData\\Local\\OMHER Mobile\\current\\bin\\omher-mobile.exe");
   const cmd = quoteWindowsCommandPath(good, ["--user-logon", "--dir", "내 작업"]);
-  assert.equal(cmd, '"C:\\Users\\김 철수\\AppData\\Local\\Bongdal Pocket\\current\\bin\\bongdal-pocket.exe" --user-logon --dir "내 작업"');
+  assert.equal(cmd, '"C:\\Users\\김 철수\\AppData\\Local\\OMHER Mobile\\current\\bin\\omher-mobile.exe" --user-logon --dir "내 작업"');
 
   for (const [badPath, user, expectedCode] of [
-    ["C:\\Program Files\\Bongdal Pocket\\bongdal-pocket.exe", "김 철수", "system-scope-forbidden"],
-    ["C:\\ProgramData\\Bongdal Pocket\\bongdal-pocket.exe", "김 철수", "system-scope-forbidden"],
-    ["\\\\server\\share\\bongdal-pocket.exe", "김 철수", "non-local-windows-path"],
-    ["C:\\Users\\김 철수\\..\\다른사람\\bongdal-pocket.exe", "김 철수", "path-traversal"],
-    ["C:\\Users\\다른 사람\\AppData\\Local\\Bongdal Pocket\\bongdal-pocket.exe", "김 철수", "other-user-path"],
-    ["C:\\Temp\\Users\\김 철수\\AppData\\Local\\Bongdal Pocket\\bongdal-pocket.exe", "김 철수", "other-user-path"],
-    ["C:\\Users\\다른 사람\\Users\\김 철수\\AppData\\Local\\Bongdal Pocket\\bongdal-pocket.exe", "김 철수", "other-user-path"],
-    ["C:\\Users\\김 철수\\AppData\\Local\\CON\\bongdal-pocket.exe", "김 철수", "reserved-device-name"],
+    ["C:\\Program Files\\OMHER Mobile\\omher-mobile.exe", "김 철수", "system-scope-forbidden"],
+    ["C:\\ProgramData\\OMHER Mobile\\omher-mobile.exe", "김 철수", "system-scope-forbidden"],
+    ["\\\\server\\share\\omher-mobile.exe", "김 철수", "non-local-windows-path"],
+    ["C:\\Users\\김 철수\\..\\다른사람\\omher-mobile.exe", "김 철수", "path-traversal"],
+    ["C:\\Users\\다른 사람\\AppData\\Local\\OMHER Mobile\\omher-mobile.exe", "김 철수", "other-user-path"],
+    ["C:\\Temp\\Users\\김 철수\\AppData\\Local\\OMHER Mobile\\omher-mobile.exe", "김 철수", "other-user-path"],
+    ["C:\\Users\\다른 사람\\Users\\김 철수\\AppData\\Local\\OMHER Mobile\\omher-mobile.exe", "김 철수", "other-user-path"],
+    ["C:\\Users\\김 철수\\AppData\\Local\\CON\\omher-mobile.exe", "김 철수", "reserved-device-name"],
   ]) {
     assert.throws(() => validateWindowsUserPath(badPath, user), (err) => {
       assert.ok(err instanceof WindowsPackageError);
@@ -126,7 +126,7 @@ test("package verification checks Ed25519 signature, digest, publisher, target, 
   assert.equal(res.version, "1.10.0");
 
   const tamperedFiles = makeSignedPackage(signer);
-  tamperedFiles.files["bin/bongdal-pocket.exe"] = "tampered-bytes";
+  tamperedFiles.files["bin/omher-mobile.exe"] = "tampered-bytes";
   assert.throws(() => verifyWindowsPackage(tamperedFiles, trust), /digest-mismatch/);
 
   const badSig = makeSignedPackage(signer, { signature: { value: "A".repeat(86) } });
@@ -154,7 +154,7 @@ test("autostart registers only HKCU user-logon for current user and never modifi
   store.seedOtherUser("이 영희", { ExistingApp: { hive: "HKCU", command: '"C:\\Users\\이 영희\\App.exe"' } });
   const otherBefore = store.readUser("이 영희");
 
-  const exe = "C:\\Users\\김 철수\\AppData\\Local\\Bongdal Pocket\\current\\bin\\bongdal-pocket.exe";
+  const exe = "C:\\Users\\김 철수\\AppData\\Local\\OMHER Mobile\\current\\bin\\omher-mobile.exe";
   const plan = planWindowsAutostart({ user: "김 철수", executablePath: exe, args: ["--user-logon", "--lang", "ko"] });
   assert.equal(plan.hive, "HKCU");
   assert.equal(plan.trigger, "user-logon");
@@ -183,7 +183,7 @@ test("isolation boundary explicitly separates read-only and read-write paths and
   const isolated = planWindowsIsolationBoundary({
     route: "isolated-linux",
     user: "김 철수",
-    guestHome: "/home/bongdal-pocket",
+    guestHome: "/home/omher-mobile",
     readOnlyPaths: [
       { windowsPath: "C:\\Users\\김 철수\\AppData\\Roaming\\OMHER Config", guestPath: "/workspace/config-ro" },
     ],
@@ -227,8 +227,8 @@ test("isolation boundary explicitly separates read-only and read-write paths and
   assert.throws(() => planWindowsIsolationBoundary({
     route: "isolated-linux",
     user: "김 철수",
-    guestHome: "/home/bongdal-pocket",
-    readWritePaths: [{ windowsPath: "C:\\Users\\김 철수\\Documents\\rw", guestPath: "/home/bongdal-pocket/work" }],
+    guestHome: "/home/omher-mobile",
+    readWritePaths: [{ windowsPath: "C:\\Users\\김 철수\\Documents\\rw", guestPath: "/home/omher-mobile/work" }],
   }), /overlapping-guest-home/);
 });
 
@@ -269,7 +269,7 @@ test("fixture lifecycle supports first-run, logoff/logon, sleep/wake, locked-fil
   const lifecycle = createWindowsFixtureLifecycle({
     fixtureRoot: root,
     user: "김 철수",
-    installFolderName: "Bongdal Pocket",
+    installFolderName: "OMHER Mobile",
     now: () => (clock += 1000),
   });
 
@@ -285,7 +285,7 @@ test("fixture lifecycle supports first-run, logoff/logon, sleep/wake, locked-fil
   const pkg2 = makeSignedPackage(signer, {
     version: "1.10.0",
     files: {
-      "bin/bongdal-pocket.exe": "fixture-win-exe-1.10.0",
+      "bin/omher-mobile.exe": "fixture-win-exe-1.10.0",
       "dist/index.html": "<html>mobile 1.10.0</html>",
       "remote/server.mjs": "// fixture server 1.10.0",
     },
@@ -337,7 +337,7 @@ test("fixture lifecycle supports first-run, logoff/logon, sleep/wake, locked-fil
   const autoBeforeUpdate = lifecycle.autostart.readUser("김 철수");
   const locked = lifecycle.update(pkg2, trust, {
     allowRestart: true,
-    lockedFiles: ["bin/bongdal-pocket.exe"],
+    lockedFiles: ["bin/omher-mobile.exe"],
   });
   assert.equal(locked.ok, false);
   assert.equal(locked.rolledBack, true);
@@ -366,7 +366,7 @@ test("fixture lifecycle supports first-run, logoff/logon, sleep/wake, locked-fil
   assert.equal(deniedUninstall.resumePoint.reason, "permission-denied");
   assert.equal(lifecycle.readInstallState().version, "1.9.9");
 
-  const lockedUninstall = lifecycle.uninstall({ lockedFiles: ["bin/bongdal-pocket.exe"] });
+  const lockedUninstall = lifecycle.uninstall({ lockedFiles: ["bin/omher-mobile.exe"] });
   assert.equal(lockedUninstall.ok, false);
   assert.equal(lockedUninstall.rolledBack, true);
   assert.equal(lockedUninstall.resumePoint.reason, "locked-file");

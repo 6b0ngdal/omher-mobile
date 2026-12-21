@@ -284,7 +284,7 @@ const INSTALL_TAGS = [
   '<meta name="mobile-web-app-capable" content="yes">',
   '<meta name="apple-mobile-web-app-capable" content="yes">',
   '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
-  '<meta name="apple-mobile-web-app-title" content="Bongdal Pocket">',
+  '<meta name="apple-mobile-web-app-title" content="OMHER Mobile">',
   '<link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">',
 ].join("");
 // The worker's bytes change with each deploy (the build comment `/sw.js` is served with), so a page checks

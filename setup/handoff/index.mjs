@@ -74,13 +74,13 @@ const blockedCopy = Object.freeze({
   "login-redirect-only": {
     state: "blocked",
     title: "Sign-in redirected",
-    hint: "A redirect does not confirm that Bongdal Pocket opened.",
+    hint: "A redirect does not confirm that OMHER Mobile opened.",
     action: "Sign in through your browser and check that the app opens.",
   },
   "endpoint-unconfirmed": {
     state: "blocked",
     title: "App response not verified",
-    hint: "The signed-in check did not confirm Bongdal Pocket at the expected address.",
+    hint: "The signed-in check did not confirm OMHER Mobile at the expected address.",
     action: "Check for HTTP 200 from the app without a redirect.",
   },
   "access-unconfirmed": {

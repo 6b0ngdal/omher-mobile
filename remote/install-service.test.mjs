@@ -184,7 +184,7 @@ describe.runIf(process.platform === "linux")("remote installer file ownership an
       const first = install(bundle);
       const before = installedFiles(first);
       fs.writeFileSync(path.join(bundle, "dist/index.html"), "new index");
-      fs.writeFileSync(path.join(bundle, "bin/bongdal-pocket"), "#!/bin/sh\nexit 1\n");
+      fs.writeFileSync(path.join(bundle, "bin/omher-mobile"), "#!/bin/sh\nexit 1\n");
       if (phase === "payload") fs.unlinkSync(path.join(bundle, "remote/pwa/apple-touch-icon.png"));
       const { res, sysLog } = first.rerun(["--allow-restart", ...newArgs], { FAIL_ONCE: phase, OMHER_WEB_PORT: "9876" });
       expect(res.status).not.toBe(0);
@@ -347,7 +347,7 @@ describe.runIf(process.platform === "linux")("remote installer file ownership an
     fs.mkdirSync(etc, { mode: 0o700 });
     fs.mkdirSync(systemd);
     fs.cpSync(makeFakeBundle(), dest, { recursive: true });
-    fs.renameSync(path.join(dest, "bin/bongdal-pocket"), path.join(dest, "bin/omher"));
+    fs.renameSync(path.join(dest, "bin/omher-mobile"), path.join(dest, "bin/omher"));
     fs.writeFileSync(path.join(dest, "package.json"), JSON.stringify({ private: true, version: "0.9.0" }));
     fs.writeFileSync(path.join(dest, "dist/notes.txt"), "local");
     fs.writeFileSync(env, "OMHER_PHONE_TOKEN=old-phone\nOMHER_HOST_TOKEN=old-host\n", { mode: 0o600 });
@@ -372,7 +372,7 @@ describe.runIf(process.platform === "linux")("remote installer file ownership an
     const { res } = runInstaller(bundle, ["--allow-restart", ...newArgs], paths);
     expect(res.status, res.stderr).toBe(0);
     expect(fs.existsSync(path.join(dest, "bin/omher"))).toBe(false);
-    expect(fs.existsSync(path.join(dest, "bin/bongdal-pocket"))).toBe(true);
+    expect(fs.existsSync(path.join(dest, "bin/omher-mobile"))).toBe(true);
     expect(fs.readFileSync(env, "utf8")).toContain("OMHER_PHONE_TOKEN=old-phone\nOMHER_HOST_TOKEN=old-host\n");
     const [backup] = fs.readdirSync(root).filter(name => name.startsWith(".omher-install."));
     expect(res.stderr).toContain(backup);
@@ -402,7 +402,7 @@ describe.runIf(process.platform === "linux")("Linux service readiness", () => {
     header[5] = 1;
     header.writeUInt16LE(3, 16);
     header.writeUInt16LE(machine, 18);
-    fs.writeFileSync(path.join(bundle, "bin/bongdal-pocket"), header);
+    fs.writeFileSync(path.join(bundle, "bin/omher-mobile"), header);
     const attempt = runInstaller(bundle, installArgs, { OMHER_HOST_ARCH: "arm64" });
     if (kind === "foreign") {
       rejected(attempt.res);
@@ -411,7 +411,7 @@ describe.runIf(process.platform === "linux")("Linux service readiness", () => {
       expect(installedFiles(attempt)).toEqual({});
     } else {
       expect(attempt.res.status, attempt.res.stderr).toBe(0);
-      expect(fs.readFileSync(path.join(attempt.dest, "bin/bongdal-pocket"))).toEqual(header);
+      expect(fs.readFileSync(path.join(attempt.dest, "bin/omher-mobile"))).toEqual(header);
     }
   });
 
@@ -629,9 +629,9 @@ describe.runIf(process.platform === "linux")("remote/install-service.sh security
     expect(appUnit).toContain(`Environment="HOME=${home}"\n`);
     // root's home must not leak into alice's unit; the test's own temp dirs may sit under /root on a root host
     expect(appUnit.split(os.tmpdir()).join("<tmp>")).not.toContain("/root");
-    expect(fs.existsSync(path.join(dest, "bin/bongdal-pocket"))).toBe(true);
+    expect(fs.existsSync(path.join(dest, "bin/omher-mobile"))).toBe(true);
     expect(fs.existsSync(path.join(dest, "bin/omher"))).toBe(false);
-    expect(fs.existsSync(path.join(dest, "lib/bongdal-pocket/bridge/omher_bridge.py"))).toBe(true);
+    expect(fs.existsSync(path.join(dest, "lib/omher-mobile/bridge/omher_bridge.py"))).toBe(true);
     expect(fs.statSync(etcDir).mode & 0o777).toBe(0o700);
     expect(fs.statSync(path.join(etcDir, "remote.env")).mode & 0o777).toBe(0o600);
     const envBody = fs.readFileSync(path.join(etcDir, "remote.env"), "utf8");
@@ -713,7 +713,7 @@ describe.runIf(process.platform === "linux")("remote/install-service.sh security
 
   it("rejects a traversal in productName", () => {
     const bundle = makeFakeBundle();
-    fs.writeFileSync(path.join(bundle, "package.json"), JSON.stringify({ name: "bongdal-pocket", version: "1.0.0", productName: "../../escape" }));
+    fs.writeFileSync(path.join(bundle, "package.json"), JSON.stringify({ name: "omher-mobile", version: "1.0.0", productName: "../../escape" }));
     const { res } = runInstaller(bundle, ["https://a.example", "team.cloudflareaccess.com", "aud-1"], { SUDO_USER: "alice" });
     expect(res.status).toBe(2);
   });
@@ -741,7 +741,7 @@ describe.runIf(process.platform === "linux")("remote/install-service.sh security
     });
     expect(res.status, res.stderr).toBe(0);
     const appUnit = fs.readFileSync(path.join(systemdDir, "omher-remote-app.service"), "utf8");
-    expect(appUnit).toContain(`"${spaced}/bin/bongdal-pocket"`);
+    expect(appUnit).toContain(`"${spaced}/bin/omher-mobile"`);
     expect(appUnit).toContain('exec "$1" -- "$2"');
   });
 

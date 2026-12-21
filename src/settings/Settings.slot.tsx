@@ -862,7 +862,7 @@ function GeneralPage({ narrow }: { narrow: boolean }) {
           ))}
         </div>
       )}
-      <div className="st-gh">Bongdal Pocket</div>
+      <div className="st-gh">OMHER Mobile</div>
       <div className="st-grp">
         <UpdatesRow />
         <ReportRow />

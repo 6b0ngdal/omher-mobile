@@ -21,4 +21,4 @@ If the session is missing, show that it is unavailable. Never attach a neighbori
 
 Add a case to `src/harness/registry.test.ts` for the expected label and a conflicting or unknown input. Run `pnpm exec vitest run src/harness/registry.test.ts` in the source checkout. Check `HarnessMark.tsx` and `AgentChat.tsx` for neutral fallback and readable names. Only use artwork cleared for redistribution.
 
-[Back to Bongdal Pocket](../../README.md)
+[Back to OMHER Mobile](../../README.md)

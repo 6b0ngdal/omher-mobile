@@ -16,7 +16,7 @@ function syntheticBaseline(root, evidenceDir) {
   const hash = data => createHash("sha256").update(data).digest("hex");
   const proof = { candidate: "1050", head: "abcdef0", independentCheck: hash("fixture"), originalDirty: 56,
     publicDirty: 7, identicalFiles: 1845, differentFiles: [], inputs: {} };
-  for (const file of [".omo/plans/bongdal-pocket-first-run.md", ".omo/drafts/bongdal-pocket-first-run.md",
+  for (const file of [".omo/plans/omher-mobile-first-run.md", ".omo/drafts/omher-mobile-first-run.md",
     "remote/install-service.sh", "remote/install-service.test.mjs", "remote/installerFixture.mjs", "e2e/mock-bridge.mjs",
     "e2e/phone-welcome.spec.ts", "e2e/global-setup.ts", "e2e/mock-call.ts", "e2e/motion.ts", "e2e/term-find-helpers.ts",
     "scripts/first-run/fixtures/welcome.config.mjs"]) {
@@ -64,7 +64,7 @@ function fixture(check) {
   assert.equal(fs.realpathSync(parent), parent);
   const root = fs.mkdtempSync(join(parent, "audit-test-"));
   const evidenceDir = join(root, ".omo/evidence/first-run/1050", device, "local");
-  const alias = n => join(evidenceDir, `task-${n}-bongdal-pocket-first-run.json`);
+  const alias = n => join(evidenceDir, `task-${n}-omher-mobile-first-run.json`);
   const archive = r => join(evidenceDir, `${r.name}-${r.runId}.json`);
   const pair = r => {
     const raw = JSON.stringify(r, null, 2) + "\n";

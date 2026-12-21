@@ -114,7 +114,7 @@ export function createWindowsFixtureLifecycle({
   fixtureRoot,
   user = "김 철수",
   logicalDrive = "C:",
-  installFolderName = "Bongdal Pocket",
+  installFolderName = "OMHER Mobile",
   route = "native",
   isolation = null,
   networkPolicy = { firewallScope: "loopback-only", allowGlobalFirewall: false },
@@ -134,7 +134,7 @@ export function createWindowsFixtureLifecycle({
     trimmedUser,
   );
   const logicalExePath = validateWindowsUserPath(
-    `${logicalInstallDir}\\current\\bin\\bongdal-pocket.exe`,
+    `${logicalInstallDir}\\current\\bin\\omher-mobile.exe`,
     trimmedUser,
   );
   const firewall = assertNoGlobalFirewall(networkPolicy);

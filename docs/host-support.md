@@ -1,6 +1,6 @@
 # Check the host before setup
 
-[Bongdal Pocket](../README.md) runs on the computer that owns the work. The phone needs a browser and the protected HTTPS address, not a desktop installer. A home screen shortcut is optional.
+[OMHER Mobile](../README.md) runs on the computer that owns the work. The phone needs a browser and the protected HTTPS address, not a desktop installer. A home screen shortcut is optional.
 
 ## Which machine should I use?
 

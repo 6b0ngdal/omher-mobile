@@ -17,7 +17,7 @@ test("fresh install chooses the requested chip and returns independent verified 
   f.request.target = "macos-arm64";
   const result = await f.select();
   assert.equal(result.action, "install");
-  assert.equal(result.name, "bongdal-pocket-1.10.0-macos-arm64.zip");
+  assert.equal(result.name, "omher-mobile-1.10.0-macos-arm64.zip");
   assert.equal(result.sha256, createHash("sha256").update("mac").digest("hex"));
   f.files.get(f.url(result.name)).fill(0);
   assert.deepEqual(result.bytes, Buffer.from("mac"));
@@ -34,14 +34,14 @@ test("same version gives no bytes to install", async () => {
 test("a later stable version wins even beyond integer precision and out of page order", async () => {
   const f = releaseFixture();
   const version = "1.9007199254740993.0";
-  const tag = `bongdal-pocket-v${version}`;
+  const tag = `omher-mobile-v${version}`;
   const assets = f.publish(tag, [{
-    target: "linux-x64", name: `bongdal-pocket-${version}-linux-x86_64.tar.gz`, bytes: Buffer.from("new"),
+    target: "linux-x64", name: `omher-mobile-${version}-linux-x86_64.tar.gz`, bytes: Buffer.from("new"),
   }]);
   const release = { tag, assets, draft: false, prerelease: false };
-  f.pages[0].releases.push(release, { ...release, tag: "bongdal-pocket-v1.9007199254740992.0" });
+  f.pages[0].releases.push(release, { ...release, tag: "omher-mobile-v1.9007199254740992.0" });
   for (const suffix of ["-rc.1", "+build", ".1", "\n"]) {
-    f.pages[2].releases.push({ ...release, tag: `bongdal-pocket-v9.0.0${suffix}` });
+    f.pages[2].releases.push({ ...release, tag: `omher-mobile-v9.0.0${suffix}` });
   }
   assert.equal((await f.select()).version, version);
 });

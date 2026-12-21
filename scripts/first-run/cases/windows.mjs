@@ -24,13 +24,13 @@ function buildFixturePackages() {
   const publisher = "OMHER Fixture Test Publisher";
   const makePkg = (version, extra = {}) => {
     const files = extra.files ?? {
-      "bin/bongdal-pocket.exe": `fixture-windows-binary-${version}`,
-      "dist/index.html": `<html>bongdal-pocket ${version}</html>`,
+      "bin/omher-mobile.exe": `fixture-windows-binary-${version}`,
+      "dist/index.html": `<html>omher-mobile ${version}</html>`,
       "remote/server.mjs": `// fixture server ${version}`,
     };
     const payloadSha256 = createWindowsPayloadDigest(files);
     const body = Buffer.from(JSON.stringify({
-      product: "bongdal-pocket",
+      product: "omher-mobile",
       target: "windows-x64",
       arch: "x64",
       scope: "per-user",
@@ -39,7 +39,7 @@ function buildFixturePackages() {
       payloadSha256,
     }), "utf8");
     return {
-      product: "bongdal-pocket",
+      product: "omher-mobile",
       target: "windows-x64",
       arch: "x64",
       scope: "per-user",
@@ -143,7 +143,7 @@ export async function run(context) {
     [{ host: { ...standardWindowsHost, elevated: true }, user }, "standard-user-required"],
     [{ host: { ...standardWindowsHost, account: "admin" }, user }, "standard-user-required"],
     [{ host: { ...standardWindowsHost, target: "windows-11-arm64" }, user }, "unsupported"],
-    [{ host: standardWindowsHost, user, installPath: `C:\\Temp\\Users\\${user}\\AppData\\Local\\Bongdal Pocket` }, "other-user-path"],
+    [{ host: standardWindowsHost, user, installPath: `C:\\Temp\\Users\\${user}\\AppData\\Local\\OMHER Mobile` }, "other-user-path"],
     [{ host: standardWindowsHost, user, networkPolicy: { allowGlobalFirewall: true } }, "global-firewall-forbidden"],
     [{ host: standardWindowsHost, user, autostart: { hive: "HKLM" } }, "system-autostart-forbidden"],
     [{ host: standardWindowsHost, user, autostart: { trigger: "boot" } }, "boot-autostart-forbidden"],
@@ -158,7 +158,7 @@ export async function run(context) {
 
   // Verify tampered digest is refused offline before any write.
   const tampered = structuredClone(v1);
-  tampered.files["bin/bongdal-pocket.exe"] = "tampered";
+  tampered.files["bin/omher-mobile.exe"] = "tampered";
   assert.throws(() => verifyWindowsPackage(tampered, trust), /digest-mismatch/);
   checks++;
 
@@ -169,7 +169,7 @@ export async function run(context) {
     mode: "fixture",
     fixtureRoot,
     user,
-    installFolderName: "Bongdal Pocket",
+    installFolderName: "OMHER Mobile",
     now: () => (tick += 1000),
   });
 
@@ -219,7 +219,7 @@ export async function run(context) {
   // Locked running file during update rolls back cleanly and reports resumePoint.
   const beforeUpgradeSnap = treeFingerprint(adapter.lifecycle.installDir, fixtureRoot);
   const beforeUpgradeAuto = adapter.lifecycle.autostart.readUser(user);
-  const locked = adapter.update(v2, trust, { allowRestart: true, lockedFiles: ["bin/bongdal-pocket.exe"] });
+  const locked = adapter.update(v2, trust, { allowRestart: true, lockedFiles: ["bin/omher-mobile.exe"] });
   assert.equal(locked.ok, false);
   assert.equal(locked.rolledBack, true);
   assert.equal(locked.resumePoint.stage, "switch");

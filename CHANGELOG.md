@@ -1,10 +1,15 @@
-# Bongdal Pocket changes
+# OMHER Mobile changes
+
+## [1.0.1] - 2026-12-21
+
+- Restore the OMHER Mobile name, repository address and Linux executable. The signing key and systemd service names are unchanged.
+- Open the example locally from `docs/start/index.html` in a source checkout.
 
 ## [1.0.0] - 2026-12-21
 
 ### Linux preview
 
-- The independent fork now uses the Bongdal Pocket name and app identifier. The repository URL and existing service names stay the same.
+- First signed Linux preview of this independent fork.
 - Verify the signed Linux x86_64 bundle before installing. Automated setup remains disabled.
 - Reports and release links now lead to this fork. Phones without an update feed show manual server update instructions.
 

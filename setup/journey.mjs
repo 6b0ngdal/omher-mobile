@@ -178,7 +178,7 @@ export function openJourney(request, now = Date.now) {
   const info = fs.lstatSync(home);
   if (!info.isDirectory() || info.uid !== process.geteuid?.() || info.mode & 0o022) throw new TypeError("unsafe home");
   if (!inspectHost(request).facts.accountVerified) throw new TypeError("account not verified");
-  const dir = join(home, request.fixture === true ? ".bongdal-pocket-setup-fixture" : ".bongdal-pocket-setup");
+  const dir = join(home, request.fixture === true ? ".omher-mobile-setup-fixture" : ".omher-mobile-setup");
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   directory(dir);
   const lease = claim(dir);

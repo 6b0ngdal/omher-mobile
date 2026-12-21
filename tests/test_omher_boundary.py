@@ -1966,10 +1966,10 @@ class ReportAProblemAndTheInputTrace(unittest.TestCase):
 
     def test_the_address_and_its_bounds(self) -> None:
         report = self.REPORT.read_text(encoding="utf-8")
-        self.assertIn('export const ISSUE_URL = "https://github.com/6b0ngdal/bongdal-pocket/issues/new";', report)
+        self.assertIn('export const ISSUE_URL = "https://github.com/6b0ngdal/omher-mobile/issues/new";', report)
         self.assertIn('export const ISSUE_LABEL = "bug";', report)
         self.assertIn("export const REPORT_URL_MAX = 8000;", report)
-        self.assertIn("`https://github.com/6b0ngdal/bongdal-pocket/issues/new`", DOC.read_text(encoding="utf-8"))
+        self.assertIn("`https://github.com/6b0ngdal/omher-mobile/issues/new`", DOC.read_text(encoding="utf-8"))
         # every value goes through its check: versions are numbers only, the system and the CLIs from fixed lists
         self.assertIn("const version = versionNumbers(src.version);", report)
         self.assertIn("const v = versionNumbers(src.system?.version);", report)
@@ -2071,9 +2071,9 @@ class TheOneInstaller(unittest.TestCase):
         # TERMINALS row on another computer (rule 68; the row's own `ssh` starts through the PTY); keep.rs starts the
         # keeper, omher's own binary as `omher --terminal-keeper` with only `HOME`, for Restart to update (rule 69);
         # conv_move.rs runs the check's and the copy's fixed `ssh` when a conversation moves to another computer (rule 70).
-        # cli.rs asks the OS to open one checked `omher://terminal/<id>` for `bongdal-pocket open` (`open` / `xdg-open` /
+        # cli.rs asks the OS to open one checked `omher://terminal/<id>` for `omher-mobile open` (`open` / `xdg-open` /
         # `cmd /c start "" <url>`, each argument separate, no shell string; rule 80).
-        # daemon.rs starts omher's own binary as `bongdal-pocket daemon --socket <path>` only when opt-in `~/.omher/agent-cli.json`
+        # daemon.rs starts omher's own binary as `omher-mobile daemon --socket <path>` only when opt-in `~/.omher/agent-cli.json`
         # is enabled (rule 80).
         # Terminal sessions start theirs through the PTY's `spawn_command`, not `Command::new`.
         self.assertEqual(spawns, {"accounts.rs": 1, "agent_chat.rs": 1, "agent_state.rs": 1, "bridge.rs": 1, "claude_usage.rs": 1, "cli.rs": 1, "conv_move.rs": 1, "daemon.rs": 1, "dsh_chat.rs": 1, "folder_open.rs": 1, "forward.rs": 2, "hermes_auth.rs": 2, "keep.rs": 1, "peers.rs": 1, "ports.rs": 1, "program_resume.rs": 1, "rterm.rs": 1, "setup.rs": 1, "tasks.rs": 1, "worktrees.rs": 1})
@@ -3279,7 +3279,7 @@ class AccountsNeverCarryAToken(unittest.TestCase):
         # `ss` / `netstat` read-only for a TERMINALS row's listening ports (rule 61); forward.rs runs the person's
         # own `ssh -G`, then `ssh -N` with loopback `-L`s for a peer bot's localhost link (rule 63); rterm.rs runs End
         # session's fixed `ssh` for a TERMINALS row on another computer (rule 68); conv_move.rs runs a moved
-        # conversation's check and copy `ssh` (rule 70); daemon.rs starts omher's own binary as `bongdal-pocket daemon`
+        # conversation's check and copy `ssh` (rule 70); daemon.rs starts omher's own binary as `omher-mobile daemon`
         # only when opt-in `~/.omher/agent-cli.json` is enabled (rule 80).
         self.assertEqual(spawns, {"accounts.rs": 1, "agent_chat.rs": 1, "agent_state.rs": 1, "bridge.rs": 1, "claude_usage.rs": 1, "cli.rs": 1, "conv_move.rs": 1, "daemon.rs": 1, "dsh_chat.rs": 1, "folder_open.rs": 1, "forward.rs": 2, "hermes_auth.rs": 2, "keep.rs": 1, "peers.rs": 1, "ports.rs": 1, "program_resume.rs": 1, "rterm.rs": 1, "setup.rs": 1, "tasks.rs": 1, "worktrees.rs": 1})
 
@@ -3746,8 +3746,8 @@ class SessionsStartOnlyAllowListedAgents(unittest.TestCase):
         55's `omher --resume-exec`, a Shell row's resumed program with each element one argument) and in agent_state.rs
         (rule 58's read-only `claude agents --json`), in ports.rs (rule 61's read-only `lsof` / `ss` / `netstat`) and
         in forward.rs (rule 63's `ssh -G` and one-port `ssh -N -L`), in rterm.rs (rule 68's End session), in keep.rs
-        (rule 69's keeper, omher's own binary), in conv_move.rs (rule 70), in cli.rs (rule 80's `bongdal-pocket open`), and in
-        daemon.rs (rule 80's opt-in `bongdal-pocket daemon`); `spawn_command` only in sessions.rs and opt-in daemon.rs."""
+        (rule 69's keeper, omher's own binary), in conv_move.rs (rule 70), in cli.rs (rule 80's `omher-mobile open`), and in
+        daemon.rs (rule 80's opt-in `omher-mobile daemon`); `spawn_command` only in sessions.rs and opt-in daemon.rs."""
         for path in sorted(SHELL.glob("*.rs")):
             text = path.read_text(encoding="utf-8")
             prod = text.split("#[cfg(test)]", 1)[0]
@@ -9653,7 +9653,7 @@ class ReadOnlyCommandLine(unittest.TestCase):
         rule = doc.split("The omher binary has a read-only command line for agents and scripts (`cli.rs`, `cli_main`)", 1)[1].split("\n", 1)[0]
         for part in ("`ls`, `status`, `open`, `help`, `--help`, `--skill` or `--layout-skill`", "`layout::LAYOUT_GUIDE`", "never its last printed line, `last_request`", "never a shell string",
                      "writes nothing, uses no network, starts no app process, bridge, daemon or socket",
-                     "`bongdal-pocket daemon`, `attach` and `kill`", 'Settings › Terminal "Local PTY daemon"'):
+                     "`omher-mobile daemon`, `attach` and `kill`", 'Settings › Terminal "Local PTY daemon"'):
             self.assertIn(part, rule, part)
 
     def test_only_its_own_words_and_only_before_the_app(self) -> None:
@@ -9679,7 +9679,7 @@ class ReadOnlyCommandLine(unittest.TestCase):
         self.assertIn("owns_terminal_list(pid)", self.code)
         self.assertIn("crate::fg::argv_bytes(pid", self.code)
         self.assertIn("owner != unsafe { libc::geteuid() }", self.code)
-        self.assertIn("usage: bongdal-pocket ls", self.code)
+        self.assertIn("usage: omher-mobile ls", self.code)
         main = (SHELL / "main.rs").read_text(encoding="utf-8")
         self.assertLess(main.index("omher_lib::claude_hook_relay(&args)"), main.index("omher_lib::cli_main(&args)"))
         self.assertLess(main.index("omher_lib::cli_main(&args)"), main.index("omher_lib::run()"))

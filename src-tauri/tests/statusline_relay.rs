@@ -7,7 +7,7 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 fn run(home: &std::path::Path, args: &[&str], input: &str) -> (Vec<u8>, i32) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_bongdal-pocket"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_omher-mobile"))
         .args(args)
         .env("HOME", home)
         .env_remove("CLAUDE_CONFIG_DIR")

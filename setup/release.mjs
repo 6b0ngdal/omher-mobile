@@ -3,11 +3,11 @@ import { createHash, createPublicKey, verify } from "node:crypto";
 // Only an approved public repository (including owner) and its independently
 // pinned Ed25519 public key belong here. Never infer either from the request.
 export const official = Object.freeze({
-  repository: "https://github.com/6b0ngdal/bongdal-pocket",
+  repository: "https://github.com/6b0ngdal/omher-mobile",
   pin: "B9mv_Br0LwItGyWPn5Gmge_na2E_M5lyd4BHnDemhZM",
 });
-export const fixtureRepository = "https://releases.invalid/fixture/bongdal-pocket";
-const product = "bongdal-pocket";
+export const fixtureRepository = "https://releases.invalid/fixture/omher-mobile";
+const product = "omher-mobile";
 const prefix = `${product}-v`;
 const versionPattern = /^\d+\.\d+\.\d+$/;
 const targets = new Map([
@@ -53,7 +53,7 @@ export function rotationMessage(repository, previous, next) {
   publicKey(previous);
   publicKey(next);
   requireRelease(previous !== next, "rotation");
-  return Buffer.from(JSON.stringify(["bongdal-pocket-key-v1", repository, previous, next]));
+  return Buffer.from(JSON.stringify(["omher-mobile-key-v1", repository, previous, next]));
 }
 
 function authorizedKey(manifest, trust) {

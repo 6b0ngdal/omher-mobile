@@ -431,7 +431,7 @@ describe("phone.js commands answered on the phone", () => {
     expect(tauri.calls.map(([c, a]) => [c, a])).toEqual([["remote_check", { host: "box", port: null }]]);
   });
 
-  it("checks /api/update on the phone when the server enables the Bongdal Pocket update channel", async () => {
+  it("checks /api/update on the phone when the server enables the OMHER Mobile update channel", async () => {
     const { port } = await relayAt();
     const calls = [];
     const fakeFetch = async (url, init) => {

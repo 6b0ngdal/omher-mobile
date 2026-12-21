@@ -7,7 +7,7 @@ export function validSample(value) {
   const links = value.match(/https?:\/\/\S+/gi);
   return links?.length === 1 && links[0] === "https://omher.invalid" &&
     /^[^.!?。！？\r\n]+\.$/u.test(value.replace(links[0], "")) &&
-    value.includes("Bongdal Pocket") && /Without installing anything/.test(value);
+    value.includes("OMHER Mobile") && /Without installing anything/.test(value);
 }
 
 export function closed(text) {

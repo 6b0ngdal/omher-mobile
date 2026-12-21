@@ -44,7 +44,7 @@ type Plan = {
 
 // The popup navigates before page.route can see it. Serve just the expected tag in this test context.
 async function releasePopup(page: Page, button: ReturnType<Page["getByTestId"]>) {
-  const url = "https://github.com/6b0ngdal/bongdal-pocket/releases/tag/bongdal-pocket-v0.1.2";
+  const url = "https://github.com/6b0ngdal/omher-mobile/releases/tag/omher-mobile-v0.1.2";
   const navigations: string[] = [];
   await page.context().route(url, route => {
     const req = route.request();
@@ -197,7 +197,7 @@ test("found: the button opens Download, Later and Skip this version, and nothing
 
   await btn.click();
   const offer = page.getByTestId("update-offer");
-  await expect(offer).toContainText("Bongdal Pocket 0.1.2 is available");
+  await expect(offer).toContainText("OMHER Mobile 0.1.2 is available");
   await expect(page.getByTestId("update-download")).toBeFocused();
   for (const id of ["update-skip", "update-later", "update-download"]) {
     const r = (await page.getByTestId(id).boundingBox())!;
@@ -279,7 +279,7 @@ test("Later on ready: installs when the person quits, and the row says so", asyn
   const l = (await later.boundingBox())!;
   expect(l.x + l.width).toBeLessThanOrEqual(side.x + side.width - 6);
   await later.click();
-  await expect(page.getByTestId("update-at-quit")).toHaveText("Installs when you quit Bongdal Pocket");
+  await expect(page.getByTestId("update-at-quit")).toHaveText("Installs when you quit OMHER Mobile");
   await expect(page.getByTestId("update-btn")).toHaveText("Restart to update");
   expect(await calls(page)).toEqual(["check", "download", "later"]);
   const pending = await page.evaluate(() => JSON.parse(localStorage.getItem("omher.update.pending") ?? "null"));
@@ -291,7 +291,7 @@ test("the launch after a quit that did not install downloads the same version ag
   await stub(page, { version: "0.1.2", hold: true });
   await page.addInitScript(() => localStorage.setItem("omher.update.pending", JSON.stringify({ to: "0.1.2", how: "quit" })));
   await page.goto("/");
-  await expect(page.getByTestId("update-again")).toHaveText("Bongdal Pocket closed before it installed 0.1.2, so it is downloading it again.");
+  await expect(page.getByTestId("update-again")).toHaveText("OMHER Mobile closed before it installed 0.1.2, so it is downloading it again.");
   await expect(page.getByTestId("update-progress")).toHaveText("Downloading 42%");
   expect(await calls(page)).toEqual(["check", "download"]);
 });
@@ -332,10 +332,10 @@ test("Settings › General: Check for updates says omher is up to date for about
   await page.getByTestId("settings-nav-general").click();
   const row = page.getByTestId("set-update-check");
   await row.scrollIntoViewIfNeeded();
-  await expect(page.getByText("This is Bongdal Pocket 0.1.1.", { exact: false })).toBeVisible();
+  await expect(page.getByText("This is OMHER Mobile 0.1.1.", { exact: false })).toBeVisible();
   await row.click();
-  await expect(page.getByTestId("set-update-note")).toHaveText("Bongdal Pocket is up to date");
-  await expect(page.getByTestId("update-note")).toHaveText("Bongdal Pocket is up to date");
+  await expect(page.getByTestId("set-update-note")).toHaveText("OMHER Mobile is up to date");
+  await expect(page.getByTestId("update-note")).toHaveText("OMHER Mobile is up to date");
   if (SHOTS) await page.getByTestId("set-update-note").locator("xpath=ancestor::*[contains(@class,'st-grp')]").screenshot({ path: join(SHOTS, "omher-update-settings.png") });
   await expect(page.getByTestId("set-update-note")).toHaveCount(0, { timeout: 6_000 });
   expect(await calls(page)).toEqual(["check", "check"]);
@@ -350,7 +350,7 @@ test("Settings › General: a failed manual check says why in one line; one that
   await page.getByTestId("set-update-check").click();
   await expect(page.getByTestId("set-update-note")).toHaveText("Could not check for updates: network down");
   await page.getByTestId("set-update-check").click();
-  await expect(page.getByTestId("set-update-note")).toHaveText("Bongdal Pocket 0.1.2 is available: the sidebar offers it.");
+  await expect(page.getByTestId("set-update-note")).toHaveText("OMHER Mobile 0.1.2 is available: the sidebar offers it.");
   await expect(page.getByTestId("update-btn")).toHaveText("Update to 0.1.2");
 });
 
@@ -389,7 +389,7 @@ test("an install that failed at quit is said as a failure on the next launch, wi
   // the quit marker is there too: the failure wins over downloading again by itself
   await page.addInitScript(() => localStorage.setItem("omher.update.pending", JSON.stringify({ to: "0.1.2", how: "quit" })));
   await page.goto("/");
-  await expect(page.getByTestId("update-error")).toHaveText("Bongdal Pocket could not install 0.1.2: Permission denied (os error 13)");
+  await expect(page.getByTestId("update-error")).toHaveText("OMHER Mobile could not install 0.1.2: Permission denied (os error 13)");
   await expect(page.getByTestId("update-btn")).toHaveText("Retry update");
   await expect(page.getByTestId("update-releases")).toBeVisible();
   await expect(page.getByTestId("update-again")).toHaveCount(0);
@@ -408,7 +408,7 @@ test("Windows: an install that fails after the shell stopped everything relaunch
   await page.getByTestId("update-btn").click();
   await page.getByTestId("update-go").click();
   // the relaunched omher: the failure and why, the draft back, and nothing downloads or installs by itself
-  await expect(page.getByTestId("update-error")).toHaveText("Bongdal Pocket could not install 0.1.2: Access is denied. (os error 5)");
+  await expect(page.getByTestId("update-error")).toHaveText("OMHER Mobile could not install 0.1.2: Access is denied. (os error 5)");
   await expect(page.getByTestId("composer").first()).toHaveValue("kept across the failed update");
   await page.waitForTimeout(500);
   expect(await calls(page)).toEqual(["check"]);
@@ -423,7 +423,7 @@ test("a .deb install: the card names the version and links the release page, wit
   await page.goto("/");
   await page.getByTestId("update-btn").click();
   const offer = page.getByTestId("update-offer");
-  await expect(offer).toContainText("This copy of Bongdal Pocket cannot update itself: install the new release from its page.");
+  await expect(offer).toContainText("This copy of OMHER Mobile cannot update itself: install the new release from its page.");
   await expect(page.getByTestId("update-download")).toHaveCount(0);
   await expect(offer.getByTestId("update-skip")).toBeVisible();
   await releasePopup(page, offer.getByTestId("update-releases"));
@@ -435,7 +435,7 @@ test("a macOS copy run from its disk image: the card says to move omher to Appli
   await page.goto("/");
   await page.getByTestId("update-btn").click();
   const offer = page.getByTestId("update-offer");
-  await expect(offer).toContainText("Move Bongdal Pocket to Applications, open it from there, then update.");
+  await expect(offer).toContainText("Move OMHER Mobile to Applications, open it from there, then update.");
   await expect(page.getByTestId("update-download")).toHaveCount(0);
   await expect(offer.getByTestId("update-releases")).toBeVisible();
   expect(await calls(page)).toEqual(["check"]);
@@ -636,7 +636,7 @@ test("a server without an update channel offers no manual check or latest claim"
   await page.goto("/");
   await page.getByTestId("nav-settings").click();
   await page.getByTestId("settings-nav-general").click();
-  await expect(page.getByText("Bongdal Pocket 1.0.0. Your administrator updates the Linux server manually.")).toBeVisible();
+  await expect(page.getByText("OMHER Mobile 1.0.0. Your administrator updates the Linux server manually.")).toBeVisible();
   await expect(page.getByTestId("set-update-check")).toHaveCount(0);
   await expect(page.getByTestId("set-update-note")).toHaveCount(0);
 });

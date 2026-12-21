@@ -32,17 +32,17 @@ export function makeFakeBundle(layout = "bundle") {
   }
   fs.writeFileSync(path.join(dir, "dist/index.html"), "<!doctype html><head></head><body></body>");
   fs.writeFileSync(path.join(dir, "dist/remote-host.html"), "<!doctype html><body></body>");
-  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "bongdal-pocket", version: "1.0.0" }) + "\n");
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "omher-mobile", version: "1.0.0" }) + "\n");
   if (layout === "bundle") {
     fs.mkdirSync(path.join(dir, "bin"), { recursive: true });
     fs.mkdirSync(path.join(dir, "lib/omher/bridge"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "bin/bongdal-pocket"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    fs.writeFileSync(path.join(dir, "bin/omher-mobile"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     fs.writeFileSync(path.join(dir, "lib/omher/bridge/omher_bridge.py"), "# bridge\n");
   } else {
     fs.mkdirSync(path.join(dir, "src-tauri/target/release"), { recursive: true });
     fs.mkdirSync(path.join(dir, "bridge"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "src-tauri/target/release/bongdal-pocket"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    fs.writeFileSync(path.join(dir, "src-tauri/tauri.conf.json"), JSON.stringify({ productName: "bongdal-pocket" }) + "\n");
+    fs.writeFileSync(path.join(dir, "src-tauri/target/release/omher-mobile"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    fs.writeFileSync(path.join(dir, "src-tauri/tauri.conf.json"), JSON.stringify({ productName: "omher-mobile" }) + "\n");
     fs.writeFileSync(path.join(dir, "bridge/omher_bridge.py"), "# bridge\n");
   }
   return dir;

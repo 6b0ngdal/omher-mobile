@@ -989,7 +989,7 @@
     // Notifications show on the phone: the plugin's send and request use the page's own Notification,
     // and it asks this only while the phone's permission is still "default", which is not granted.
     "plugin:notification|is_permission_granted": () => Promise.resolve(false),
-    // The phone checks only Bongdal Pocket's own server-configured feed (/api/update) and stays in manual
+    // The phone checks only OMHER Mobile's own server-configured feed (/api/update) and stays in manual
     // update mode so it never downloads or restarts the server binary from a phone.
     update_mode: () => Promise.resolve("manual"),
     update_download: notHere("Downloading an update", "업데이트 다운로드", "アップデートのダウンロード", "下载更新"),

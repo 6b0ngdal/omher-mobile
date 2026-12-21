@@ -37,7 +37,7 @@ function copyRunner({ scratch }, body) {
     cwd: scratch, timeout: 10000,
     env: { HOME: scratch, TMPDIR: scratch, PATH: "/usr/bin:/bin", PRIVATE_TEST: "never-report-this" },
   };
-  const receipt = task => join(evidence, `task-${task}-bongdal-pocket-first-run.json`);
+  const receipt = task => join(evidence, `task-${task}-omher-mobile-first-run.json`);
   const invoke = (...args) => {
     const result = spawnSync(process.execPath, [script, ...args], { ...options, encoding: "utf8" });
     assert.ifError(result.error);

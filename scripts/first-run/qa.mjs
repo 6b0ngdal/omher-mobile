@@ -135,7 +135,7 @@ async function main() {
   if (!task || process.cwd() !== resolve(root)) return live ? unverified("invalid-request") : failure("invalid-request");
   const dir = directory([".omo", "evidence", "first-run", "1050", device, "local"]);
   const stem = task === 23 ? "audit" : `task-${task}`;
-  const file = join(dir, `${stem}-bongdal-pocket-first-run.json`);
+  const file = join(dir, `${stem}-omher-mobile-first-run.json`);
   const start = {
     version: 1, candidate: "1050", task: task === 23 ? "F1" : task, name, runId,
     startedAt: new Date().toISOString(), device, kernel: release(), node: process.version,

@@ -4,9 +4,9 @@ import { catalog, createFixture, differences, snapshot } from "../fixtures/matri
 import { createCatalog } from "../catalog.mjs";
 import { fixtureRepository, selectFixtureRelease, selectRelease } from "../../../setup/release.mjs";
 
-const latest = "bongdal-pocket-v1.10.0";
-const linux = "bongdal-pocket-1.10.0-linux-x86_64.tar.gz";
-const other = "https://other.invalid/example/bongdal-pocket";
+const latest = "omher-mobile-v1.10.0";
+const linux = "omher-mobile-1.10.0-linux-x86_64.tar.gz";
+const other = "https://other.invalid/example/omher-mobile";
 
 // Keep a usable older release. A fallback would actually return the wrong archive.
 export function releaseFixture() {
@@ -16,7 +16,7 @@ export function releaseFixture() {
   const files = new Map();
   const reads = [];
   function publish(tag, packages, signer = privateKey, rotations = []) {
-    const version = tag.slice("bongdal-pocket-v".length);
+    const version = tag.slice("omher-mobile-v".length);
     const metadata = createCatalog({ repository, version, packages, rotations, pin }, signer);
     const assets = [];
     for (const [name, bytes] of [
@@ -29,15 +29,15 @@ export function releaseFixture() {
     return assets;
   }
   const packages = [
-    { target: "macos-arm64", name: "bongdal-pocket-1.10.0-macos-arm64.zip", bytes: Buffer.from("mac") },
+    { target: "macos-arm64", name: "omher-mobile-1.10.0-macos-arm64.zip", bytes: Buffer.from("mac") },
     { target: "linux-x64", name: linux, bytes: Buffer.from("linux 1.10.0") },
   ];
   const pages = catalog().map((rows, i, all) => ({
     repository, page: i + 1, next: i + 1 === all.length ? null : i + 2,
     releases: rows.map(row => ({ draft: false, prerelease: false, ...row })),
   }));
-  pages[0].releases[0].assets = publish("bongdal-pocket-v1.9.9", [{
-    target: "linux-x64", name: "bongdal-pocket-1.9.9-linux-x86_64.tar.gz", bytes: Buffer.from("old"),
+  pages[0].releases[0].assets = publish("omher-mobile-v1.9.9", [{
+    target: "linux-x64", name: "omher-mobile-1.9.9-linux-x86_64.tar.gz", bytes: Buffer.from("old"),
   }]);
   const top = pages.at(-1).releases[0];
   top.assets = publish(latest, packages);
@@ -91,7 +91,7 @@ export async function checkRefusal([, code, change]) {
   const f = releaseFixture();
   change(f);
   await assert.rejects(f.select, { name: "ReleaseError", code });
-  assert.equal(f.reads.some(url => url.includes("/bongdal-pocket-v1.9.9/")), false);
+  assert.equal(f.reads.some(url => url.includes("/omher-mobile-v1.9.9/")), false);
 }
 
 export async function checkClosed() {

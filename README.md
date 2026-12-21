@@ -1,8 +1,8 @@
 <div align="center">
 
-![Bongdal Pocket — winged fox, Linux x86_64 host, browser client, MIT code](docs/images/start/mobile.svg)
+![OMHER Mobile — winged fox, Linux x86_64 host, browser client, MIT code](docs/images/start/mobile.svg)
 
-# Bongdal Pocket
+# OMHER Mobile
 
 **Powered by [Oh My Hermes](https://github.com/rlaope/oh-my-hermes)**
 
@@ -13,7 +13,7 @@ Check a test run or pick up a chat you started at your desk.
 
 </div>
 
-**Linux preview · 1.0.0** — [Download the signed server bundle](https://github.com/6b0ngdal/bongdal-pocket/releases/tag/bongdal-pocket-v1.0.0) · [Verify and install](docs/omher-linux.md) · [Try the interactive demo](https://6b0ngdal.github.io/bongdal-pocket/start/)
+**Linux preview · 1.0.1** — [Download the signed server bundle](https://github.com/6b0ngdal/omher-mobile/releases/tag/omher-mobile-v1.0.1) · [Verify and install](docs/omher-linux.md)
 
 **Manual setup only.** You need a Linux x86_64 host with Hermes, Oh My Hermes and a protected Cloudflare Access route. A signed-in phone can control the host account’s terminal. The automated starter is disabled.
 
@@ -33,7 +33,7 @@ Planning a trip to Jeju? If the forecast changes, open the original chat on your
 
 ![Jeju itinerary: move the walk from 9 AM to 2 PM.](docs/images/start/jeju-en.svg)
 
-[Phone quickstart](docs/start/README.md) · [Interactive example](https://6b0ngdal.github.io/bongdal-pocket/start/)
+[Phone quickstart](docs/start/README.md)
 
 ### Reconnecting safely
 
@@ -74,7 +74,7 @@ The build produces a local archive and checksums in `release-dist/`. The rehears
 
 If you use a coding agent on the host, ask for a read-only readiness check first:
 
-> Read INSTALL-AGENT.md and docs/host-support.md. Check whether this machine can run Bongdal Pocket. List missing dependencies and explain the next step. Do not install anything, change settings, or print credentials.
+> Read INSTALL-AGENT.md and docs/host-support.md. Check whether this machine can run OMHER Mobile. List missing dependencies and explain the next step. Do not install anything, change settings, or print credentials.
 
 `node setup/entry.mjs` currently exits with `official-unverified` by design. See the [agent setup guide](INSTALL-AGENT.md) for safe handoff rules.
 
@@ -92,7 +92,7 @@ Read the full [security policy](SECURITY.md) and [system boundaries](docs/OMHER-
 
 | I want to… | Read |
 | --- | --- |
-| Use Bongdal Pocket from a phone browser | [Phone quickstart](docs/start/README.md) · [Interactive example](https://6b0ngdal.github.io/bongdal-pocket/start/) |
+| Use OMHER Mobile from a phone browser | [Phone quickstart](docs/start/README.md) |
 | Check Linux host, account, and Access prerequisites | [Host requirements](docs/host-support.md) · [Agent setup guide](INSTALL-AGENT.md) |
 | Install, update, or recover the Linux services | [Linux installation and recovery](docs/omher-linux.md) |
 | Review access controls or report a vulnerability | [Security policy](SECURITY.md) · [System boundaries](docs/OMHER-BOUNDARY.md) |

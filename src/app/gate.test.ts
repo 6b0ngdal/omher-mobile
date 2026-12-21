@@ -11,10 +11,10 @@ describe("first-run installation and SSH endpoints", () => {
   });
 
   it.each([
-    ["en", "on the Bongdal Pocket server", "from the Bongdal Pocket server", "another server"],
-    ["ko", "Bongdal Pocket 서버에", "Bongdal Pocket 서버에서", "다른 서버"],
-    ["ja", "Bongdal Pocket サーバーに", "Bongdal Pocket サーバーから", "別のサーバー"],
-    ["zh", "在 Bongdal Pocket 服务器上", "从 Bongdal Pocket 服务器", "另一台服务器"],
+    ["en", "on the OMHER Mobile server", "from the OMHER Mobile server", "another server"],
+    ["ko", "OMHER Mobile 서버에", "OMHER Mobile 서버에서", "다른 서버"],
+    ["ja", "OMHER Mobile サーバーに", "OMHER Mobile サーバーから", "別のサーバー"],
+    ["zh", "在 OMHER Mobile 服务器上", "从 OMHER Mobile 服务器", "另一台服务器"],
   ] as const)("names both servers on narrow relay pages in %s", (lang, target, source, other) => {
     const copy = setupCopy(true, true);
     for (const key of [copy.note, copy.back]) expect(t(key, undefined, lang)).toContain(target);
@@ -22,7 +22,7 @@ describe("first-run installation and SSH endpoints", () => {
     for (const key of [copy.server, copy.head, copy.text]) expect(t(key, undefined, lang)).toContain(other);
     expect(t(copy.text, undefined, lang)).toContain(source);
     expect(t(copy.text, undefined, lang)).toContain("SSH");
-    expect(t(copy.writes, undefined, lang)).toContain("Bongdal Pocket");
+    expect(t(copy.writes, undefined, lang)).toContain("OMHER Mobile");
   });
 });
 

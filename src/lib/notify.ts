@@ -2,7 +2,7 @@
 // or asked a question. Nothing fires while you are looking at that bot's chat. Errors and clean program ends only
 // mark their row; the body is what the bot said, as it would say it (`spoken`). In the desktop app this
 // goes through the Tauri notification plugin (macOS Notification Center, Windows toasts); in a plain
-// browser (dev, e2e) through the Web Notification API; on a phone's page (Bongdal Pocket) through the service worker's
+// browser (dev, e2e) through the Web Notification API; on a phone's page (OMHER Mobile) through the service worker's
 // registration, whose click opens the bot (notifyClick.ts).
 import type { BridgeEvent } from "./protocol";
 import { t } from "../i18n";
@@ -248,7 +248,7 @@ export async function showNote(note: Note, onClick?: () => void, focusOpen = fal
       return;
     }
     // a phone's browser (Android Chrome) shows a page's notification only through its service worker
-    const title = phonePage() ? "Bongdal Pocket" : note.title;
+    const title = phonePage() ? "OMHER Mobile" : note.title;
     const body = phonePage() ? t("push.privateNote") : note.body;
     if (phonePage() && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       const reg = await navigator.serviceWorker.getRegistration();

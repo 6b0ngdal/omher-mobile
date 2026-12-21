@@ -33,7 +33,7 @@ const SECRETS = [
 describe("the report's lines", () => {
   it("name only the allow-listed facts, in fixed words", () => {
     expect(reportLines(plain).map((l) => l.text)).toEqual([
-      "Bongdal Pocket 1.2.4",
+      "OMHER Mobile 1.2.4",
       "macOS 15.6.1 (aarch64)",
       "Display language: ko",
       "Runs: on this computer",
@@ -81,7 +81,7 @@ describe("the report's lines", () => {
       expect(decodeURIComponent(url)).not.toContain(s);
     }
     // what is left is exactly what passed its check
-    expect(lines.map((l) => l.text)).toEqual(["Bongdal Pocket 1.2.4", "macOS 15.6", "CLIs found: claude"]);
+    expect(lines.map((l) => l.text)).toEqual(["OMHER Mobile 1.2.4", "macOS 15.6", "CLIs found: claude"]);
   });
 
   it("an unknown system, language or mode is left out, not guessed", () => {
@@ -94,12 +94,12 @@ describe("the body and the address", () => {
   it("holds only the ticked lines; unticking one takes it out of the address", () => {
     const lines = reportLines(plain);
     const all = reportBody(lines, ALL);
-    expect(all).toContain("- Bongdal Pocket 1.2.4");
+    expect(all).toContain("- OMHER Mobile 1.2.4");
     expect(all).toContain("- Display language: ko");
     const fewer = reportBody(lines, new Set<ReportLineId>(["version", "system", "mode", "clis"]));
     expect(fewer).not.toContain("Display language");
     expect(reportUrl(fewer)).not.toBe(reportUrl(all));
-    expect(reportUrl(all).startsWith(`${ISSUE_URL}?title=Bongdal%20Pocket%3A%20&body=`)).toBe(true);
+    expect(reportUrl(all).startsWith(`${ISSUE_URL}?title=OMHER%20Mobile%3A%20&body=`)).toBe(true);
     expect(reportUrl(all).endsWith("&labels=bug")).toBe(true);
     expect(decodeURIComponent(reportUrl(all).split("&body=")[1]!.split("&labels=")[0]!)).toBe(all);
   });
@@ -141,7 +141,7 @@ describe("the body and the address", () => {
     // every escape is whole
     expect(() => decodeURIComponent(url)).not.toThrow();
     // the environment lines always stay
-    expect(body).toContain("- Bongdal Pocket 1.2.4");
+    expect(body).toContain("- OMHER Mobile 1.2.4");
   });
 
   it("a cap too small for anything leaves lines out from the end, never cuts one", () => {

@@ -9,7 +9,7 @@ export const commands = {
 };
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const historical = [
-  ".omo/plans/bongdal-pocket-first-run.md", ".omo/drafts/bongdal-pocket-first-run.md",
+  ".omo/plans/omher-mobile-first-run.md", ".omo/drafts/omher-mobile-first-run.md",
   "remote/install-service.sh", "remote/install-service.test.mjs", "remote/installerFixture.mjs",
   "e2e/mock-bridge.mjs", "e2e/phone-welcome.spec.ts",
 ];

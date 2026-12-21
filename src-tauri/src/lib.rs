@@ -278,7 +278,7 @@ fn phone_gate<R: tauri::Runtime>(handler: impl Fn(tauri::ipc::Invoke<R>) -> bool
 
 /// What omher prints when Tauri cannot make the app (a Linux desktop without WebKitGTK, say) before it exits.
 fn build_failed(error: &str) -> String {
-    format!("Bongdal Pocket could not start: {error}\nOn Linux, Bongdal Pocket needs WebKitGTK 4.1 (libwebkit2gtk-4.1) and a running desktop session.")
+    format!("OMHER Mobile could not start: {error}\nOn Linux, OMHER Mobile needs WebKitGTK 4.1 (libwebkit2gtk-4.1) and a running desktop session.")
 }
 
 /// The commands that resolve or run this computer's `hermes`, `omh` or Hermes' Python, each refused in remote-only mode
@@ -1877,7 +1877,7 @@ pub fn claude_hook_relay(args: &[std::ffi::OsString]) -> Option<i32> {
     Some(claude_hooks::relay_main())
 }
 
-/// `bongdal-pocket ls | status | open <link> | --skill | help | --help` (cli.rs, rule 80): the read-only command line for
+/// `omher-mobile ls | status | open <link> | --skill | help | --help` (cli.rs, rule 80): the read-only command line for
 /// agents and scripts. Any other first argument is None and the app starts as before. No app start-up happens.
 pub fn cli_main(args: &[std::ffi::OsString]) -> Option<i32> {
     cli::cli_main(args)
@@ -2537,7 +2537,7 @@ mod tests {
     #[test]
     fn a_failed_start_says_why_and_exits_without_a_panic() {
         let line = super::build_failed("Failed to initialize GTK");
-        assert!(line.starts_with("Bongdal Pocket could not start: Failed to initialize GTK\n"), "{line}");
+        assert!(line.starts_with("OMHER Mobile could not start: Failed to initialize GTK\n"), "{line}");
         let src = include_str!("lib.rs").replace("\r\n", "\n");
         let src = &src[..src.find("#[cfg(test)]").unwrap()];
         let run = &src[src.find("pub fn run()").unwrap()..];

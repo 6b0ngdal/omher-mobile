@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs Bongdal Pocket's remote web mode as systemd services on a Linux server: the web server
+# Installs OMHER Mobile's remote web mode as systemd services on a Linux server: the web server
 # and the app in remote web mode. The tunnel in front of it (cloudflared) and its Access
 # application are set up apart.
 #
@@ -9,7 +9,7 @@
 #
 # Works from either a built source checkout (after `pnpm build` and
 # `cargo build --release --features tauri/custom-protocol` in src-tauri) or an extracted
-# release bundle (`bin/bongdal-pocket`, `lib/.../bridge/omher_bridge.py`, `dist/`, `remote/`,
+# release bundle (`bin/omher-mobile`, `lib/.../bridge/omher_bridge.py`, `dist/`, `remote/`,
 # `package.json`).
 #
 # By default, the services run as the invoking sudo user (`SUDO_USER`) so Hermes sessions and
@@ -469,7 +469,7 @@ if [ "$UNINSTALL" -eq 0 ]; then
     SYSTEMD_DIR="$UNITS/new"
     cat > "$SYSTEMD_DIR/omher-remote-web.service" <<EOF
 [Unit]
-Description=Bongdal Pocket remote web server
+Description=OMHER Mobile remote web server
 After=network-online.target
 Wants=network-online.target
 
@@ -488,7 +488,7 @@ EOF
 
     cat > "$SYSTEMD_DIR/omher-remote-app.service" <<EOF
 [Unit]
-Description=Bongdal Pocket remote app
+Description=OMHER Mobile remote app
 After=omher-remote-web.service
 Wants=omher-remote-web.service
 
@@ -500,7 +500,7 @@ WorkingDirectory=$RUN_HOME
 Environment="HOME=$RUN_HOME"
 # the meters read the logins' real usage (rule 89 of docs/OMHER-BOUNDARY.md); the desktop app never sets this
 Environment=OMHER_USAGE_ONLINE=1
-ExecStart=/bin/sh -c 'relay="ws://127.0.0.1:\$\${OMHER_WEB_PORT}/relay?token=\$\${OMHER_HOST_TOKEN}"; unset OMHER_PHONE_TOKEN OMHER_HOST_TOKEN OMHER_ACCESS_TEAM OMHER_ACCESS_AUD; OMHER_REMOTE_RELAY="\$\$relay" exec "\$1" -- "\$2" -a -s "-screen 0 1280x900x24" "\$3"' _ "$DBUS_BIN" "$XVFB_BIN" "$DEST/bin/bongdal-pocket"
+ExecStart=/bin/sh -c 'relay="ws://127.0.0.1:\$\${OMHER_WEB_PORT}/relay?token=\$\${OMHER_HOST_TOKEN}"; unset OMHER_PHONE_TOKEN OMHER_HOST_TOKEN OMHER_ACCESS_TEAM OMHER_ACCESS_AUD; OMHER_REMOTE_RELAY="\$\$relay" exec "\$1" -- "\$2" -a -s "-screen 0 1280x900x24" "\$3"' _ "$DBUS_BIN" "$XVFB_BIN" "$DEST/bin/omher-mobile"
 KillMode=control-group
 Restart=on-failure
 RestartSec=5s
@@ -667,13 +667,13 @@ function stage() {
   const pkg = metadata(fs.readFileSync(source("package.json")));
   const checkout = stat(app + "/src-tauri/tauri.conf.json");
   const productInfo = checkout ? metadata(fs.readFileSync(source("src-tauri/tauri.conf.json"))) : pkg;
-  const product = productInfo?.productName ?? "bongdal-pocket";
+  const product = productInfo?.productName ?? "omher-mobile";
   if (typeof pkg?.version !== "string" || !pkg.version) reject("missing package version");
   if (typeof product !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$/.test(product) || product.includes("..")) {
     reject("invalid productName");
   }
-  const bin = "bin/bongdal-pocket";
-  const binary = stat(app + "/" + bin) ? bin : "src-tauri/target/release/bongdal-pocket";
+  const bin = "bin/omher-mobile";
+  const binary = stat(app + "/" + bin) ? bin : "src-tauri/target/release/omher-mobile";
   const binPath = source(binary);
   if (!(fs.statSync(binPath).mode & 0o111)) reject("release binary must be executable");
   const header = Buffer.alloc(20);

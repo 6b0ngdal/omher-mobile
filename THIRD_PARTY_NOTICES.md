@@ -1,6 +1,6 @@
 # Third-party notices for omher
 
-Bongdal Pocket includes the following third-party data and software. Each retains its own licence. See the Linux host appendix for outstanding notice gaps.
+OMHER Mobile includes the following third-party data and software. Each retains its own licence. See the Linux host appendix for outstanding notice gaps.
 
 ## Web dependencies
 
@@ -14,7 +14,7 @@ The Linux host uses `option-ext` 0.2.0 under MPL 2.0. Its source is available fr
 
 ## PDF preview
 
-Bongdal Pocket uses [PDF.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist` 6.5.438, Mozilla and the PDF.js contributors) under the Apache License 2.0. The release includes the licence text in `dist/assets/pdfjs-6.5.438/LICENSE`. The same directory contains character map notices in `cmaps/LICENSE`, font notices in `standard_fonts/LICENSE_FOXIT` and `standard_fonts/LICENSE_LIBERATION`, the colour profile notice in `iccs/LICENSE` and decoder notices in `wasm/LICENSE_*`.
+OMHER Mobile uses [PDF.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist` 6.5.438, Mozilla and the PDF.js contributors) under the Apache License 2.0. The release includes the licence text in `dist/assets/pdfjs-6.5.438/LICENSE`. The same directory contains character map notices in `cmaps/LICENSE`, font notices in `standard_fonts/LICENSE_FOXIT` and `standard_fonts/LICENSE_LIBERATION`, the colour profile notice in `iccs/LICENSE` and decoder notices in `wasm/LICENSE_*`.
 
 ## Terminal colour themes
 
@@ -655,7 +655,7 @@ Hermes Agent is a product of Nous Research. The Hermes colour set carries its na
 
 The oh-my-hermes name, the Kami mascot and the oh-my-hermes and omher logos are brand assets of the project. They are not licensed under the MIT License. Forks should use their own name and icon.
 
-Bongdal Pocket is an independent fork. Its replacement artwork does not convey rights to the upstream marks or mascot. See the [upstream brand notice](https://github.com/rlaope/oh-my-hermes/blob/main/apps/omher/THIRD_PARTY_NOTICES.md#trademarks). The excluded Kami design was based on [Sakurada Fumiriya](https://vroid.pixiv.help/hc/en-us/articles/360014788554) by the VRoid Project (pixiv Inc.); the base model's CC0 terms do not cover the added branding.
+OMHER Mobile is an independent fork. Its replacement artwork does not convey rights to the upstream marks or mascot. See the [upstream brand notice](https://github.com/rlaope/oh-my-hermes/blob/main/apps/omher/THIRD_PARTY_NOTICES.md#trademarks). The excluded Kami design was based on [Sakurada Fumiriya](https://vroid.pixiv.help/hc/en-us/articles/360014788554) by the VRoid Project (pixiv Inc.); the base model's CC0 terms do not cover the added branding.
 
 ## oh-my-her (the character in the side panel)
 

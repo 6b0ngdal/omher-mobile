@@ -3,7 +3,7 @@
 // shell to forward that one port and open the link on it, and says why in one line when it could not, opening
 // nothing; "Don't ask again" keeps Open for that computer until omher restarts. Open here instead opens the link as
 // written, through the same opener as any link. A remembered Open shows only that it is opening, and every answer
-// closes only the card that asked (an Open that ends late never closes a newer one). On the phone page (Bongdal Pocket)
+// closes only the card that asked (an Open that ends late never closes a newer one). On the phone page (OMHER Mobile)
 // there is no shell to forward with and `forward_open` is refused from it, so Open and Open here give way to one
 // button that copies the `ssh -L` command for that computer and port (sshForwardCmd).
 import { useEffect, useRef, useState } from "react";

@@ -45,7 +45,7 @@ export async function run(context) {
   const folder = join(fresh.dir, "mobile");
   fs.mkdirSync(folder);
   const marker = join(folder, "package.json");
-  const version = JSON.stringify({ name: "bongdal-pocket", version: candidate.version });
+  const version = JSON.stringify({ name: "omher-mobile", version: candidate.version });
   fs.writeFileSync(marker, version, { flag: "wx", mode: 0o600 });
   assert.equal(observeLinuxPair(host, []).observed, false);
   checks++;

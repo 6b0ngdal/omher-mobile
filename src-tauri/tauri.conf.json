@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "bongdal-pocket",
-  "mainBinaryName": "bongdal-pocket",
-  "version": "1.0.0",
-  "identifier": "io.github.user6b0ngdal.bongdalpocket",
+  "productName": "omher-mobile",
+  "mainBinaryName": "omher-mobile",
+  "version": "1.0.1",
+  "identifier": "io.github.user6b0ngdal.omhermobile",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:5207",
@@ -13,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "Bongdal Pocket",
+        "title": "OMHER Mobile",
         "create": false,
         "width": 1280,
         "height": 820,

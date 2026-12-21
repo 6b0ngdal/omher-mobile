@@ -2239,7 +2239,7 @@ const ageMs = (ms: number, now: number) => ageOf(ms / 1000, now);
 
 /** What a session row's menu offers, in order: Rename, Reveal the folder, Open the folder in the system terminal,
  *  Copy the conversation id (only when the agent reported one), New session here, Close session. */
-/** Actions that open Finder/Explorer or a desktop system terminal on this computer's screen: never on Bongdal Pocket (`phonePage`). */
+/** Actions that open Finder/Explorer or a desktop system terminal on this computer's screen: never on OMHER Mobile (`phonePage`). */
 const ownScreen = (cwd: string | undefined) => !!cwd && !phonePage();
 
 export function rowMenuItems(rec: Pick<SessionRec, "cwd" | "agentSession">): RowAction[] {

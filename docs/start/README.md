@@ -1,14 +1,14 @@
 # Continue a chat on your phone
 
-[Bongdal Pocket](../../README.md) · [Interactive example](https://6b0ngdal.github.io/bongdal-pocket/start/)
+[OMHER Mobile](../../README.md)
 
 ![A phone message moves the coastal walk from 9 AM to 2 PM.](../images/start/jeju-en.svg)
 
-The Jeju itinerary above is an offline preview of picking up a desktop plan from your phone. On the [interactive example](https://6b0ngdal.github.io/bongdal-pocket/start/), open **Example · Read chat** for the transcript or tap **Step through** to highlight each turn at your own pace.
+The Jeju itinerary above is an offline preview of picking up a desktop plan from your phone. Open `docs/start/index.html` locally. Select **Example · Read chat** for the transcript or tap **Step through** to highlight each turn at your own pace.
 
 ## If you need a host
 
-Bongdal Pocket runs on the Linux x86_64 computer that owns your Hermes bots and files. Keep that host awake and online. Review the [host requirements](../host-support.md) with the machine's owner, and do not install lookalike phone apps. Automated setup remains disabled until the starter can verify its source. Administrators with a verified release bundle can follow the [manual Linux runbook](../omher-linux.md).
+OMHER Mobile runs on the Linux x86_64 computer that owns your Hermes bots and files. Keep that host awake and online. Review the [host requirements](../host-support.md) with the machine's owner, and do not install lookalike phone apps. Automated setup remains disabled until the starter can verify its source. Administrators with a verified release bundle can follow the [manual Linux runbook](../omher-linux.md).
 
 ## Connect from your phone
 

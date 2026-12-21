@@ -25,7 +25,7 @@ function candidate(version, platforms, archive) {
     hosts.set(platform, pkg);
     packages.set(pkg.target, { target: pkg.target, name: pkg.assetName, bytes: pkg.bytes });
   }
-  const tag = `bongdal-pocket-v${version}`;
+  const tag = `omher-mobile-v${version}`;
   const assets = publish(tag, [...packages.values()]);
   pages.splice(0, pages.length, { ...pages[0], next: null, releases: [{ tag, draft: false, prerelease: false, assets }] });
   const url = name => assets.find(asset => asset.name === name).url;
@@ -168,7 +168,7 @@ export async function run(ctx) {
     assert.equal(sha256(fs.readFileSync(join(tree, file))), hash);
   }
   const { name, version } = JSON.parse(fs.readFileSync(join(ctx.root, "package.json")));
-  assert.equal(name, "bongdal-pocket");
+  assert.equal(name, "omher-mobile");
   fs.writeFileSync(join(tree, "package.json"), JSON.stringify({ name, version }), { flag: "wx" });
   return rehearse(tree, ctx.now);
 }
