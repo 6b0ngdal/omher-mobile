@@ -1,20 +1,49 @@
-![OMHER Mobile — Your host, in your pocket.](docs/images/start/mobile.svg)
+<div align="center">
 
-# Take Hermes with you
+![OMHER Mobile — winged fox, Linux x86_64 host, browser client, MIT code](docs/images/start/mobile.svg)
 
-**OMHER Mobile gives you a chat and a terminal on your phone.** Your Linux host runs the work. Open your phone browser to check a test run, answer your agent, or pick up the conversation you started at your desk.
+# Your Hermes bots and terminals, on your phone.
 
-[Install](#install) · [See it in action](#see-it-in-action) · [First reply](#first-reply) · [Docs](#docs)
+**Powered by [Oh My Hermes](https://github.com/rlaope/oh-my-hermes)**
 
-**Manual setup only.** [Check your host](docs/host-support.md) before you start. The automated installer cannot yet verify its source.
+An independent mobile adaptation of [OMHER Desktop](https://omher.app/desktop/).
+Check a test run or pick up a chat you started at your desk.
 
-## Install
+[Quickstart](docs/start/README.md) · [Setup](#setup) · [Security](#security) · [Docs](#docs)
 
-**Already set up?** Open your private HTTPS address on your phone, sign in through Cloudflare Access, and choose a conversation or terminal from the menu. Add the page to your home screen for next time.
+</div>
 
-### For humans
+**Manual setup only.** [Check your host](docs/host-support.md) before you start. The automated starter cannot yet verify its source.
 
-Start on the machine that runs Hermes, not on your phone. These checks make no changes:
+## On your phone
+
+Hermes runs on your Linux host. Open your private HTTPS address in your iPhone or Android browser and sign in through Cloudflare Access. Add a home screen shortcut if you like. You don’t need an app store download.
+
+Say you left a test suite running. Open the menu on your phone and select the terminal to see the results. If a test failed, switch to the project chat and ask:
+
+> Compare the failing test with the last commit and show me the smallest fix before editing anything.
+
+Open the project terminal again to run `git diff` or inspect files directly on the host without keeping a second checkout on your phone.
+
+### Continue an everyday plan
+
+Planning a trip to Jeju? If the forecast changes, open the original chat on your phone and ask Hermes to move your morning walk to the afternoon.
+
+![Jeju itinerary: move the walk from 9 AM to 2 PM.](docs/images/start/jeju-en.svg)
+
+[Phone quickstart](docs/start/README.md) · [Interactive example](docs/start/index.html)
+
+### Reconnecting safely
+
+If your phone drops offline or the tab closes after you tap send, wake the host if needed, reopen the same address, and read the latest chat message or terminal output before sending the instruction again. Closing the browser does not cancel work that already reached the host.
+
+## Setup
+
+**Already have a private address?** Open it in your phone browser, sign in through Cloudflare Access, and pick your bot, chat, or terminal from the menu.
+
+### On the Linux host
+
+The server bundle targets **Linux x86_64**. There are no native Windows or macOS server packages yet. On the Linux host, run these read-only checks as the user who runs your bots:
 
 ```sh
 uname -sm
@@ -23,52 +52,39 @@ python3 --version
 command -v systemctl dbus-run-session xvfb-run runuser flock
 ```
 
-Look for Linux x86_64, Node.js 22 or newer, Python 3, and a path for each utility. Check the [remaining dependencies](docs/host-support.md), then follow the [Linux installation guide](docs/omher-linux.md) with a verified, signed bundle. If you cannot verify the bundle, stop here.
+You need `Linux x86_64`, Node.js 22 or newer, Python 3, and a path for each utility, plus the desktop runtime libraries and Cloudflare Access route listed in [host requirements](docs/host-support.md). When those pass, follow the [Linux installation runbook](docs/omher-linux.md) using a signed release bundle and verified `SHA256SUMS.txt`. Stop if you cannot verify the bundle.
 
-**Keep the service private.** A connected phone can run commands as your Linux user. Protect the address with access controls and keep credentials out of chat.
+### With a coding agent
 
-### For coding agents
-
-Open the repository in your coding agent and ask for a read-only check:
+If you use a coding agent on the host, ask for a read-only readiness check first:
 
 > Read INSTALL-AGENT.md and docs/host-support.md. Check whether this machine can run OMHER Mobile. List missing dependencies and explain the next step. Do not install anything, change settings, or print credentials.
 
-The [agent guide](INSTALL-AGENT.md) explains what to do if setup returns `official-unverified`.
+`node setup/entry.mjs` currently exits with `official-unverified` by design. See the [agent setup guide](INSTALL-AGENT.md) for safe handoff rules.
 
-## See it in action
+## Security
 
-You left a test suite running and stepped away. Open the terminal on your phone to see which test failed. Switch to the project chat and ask:
+A signed-in phone controls the Linux account's terminal without an extra shell sandbox.
 
-> Compare the failing test with the last change. Show me the smallest fix before you edit anything.
+- Put the service behind a restricted Cloudflare Access policy before routing traffic, and confirm that signed-out visitors cannot open the app.
+- Run the service as a regular Linux user. Keep the web server, relay, and bridge bound to `127.0.0.1`.
+- Sign in only on your own device, skip home screen shortcuts on shared phones, and keep keys, tokens, and passwords out of chat. If a phone is lost, have the administrator revoke Access right away.
 
-When you want a second look, open the terminal in the same project and run `git diff`. The files stay on the host. You don't need a second checkout on your phone.
-
-### Beyond the terminal
-
-You can also change plans in an existing chat. In this example, rain moves a morning walk to the afternoon.
-
-![Jeju itinerary: move the walk from 9 AM to 2 PM.](docs/images/start/jeju-en.svg)
-
-[Walk through the example](docs/start/README.md) · [Offline demo files](docs/start/index.html)
-
-## First reply
-
-1. Choose **Send a first hello** and check which bot will answer.
-2. Enter **Please reply with 731.** Tap **Send** once. This starts a new chat and may incur AI charges.
-3. Wait for a new reply in **First hello**. A sign-in page or an outgoing message alone does not confirm the connection.
-
-**Lost the connection?** Make sure the host is awake and online. Reopen the same address and check the latest message or terminal output before retrying. Your command may already have run.
+Read the full [security policy](SECURITY.md) and [system boundaries](docs/OMHER-BOUNDARY.md).
 
 ## Docs
 
 | I want to… | Read |
 | --- | --- |
-| Fix a login loop, error 1033, or a missing bot | [Linux recovery](docs/omher-linux.md) |
-| Understand phone access or report a security issue | [Security](SECURITY.md) · [System boundaries](docs/OMHER-BOUNDARY.md) |
-| Work on the mobile interface | [Phone design](DESIGN.md) |
-| Connect a tool to the bridge | [API](docs/omher/api.md) · [Agent identification](docs/omher/harness-identification.md) |
-| See what changed | [Changelog](CHANGELOG.md) |
+| Use OMHER Mobile from a phone browser | [Phone quickstart](docs/start/README.md) · [Interactive example](docs/start/index.html) |
+| Check Linux host, account, and Access prerequisites | [Host requirements](docs/host-support.md) · [Agent setup guide](INSTALL-AGENT.md) |
+| Install, update, or recover the Linux services | [Linux installation and recovery](docs/omher-linux.md) |
+| Review access controls or report a vulnerability | [Security policy](SECURITY.md) · [System boundaries](docs/OMHER-BOUNDARY.md) |
+| Work on the narrow phone layout or bridge integration | [Phone design](DESIGN.md) · [API](docs/omher/api.md) · [Agent identification](docs/omher/harness-identification.md) |
+| See release notes | [Changelog](CHANGELOG.md) |
 
 ## Credits and license
 
-OMHER Mobile builds on [Oh My Hermes](https://github.com/rlaope/oh-my-hermes). The code uses the [MIT license](LICENSE). Names, logos, the Kami mascot, and other assets have separate terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+Thank you to the [Oh My Hermes contributors](https://github.com/rlaope/oh-my-hermes) who built [OMHER Desktop](https://github.com/rlaope/oh-my-hermes/tree/main/apps/omher). We adapted its code and interface for mobile browsers. This independent fork is not an official release of Oh My Hermes or Nous Research.
+
+Code is available under the [MIT license](LICENSE). Names, logos, the Kami mascot, bundled fonts, and third-party packages carry their own terms in [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -4,19 +4,18 @@
 
 ![A phone message moves the coastal walk from 9 AM to 2 PM.](../images/start/jeju-en.svg)
 
-The Jeju itinerary is an example, not a live conversation. Open **Example · Read chat** for the text. **Step through** highlights each message; pause or resume at any time.
+The Jeju itinerary above is an offline preview of picking up a desktop plan from your phone. On the [interactive example](index.html), open **Example · Read chat** for the transcript or tap **Step through** to highlight each turn at your own pace.
 
 ## If you need a host
 
-Keep the Linux x86_64 computer awake and online. Check the [host requirements](../host-support.md) with its owner. The automated setup request is disabled until the starter can verify its source. Don't download a lookalike app. An administrator with a verified bundle can review the [manual installation steps](../omher-linux.md).
+OMHER Mobile runs on the Linux x86_64 computer that owns your Hermes bots and files. Keep that host awake and online. Review the [host requirements](../host-support.md) with the machine's owner, and do not install lookalike phone apps. Automated setup remains disabled until the starter can verify its source. Administrators with a verified release bundle can follow the [manual Linux runbook](../omher-linux.md).
 
-## If you have a private address
+## Connect from your phone
 
-1. Check the hostname with your administrator. Open it in your phone browser and sign in yourself. A signed-in phone can control the Linux account's terminal. Never share sign-in codes or add a shortcut on a shared device.
-2. To resume work, open the menu and choose the existing chat or terminal. Read the latest output before giving another instruction.
-3. To test a **new** chat instead, choose **Send a first hello**. Under **Who should reply?**, check the bot. Edit the greeting, for example “Please reply with 731.” Check possible charges before tapping **Send** once.
-4. Wait for the new answer in that bot's **First hello** chat. Reopen the same address and find the conversation again. Confirmation on your phone isn't sent back to your PC.
+1. Confirm the private HTTPS hostname with your administrator, open it in your phone browser, and sign in yourself. Because a signed-in phone can use the Linux account's terminal, never share sign-in codes or save a home screen shortcut on a shared device.
+2. Open the menu and pick the chat or terminal you want to continue. Read the latest message or shell output before sending your next instruction.
+3. Optional: to try a new chat before starting real work, choose **Send a first hello**, check **Who should reply?**, and send a short natural greeting such as "Hello from my phone." Sending starts a new conversation and may incur normal AI usage charges. Look for the answer in that bot's **First hello** chat.
 
 ## If you lose the connection
 
-Wake the host and reconnect. Closing the page doesn't cancel a sent message. Check the original chat before retrying. If the app says the greeting was not sent, check that the bot is running. For login errors, provider limits or an unavailable host, give the administrator the symptom, not your credentials or chat history.
+Make sure the Linux host is awake, reopen the same address, and check the chat or terminal before resending anything. Closing the browser tab does not cancel a message or command that already went through. If a greeting reports that it was not sent, verify on the host that the bot is running and within its provider quota. When asking an administrator for help with login loops or tunnel errors, share the symptom rather than your credentials or chat history.

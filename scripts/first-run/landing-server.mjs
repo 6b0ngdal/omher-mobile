@@ -37,11 +37,15 @@ function render(lang, text) {
     return createElement(node.tagName, { id: index ? `${slug}-${index}` : slug }, children);
   };
   const components = { h2: heading, h3: heading };
-  const body = renderToStaticMarkup(createElement(Markdown, { remarkPlugins: [gfm], components }, text));
+  // Support the README's centered intro without enabling arbitrary HTML.
+  const markdown = source => renderToStaticMarkup(createElement(Markdown, { remarkPlugins: [gfm], components }, source));
+  const intro = text.match(/^<div align="center">\n([\s\S]*?)\n<\/div>\n/);
+  const body = intro ? `<div align="center">${markdown(intro[1])}</div>${markdown(text.slice(intro[0].length))}` : markdown(text);
   return `<!doctype html><html lang="${lang}"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>:root{color-scheme:light dark}body{max-width:920px;margin:auto;padding:16px;font:16px/1.5 system-ui;overflow-wrap:anywhere}
     img{max-width:100%}pre,table{display:block;overflow:auto}h1{font-size:28px;line-height:1.28}
+    div[align=center] h1{font-size:20px}div[align=center] p{margin:12px auto;max-width:600px}
     pre:has(.language-text){white-space:pre-wrap;user-select:all}</style><body>${body}</body></html>`;
 }
 

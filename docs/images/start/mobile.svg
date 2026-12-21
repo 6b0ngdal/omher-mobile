@@ -1,26 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="312" viewBox="0 0 360 312" role="img" aria-labelledby="title desc">
   <title id="title">OMHER Mobile</title>
-  <desc id="desc">A phone terminal above a violet ocean at sunset. Your host, in your pocket.</desc>
+  <desc id="desc">A winged fox on a white app tile. Linux x86_64 host, browser client, MIT code.</desc>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0c0b27"/><stop offset=".52" stop-color="#342058"/><stop offset="1" stop-color="#ff786c"/></linearGradient>
-    <linearGradient id="ink"><stop stop-color="#7fffe5"/><stop offset=".43" stop-color="#a9baff"/><stop offset=".78" stop-color="#ff9fdf"/><stop offset="1" stop-color="#ffce90"/></linearGradient>
-    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff5a9"/><stop offset="1" stop-color="#ff568c"/></linearGradient>
-    <clipPath id="frame"><rect width="1200" height="360" rx="26"/></clipPath>
+    <linearGradient id="rainbow"><stop stop-color="#b782ed"/><stop offset=".28" stop-color="#fa80ab"/><stop offset=".55" stop-color="#f59d68"/><stop offset=".8" stop-color="#e8b743"/><stop offset="1" stop-color="#a5cc57"/></linearGradient>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-opacity=".2"/></filter>
+    <path id="type" d="M1 0h5v1h1v5H6v1H1V6H0V1h1zm1 2v3h3V2z
+      M8 7V0h2v1h1v1h1V1h1V0h2v7h-2V3h-1v1h-1V3h-1v4z
+      M16 0h2v3h3V0h2v7h-2V5h-3v2h-2z M24 0h6v2h-4v1h3v1h-3v1h4v2h-6z
+      M31 0h6v1h1v3h-2v1h1v1h1v1h-3V6h-1V5h-1v2h-2zm2 2v1h3V2z
+      M42 7V0h2v1h1v1h1V1h1V0h2v7h-2V3h-1v1h-1V3h-1v4z
+      M51 0h5v1h1v5h-1v1h-5V6h-1V1h1zm1 2v3h3V2z
+      M58 0h6v1h1v2h-1v1h1v2h-1v1h-6zm2 2v1h3V2zm0 2v1h3V4z
+      M66 0h2v7h-2z M69 0h2v5h4v2h-6z M76 0h6v2h-4v1h3v1h-3v1h4v2h-6z"/>
+    <path id="wing" d="M141 160C119 148 105 130 93 98c13 10 29 15 46 17l8 13-27-9c6 8 15 13 27 17l4 10-25-10c5 7 11 11 19 15z"/>
   </defs>
-  <g clip-path="url(#frame)">
-    <rect width="1200" height="360" fill="url(#sky)"/>
-    <g fill="#f2e7ff"><circle cx="94" cy="65" r="2"/><circle cx="312" cy="41" r="2"/><circle cx="679" cy="68" r="2"/><circle cx="1142" cy="101" r="2"/><circle cx="804" cy="116" r="3"/><path d="M757 26l3 13 13 3-13 3-3 13-3-13-13-3 13-3zm362 134 3 12 12 3-12 3-3 12-3-12-12-3 12-3z"/></g>
-    <circle cx="943" cy="225" r="146" fill="url(#sun)"/>
-    <path fill="#453276" d="M0 248l124-23 125 46 178-12 164 6 169-45 89 35 156-25 87 12 108-43v161H0z"/>
-    <path fill="#141331" d="M0 235l94 22 161 16 145-8 203 13 183-39 97 30 134-13 183-36v140H0z"/>
-    <path fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-width="4" d="M0 289h1200M54 312h228m31 0h62m128 22h180m33-25h146m-77 16h273m-231 15h148m88-33h180" opacity=".55"/>
-    <g font-family="DejaVu Sans, sans-serif" fill="#fff">
-      <text x="64" y="159" font-size="98" font-weight="bold" letter-spacing="-6" fill="url(#ink)">OMHER Mobile</text>
-      <text x="72" y="219" font-size="39" letter-spacing="1">Your host, in your pocket.</text>
-    </g>
-    <g transform="rotate(8 946 172)">
-      <rect x="859" y="26" width="174" height="290" rx="32" fill="#0c0a23" stroke="url(#ink)" stroke-width="8"/>
-      <g fill="none" stroke-linecap="round" stroke-width="9"><path stroke="#695e8a" d="M924 47h44m-53 248h62"/><path stroke="#80fce1" d="M890 105l23 19-23 19m42 0h35"/><path stroke="#b6a7fc" d="M890 179h108m-108 24h67"/><path stroke="#ff9cce" d="M890 227h91"/></g>
-    </g>
+  <g transform="translate(36.5 8) scale(3.5)" fill-rule="evenodd">
+    <use href="#type" x=".35" y=".75" fill="#674977" opacity=".55"/>
+    <use href="#type" fill="url(#rainbow)"/>
+  </g>
+  <rect x="82" y="61" width="196" height="196" rx="45" fill="white" stroke="#ddd" filter="url(#lift)"/>
+  <g fill="#09090c">
+    <use href="#wing"/><use href="#wing" transform="translate(360) scale(-1 1)"/>
+    <path d="M180 110Q194 109 201 115Q212 95 240 77L229 148L246 166L230 164L243 181Q214 185 180 222Q146 185 117 181L130 164L114 166L131 148L120 77Q148 95 159 115Q166 109 180 110Z"/>
+    <path fill="white" d="M131 96l20 26-11 13zm98 0-20 26 11 13zM129 175Q142 158 166 171L180 202L194 171Q218 158 231 175Q202 178 180 210Q158 178 129 175Z"/>
+    <path fill="white" d="M144 140l24 15q-16 5-24-15zm72 0-24 15q16 5 24-15z"/>
+    <path d="M172 193q8-4 16 0l-8 9zM125 196q31 10 55 31 22-20 55-31-18 25-55 43-37-18-55-43z"/>
+  </g>
+  <g transform="translate(14 281)" font-family="DejaVu Sans,sans-serif" font-size="12" text-anchor="middle" fill="white">
+    <path fill="#19191e" d="M0 0h128v23H0zM134 0h104v23H134zM244 0h88v23H244z"/>
+    <path fill="#c4a4fd" d="M40 0h88v23H40z"/><path fill="#7ddac2" d="M178 0h60v23h-60z"/><path fill="#ffc68a" d="M294 0h38v23h-38z"/>
+    <text y="16"><tspan x="20">host</tspan><tspan x="84" fill="#16131f">Linux x86_64</tspan><tspan x="156">client</tspan><tspan x="208" fill="#16131f">browser</tspan><tspan x="269">code</tspan><tspan x="313" fill="#16131f">MIT</tspan></text>
   </g>
 </svg>
