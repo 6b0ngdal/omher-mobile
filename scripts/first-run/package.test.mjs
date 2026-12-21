@@ -21,7 +21,7 @@ async function temporary(check) {
 
 test("documentation inventory contains only the English illustration and practice icons", () => {
   const images = [...supportInventory(root).keys()].filter(name => name.startsWith("docs/images/"));
-  assert.deepEqual(images.sort(), ["jeju-en", "paste", "tool"].map(name => `docs/images/start/${name}.svg`));
+  assert.deepEqual(images.sort(), ["jeju-en", "mobile", "paste", "tool"].map(name => `docs/images/start/${name}.svg`));
 });
 
 test("live requests cannot reach a fixture or the filesystem", async () => {

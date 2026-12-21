@@ -84,7 +84,7 @@ async function matrix(server, rehearsal, lang, width, height, theme) {
       }
     }
     if (width === 390 || width === 1366) {
-      first.push(md ? (rehearsal ? "pre" : 'p:has-text("Copy setup request is on hold")') : rehearsal ? "article [role=status]" : ".hold");
+      first.push(md ? (rehearsal ? "pre" : 'p:has-text("Manual setup only")') : rehearsal ? "article [role=status]" : ".hold");
     }
     await layout(p, name, first, md);
     assert(await p.locator("img").first().evaluate(el => el.naturalWidth > 0));

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">OMHER Mobile</title>
+  <desc id="desc">A phone terminal above a violet ocean at sunset. Your host, in your pocket.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0c0b27"/><stop offset=".52" stop-color="#342058"/><stop offset="1" stop-color="#ff786c"/></linearGradient>
+    <linearGradient id="ink"><stop stop-color="#7fffe5"/><stop offset=".43" stop-color="#a9baff"/><stop offset=".78" stop-color="#ff9fdf"/><stop offset="1" stop-color="#ffce90"/></linearGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff5a9"/><stop offset="1" stop-color="#ff568c"/></linearGradient>
+    <clipPath id="frame"><rect width="1200" height="360" rx="26"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="360" fill="url(#sky)"/>
+    <g fill="#f2e7ff"><circle cx="94" cy="65" r="2"/><circle cx="312" cy="41" r="2"/><circle cx="679" cy="68" r="2"/><circle cx="1142" cy="101" r="2"/><circle cx="804" cy="116" r="3"/><path d="M757 26l3 13 13 3-13 3-3 13-3-13-13-3 13-3zm362 134 3 12 12 3-12 3-3 12-3-12-12-3 12-3z"/></g>
+    <circle cx="943" cy="225" r="146" fill="url(#sun)"/>
+    <path fill="#453276" d="M0 248l124-23 125 46 178-12 164 6 169-45 89 35 156-25 87 12 108-43v161H0z"/>
+    <path fill="#141331" d="M0 235l94 22 161 16 145-8 203 13 183-39 97 30 134-13 183-36v140H0z"/>
+    <path fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-width="4" d="M0 289h1200M54 312h228m31 0h62m128 22h180m33-25h146m-77 16h273m-231 15h148m88-33h180" opacity=".55"/>
+    <g font-family="DejaVu Sans, sans-serif" fill="#fff">
+      <text x="64" y="159" font-size="98" font-weight="bold" letter-spacing="-6" fill="url(#ink)">OMHER Mobile</text>
+      <text x="72" y="219" font-size="39" letter-spacing="1">Your host, in your pocket.</text>
+    </g>
+    <g transform="rotate(8 946 172)">
+      <rect x="859" y="26" width="174" height="290" rx="32" fill="#0c0a23" stroke="url(#ink)" stroke-width="8"/>
+      <g fill="none" stroke-linecap="round" stroke-width="9"><path stroke="#695e8a" d="M924 47h44m-53 248h62"/><path stroke="#80fce1" d="M890 105l23 19-23 19m42 0h35"/><path stroke="#b6a7fc" d="M890 179h108m-108 24h67"/><path stroke="#ff9cce" d="M890 227h91"/></g>
+    </g>
+  </g>
+</svg>

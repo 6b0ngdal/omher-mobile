@@ -15,6 +15,7 @@ const assets = new Map([
   ["/docs/start/story.js", "text/javascript"],
   ["/docs/start/start.css", "text/css"],
   ["/docs/images/start/jeju-en.svg", "image/svg+xml"],
+  ["/docs/images/start/mobile.svg", "image/svg+xml"],
   ["/docs/images/start/paste.svg", "image/svg+xml"],
   ["/docs/images/start/tool.svg", "image/svg+xml"],
 ]);

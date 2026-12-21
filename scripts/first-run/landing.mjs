@@ -70,7 +70,7 @@ export function page(root, lang = "en", { rehearsal = false, variant = false, re
   }
   if (readme) {
     const intro = "**Practice only · Copy setup request** · For the PC's AI chat. Do not send.";
-    return replaceOnce(source.split("\n## ")[0], /^\*\*Copy setup request is on hold\..+$/m,
+    return replaceOnce(source.split("\n## ")[0], /^\*\*Manual setup only\..+$/m,
       `${intro}\n\n\`\`\`text\n${request(lang)}\n\`\`\``);
   }
   source = replaceOnce(source, /<section class="hold">[\s\S]*?<\/section>/, practice(lang));

@@ -18,7 +18,7 @@ export async function run({ root, mode }) {
   if (mode !== "fixture") return { status: "unverified", checks: 1 };
   const checks = [];
   for (const path of ["docs/start/story.js", "docs/start/start.css", "docs/start/README.md",
-    "docs/images/start/jeju-en.svg",
+    "docs/images/start/jeju-en.svg", "docs/images/start/mobile.svg",
     "docs/images/start/paste.svg", "docs/images/start/tool.svg"]) {
     checks.push(closed(readFileSync(join(root, path), "utf8")));
   }

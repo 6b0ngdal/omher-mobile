@@ -13,7 +13,7 @@ const support = [
   ...["README", "INSTALL-AGENT", "SECURITY", "CHANGELOG", "THIRD_PARTY_NOTICES", "DESIGN",
     "docs/OMHER-BOUNDARY", "docs/omher-linux", "docs/omher/api", "docs/omher/harness-identification",
     "docs/host-support", "docs/start/README"].map(stem => `${stem}.md`),
-  ...under("docs/images/start", ["jeju-en.svg", "paste.svg", "tool.svg"]),
+  ...under("docs/images/start", ["jeju-en.svg", "mobile.svg", "paste.svg", "tool.svg"]),
   ...under("docs/start", ["index.html", "start.css", "story.js"]),
   ...under("setup", ["bootstrap.sh", "bootstrap.ps1", "entry.mjs", "run.mjs", "release.mjs", "inspect.mjs",
     "journey.mjs", "profiles.mjs", "connect/access.mjs", "connect/private.mjs", "connect/index.mjs",
