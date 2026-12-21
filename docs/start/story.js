@@ -55,7 +55,7 @@
 }
 
 // Keep the archive usable offline. GitHub Pages serves the guides through the repository.
-if (location.hostname === "6b0ngdal.github.io") {
+if (globalThis.location?.hostname === "6b0ngdal.github.io") {
   for (const link of document.querySelectorAll('a[href$=".md"]')) {
     const path = new URL(link.href).pathname;
     if (path.startsWith("/omher-mobile/")) {

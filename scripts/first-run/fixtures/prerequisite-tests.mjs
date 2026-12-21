@@ -51,7 +51,7 @@ function sandbox(ctx, runner) {
   fs.mkdirSync(bin, { recursive: true });
   const stub = (name, exit, output = report(name)) => {
     fs.writeFileSync(join(bin, name),
-      `#!/usr/bin/node\nconsole.log(${JSON.stringify(output)}.replace("CLOCK",new Date().toISOString().slice(11,19)));
+      `#!${process.execPath}\nconsole.log(${JSON.stringify(output)}.replace("CLOCK",new Date().toISOString().slice(11,19)));
        process.exitCode = ${exit};`, { mode: 0o700 });
   };
   stub("vitest", 0);
