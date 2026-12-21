@@ -1,4 +1,4 @@
-// OMHER Mobile's phone page as an installed app (src/lib/notify.ts, notifyClick.ts, power.ts, src/app/badge.ts):
+// Bongdal Pocket's phone page as an installed app (src/lib/notify.ts, notifyClick.ts, power.ts, src/app/badge.ts):
 // 1. a notification goes through the service worker's registration (Android Chrome has no `new Notification`) and
 //    carries its bot, its click id and `/?omherBot=<bot>`; the worker's `omher:notification-click` message
 //    (remote/pwa/sw.js) runs that click, which opens the bot;
@@ -104,7 +104,7 @@ test.beforeEach(async () => {
   await mock("mock.reset");
 });
 
-test.describe("OMHER Mobile as an installed app", () => {
+test.describe("Bongdal Pocket as an installed app", () => {
   test.use(phone);
 
   test("a note goes through the service worker, and its click opens its bot", async ({ page }) => {
@@ -115,7 +115,7 @@ test.describe("OMHER Mobile as an installed app", () => {
     await expect.poll(async () => (await seen(page)).sw.length).toBe(1);
     const s = await seen(page);
     expect(s.page).toEqual([]);
-    expect(s.sw[0]).toMatchObject({ title: "OMHER Mobile", body: "Open the app to see the update." });
+    expect(s.sw[0]).toMatchObject({ title: "Bongdal Pocket", body: "Open the app to see the update." });
     expect(JSON.stringify(s.sw[0].data)).not.toMatch(/deploys|deploy failed|on main/i);
     expect(s.sw[0].data).toMatchObject({ bot: "friren", url: "/?omherBot=friren" });
     const click = (s.sw[0].data as { click: string }).click;

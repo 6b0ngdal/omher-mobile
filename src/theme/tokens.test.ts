@@ -1,7 +1,7 @@
 // Contrast as a phone draws it, in two colour sets: "omh", the default that everyone who never picks a set runs
 // (`:root`, its light rule and the omh block), and "hermes", the one set that changes the surfaces too (navy in dark,
 // grays in light). Each set takes the phone's own colour rules in app/app.css on top, because those are what a phone
-// shows (DESIGN.md: OMHER Mobile is the phone view; the desktop's colours are its own developer's). This reads both
+// shows (DESIGN.md: Bongdal Pocket is the phone view; the desktop's colours are its own developer's). This reads both
 // stylesheets itself: a value edited there is the value checked here.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

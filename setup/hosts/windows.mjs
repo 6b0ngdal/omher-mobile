@@ -85,11 +85,11 @@ export function preflightWindows(input = {}) {
   try {
     const firewall = assertNoGlobalFirewall(networkPolicy);
     const safeInstallPath = validateWindowsUserPath(
-      installPath ?? `C:\\Users\\${user ?? ""}\\AppData\\Local\\OMHER Mobile`,
+      installPath ?? `C:\\Users\\${user ?? ""}\\AppData\\Local\\Bongdal Pocket`,
       user,
     );
     const safeExePath = validateWindowsUserPath(
-      executablePath ?? `${safeInstallPath}\\current\\bin\\omher-mobile.exe`,
+      executablePath ?? `${safeInstallPath}\\current\\bin\\bongdal-pocket.exe`,
       user,
     );
     const autostartPlan = planWindowsAutostart({

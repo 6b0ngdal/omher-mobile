@@ -862,7 +862,7 @@ function GeneralPage({ narrow }: { narrow: boolean }) {
           ))}
         </div>
       )}
-      <div className="st-gh">omher</div>
+      <div className="st-gh">Bongdal Pocket</div>
       <div className="st-grp">
         <UpdatesRow />
         <ReportRow />
@@ -921,6 +921,9 @@ function UpdatesRow() {
                         : "";
   // while an update is on its way (downloading, ready, restarting, installed) a check could change nothing
   const held = busy(m);
+  if ((window as Window & { __OMHER_UPDATE_CHANNEL__?: boolean }).__OMHER_UPDATE_CHANNEL__ === false) {
+    return <Row title={t("upd.row")} hint={t("upd.serverManaged", { version: u.current ?? "—" })} />;
+  }
   return (
     <Row title={t("upd.row")} hint={t("upd.rowHint", { version: u.current ?? "—" })}>
       <div className="st-upd">

@@ -107,10 +107,10 @@ test("the method and full target are confirmed once, and both excerpts stay in t
   await el("pr-merge-method").selectOption("rebase");
   await expect(dialog).toHaveCount(0);
   await el("pr-merge-open").tap();
-  for (const word of ["acme/omher-mobile", "#108", "main", "Rebase", "a".repeat(40), "c".repeat(40)]) {
+  for (const word of ["acme/bongdal-pocket", "#108", "main", "Rebase", "a".repeat(40), "c".repeat(40)]) {
     await expect(dialog).toContainText(word);
   }
-  await expect(dialog).toHaveAccessibleDescription(/acme\/omher-mobile #108.*Source.*feat\/wave3.*Target.*main.*Rebase/);
+  await expect(dialog).toHaveAccessibleDescription(/acme\/bongdal-pocket #108.*Source.*feat\/wave3.*Target.*main.*Rebase/);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(el("pr-merge-open")).toBeFocused();
@@ -131,7 +131,7 @@ test("the method and full target are confirmed once, and both excerpts stay in t
   await expect.poll(() => accepted).toBe(true);
   await expect(dialog).toHaveCount(0);
   expect(calls("panel.pr_merge")).toEqual([expect.objectContaining({
-    bot: "friren", repo: "acme/omher-mobile", number: 108, method: "rebase", head_sha: "a".repeat(40),
+    bot: "friren", repo: "acme/bongdal-pocket", number: 108, method: "rebase", head_sha: "a".repeat(40),
     base_ref: "main", base_sha: "c".repeat(40), confirm: true,
   })]);
   deliver();
@@ -224,7 +224,7 @@ test("an accepted request may still be queued across panel navigation", async ({
 test("pressing confirm cannot carry over a refresh or a change of destination", async ({ page, browserName }) => {
   const { wire, el, calls } = await openPr(page);
   await el("pr-merge-open").tap();
-  await expect(el("pr-merge-confirm-dialog")).toContainText("acme/omher-mobile");
+  await expect(el("pr-merge-confirm-dialog")).toContainText("acme/bongdal-pocket");
   const button = el("pr-merge-confirm");
   await button.scrollIntoViewIfNeeded();
   const bounds = await button.boundingBox();
@@ -280,7 +280,7 @@ test("incomplete or malformed data cannot authorize a merge, including older bri
     ["panel.pr_threads", { status: "error" }],
     ["panel.pr_view", { repo: undefined, baseRefOid: undefined }],
     ["panel.pr_view", { statusCheckRollup: [null] }],
-    ["panel.pr_view", { url: "https://example.com/acme/omher-mobile/pull/108" }],
+    ["panel.pr_view", { url: "https://example.com/acme/bongdal-pocket/pull/108" }],
   ] as const) {
     wire.receive = (name, reply) => {
       if (name === op) Object.assign(reply.result.pr ?? reply.result, patch);
@@ -354,12 +354,12 @@ test("an unknown result still links to the original PR after the current branch 
   await el("pr-merge-open").tap();
   await el("pr-merge-confirm").tap();
   await expect(el("pr-summary")).toContainText("other/demo");
-  await expect(el("pr-outcome")).toContainText("acme/omher-mobile #108");
+  await expect(el("pr-outcome")).toContainText("acme/bongdal-pocket #108");
   await page.evaluate(() => {
     window.open = url => { document.body.dataset.link = String(url); return null; };
   });
   await el("pr-outcome").getByRole("button", { name: "Open on GitHub" }).tap();
-  await expect(page.locator("body")).toHaveAttribute("data-link", "https://github.com/acme/omher-mobile/pull/108");
+  await expect(page.locator("body")).toHaveAttribute("data-link", "https://github.com/acme/bongdal-pocket/pull/108");
   expect(calls("panel.pr_merge")).toHaveLength(1);
 });
 

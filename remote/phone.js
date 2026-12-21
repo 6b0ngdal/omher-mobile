@@ -989,7 +989,7 @@
     // Notifications show on the phone: the plugin's send and request use the page's own Notification,
     // and it asks this only while the phone's permission is still "default", which is not granted.
     "plugin:notification|is_permission_granted": () => Promise.resolve(false),
-    // The phone checks only OMHER Mobile's own server-configured feed (/api/update) and stays in manual
+    // The phone checks only Bongdal Pocket's own server-configured feed (/api/update) and stays in manual
     // update mode so it never downloads or restarts the server binary from a phone.
     update_mode: () => Promise.resolve("manual"),
     update_download: notHere("Downloading an update", "업데이트 다운로드", "アップデートのダウンロード", "下载更新"),
@@ -1000,10 +1000,12 @@
     "plugin:updater|check": async () => {
       if (window.__OMHER_UPDATE_CHANNEL__ !== true) return null;
       const r = await fetch("/api/update", { headers: { "X-Omher-Token": TOKEN }, redirect: "error" });
-      if (!r.ok) return null;
+      if (!r.ok) throw new Error("Update feed unavailable");
       const body = await r.json();
+      if (body?.update === null) return null;
       const version = body?.update?.version;
-      return typeof version === "string" && version ? { version, rid: 0 } : null;
+      if (typeof version !== "string" || !version) throw new Error("Invalid update feed");
+      return { version, rid: 0 };
     },
     // Restarting or updating the server's app ends every phone's session.
     "plugin:process|restart": notHere("Restarting the app", "앱 다시 시작", "アプリの再起動", "重启应用"),

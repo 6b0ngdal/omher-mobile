@@ -24,7 +24,7 @@ function history(root, evidence) {
     candidate: "1050", head: "a49a777", independentCheck: "a".repeat(64),
     originalDirty: 56, publicDirty: 7, identicalFiles: 1845, differentFiles: [], inputs: {},
   };
-  for (const file of [".omo/plans/omher-mobile-first-run.md", ".omo/drafts/omher-mobile-first-run.md",
+  for (const file of [".omo/plans/bongdal-pocket-first-run.md", ".omo/drafts/bongdal-pocket-first-run.md",
     "remote/install-service.sh", "remote/install-service.test.mjs", "remote/installerFixture.mjs",
     "e2e/mock-bridge.mjs", "e2e/phone-welcome.spec.ts", "installer-parent.md", "welcome.md", ...Object.values(historicalLogs)]) {
     const path = join(file.includes("/") ? root : evidence, file);

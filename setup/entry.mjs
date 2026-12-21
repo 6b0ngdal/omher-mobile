@@ -6,7 +6,7 @@ import { runSetup } from "./run.mjs";
 // from INSTALL-AGENT.md around runSetup and never widens what runSetup allows.
 // Agents pass this id to show they followed the published guide. A missing
 // id is the no-discovery case: nothing is inspected or changed.
-export const GUIDE = "omher-mobile-install-agent/1";
+export const GUIDE = "bongdal-pocket-install-agent/1";
 export const steps = Object.freeze(["guide", "pc", "runner", "inspect", "ask", "change", "verify", "summary"]);
 
 const setupFields = ["mode", "request", "probe", "host", "source", "pin", "pkg", "now", "connection", "signal", "checkpoint"];

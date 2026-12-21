@@ -40,7 +40,7 @@ function png(width, height, pixel, filter = 0) {
 }
 
 const GOOD = {
-  id: "/", name: "OMHER Mobile", short_name: "OMHER Mobile", start_url: "/", scope: "/", display: "standalone",
+  id: "/", name: "Bongdal Pocket", short_name: "Bongdal Pocket", start_url: "/", scope: "/", display: "standalone",
   icons: [
     { src: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" },
     { src: "/pwa/icon-512.png", sizes: "512x512", type: "image/png" },

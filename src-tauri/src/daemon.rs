@@ -1,4 +1,4 @@
-//! Local persistent PTY daemon (`omherd` / `omher-mobile daemon`).
+//! Local persistent PTY daemon (`omherd` / `bongdal-pocket daemon`).
 //!
 //! Owns a user-private Unix domain socket (`~/.omher/daemon.sock`, mode `0600`) and manages
 //! live `portable-pty` sessions that survive closing/reopening `omher` desktop or terminal clients.
@@ -1481,7 +1481,7 @@ mod imp {
         Ok(())
     }
 
-    /// Ensure a detached local daemon is listening on `socket`, starting `omher-mobile daemon --socket <socket>` if needed.
+    /// Ensure a detached local daemon is listening on `socket`, starting `bongdal-pocket daemon --socket <socket>` if needed.
     pub fn ensure_running(socket: &Path, home: Option<&Path>) -> Result<PingReply, String> {
         crate::session_end::may_start()?;
         if !home.is_some_and(is_agent_cli_enabled_in_file) {

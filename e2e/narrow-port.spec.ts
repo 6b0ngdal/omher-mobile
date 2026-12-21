@@ -1,4 +1,4 @@
-// Desktop features a finger on a phone (412px, touch, OMHER Mobile) could not reach, each given a phone way in. The
+// Desktop features a finger on a phone (412px, touch, Bongdal Pocket) could not reach, each given a phone way in. The
 // audit that found them: every right-click-only, hover-only, key-only and drag-only entry of the desktop app, pressed at
 // 412px. A wide window with a mouse is checked to be as it was where the change could reach it.
 import { mkdirSync, readFileSync } from "node:fs";
@@ -92,11 +92,11 @@ test.describe("a menu a right-click opens, held open by a finger", () => {
   });
 });
 
-// OMHER Mobile: the page remote/phone.js serves (it sets the relay's address before the app loads). What the desktop
+// Bongdal Pocket: the page remote/phone.js serves (it sets the relay's address before the app loads). What the desktop
 // shell opens on its own screen would open on the server's, where nobody sits.
 const onPhonePage = (page: Page) => page.addInitScript(() => Object.assign(window, { __OMHER_RELAY__: "wss://omher.example/relay" }));
 
-test.describe("OMHER Mobile offers nothing that would open on the server's screen", () => {
+test.describe("Bongdal Pocket offers nothing that would open on the server's screen", () => {
   test.use(phone);
 
   test("a terminal's menu and its folder's menu: no file manager, no system terminal", async ({ page }) => {

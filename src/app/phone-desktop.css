@@ -1,4 +1,4 @@
-/* OMHER Desktop 1.3.6's looks on a phone. OMHER Mobile's desktop view stays the 1.2.8 it was built on (DESIGN.md:
+/* OMHER Desktop 1.3.6's looks on a phone. Bongdal Pocket's desktop view stays the 1.2.8 it was built on (DESIGN.md:
    the desktop belongs to its own developer), while the phone follows the desktop as it ships today
    (rlaope/oh-my-hermes, apps/omher at omher-v1.3.6). Each rule below is that release's own value for the element,
    written under the phone so the desktop view does not move; the phone's sizes, floors and 44px rings stay its own.

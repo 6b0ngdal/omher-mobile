@@ -1,4 +1,4 @@
-// A phone's notification click (OMHER Mobile). A phone shows its notifications through the service worker
+// A phone's notification click (Bongdal Pocket). A phone shows its notifications through the service worker
 // (remote/pwa/sw.js), and a click there reaches the worker, not this page. Each notification carries the id of its
 // click here and the bot it is about. The worker hands both to an open omher page (`NOTE_CLICK_MESSAGE`), which runs
 // that click (the same `onClick` a desktop browser's notification runs); a page loaded since has lost the click and

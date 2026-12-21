@@ -60,7 +60,7 @@ describe("versions", () => {
   });
 
   it("links a version to its release page", () => {
-    expect(releaseUrl("1.2.5")).toBe("https://github.com/rlaope/oh-my-hermes/releases/tag/omher-v1.2.5");
+    expect(releaseUrl("1.2.5")).toBe("https://github.com/6b0ngdal/omher-mobile/releases/tag/bongdal-pocket-v1.2.5");
   });
 });
 
@@ -167,7 +167,7 @@ describe("the update's states", () => {
   });
 
   it("an install that failed out of sight is shown as a failure whose Retry downloads again", () => {
-    const lost = { version: "1.2.5", error: "omher could not install 1.2.5: permission denied" };
+    const lost = { version: "1.2.5", error: "Bongdal Pocket could not install 1.2.5: permission denied" };
     const s = step(START, checked(u, { lost, again: "1.2.5" }));
     expect(s.main).toEqual({ k: "failed", update: u, stage: "download", error: lost.error });
     expect(kind(step(s, { t: "download" }))).toBe("downloading");
@@ -414,7 +414,7 @@ describe("the controller", () => {
     const { ctl } = make({ failed: { version: "1.2.5", code: "permission", message: "Permission denied (os error 13)" } });
     ctl.start();
     await settle();
-    expect(ctl.get().main).toMatchObject({ k: "failed", stage: "download", error: "omher could not install 1.2.5: Permission denied (os error 13)" });
+    expect(ctl.get().main).toMatchObject({ k: "failed", stage: "download", error: "Bongdal Pocket could not install 1.2.5: Permission denied (os error 13)" });
     expect(calls).toEqual(["check"]);
     ctl.download();
     await settle();

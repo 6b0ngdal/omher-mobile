@@ -319,7 +319,7 @@ describe("Actionable banners, stale prompt refusal, dismissal & server endpoints
     const testRes = await fetch(`${base}/api/push/test`, { method: "POST", headers, body: "{}" });
     expect(testRes.status).toBe(200);
     expect(hookHits).toHaveLength(1);
-    expect(JSON.parse(hookHits[0].body).text).toContain("OMHER Mobile");
+    expect(JSON.parse(hookHits[0].body).text).toContain("Bongdal Pocket");
 
     // ntfy webhook encodes non-ASCII titles with RFC 2047 UTF-8 Base64 so Node http.request never throws ERR_INVALID_CHAR.
     const ntfyHeaders = [];
@@ -340,7 +340,7 @@ describe("Actionable banners, stale prompt refusal, dismissal & server endpoints
     expect(ntfyHeaders).toHaveLength(1);
     expect(ntfyHeaders[0]).toMatch(/^=\?UTF-8\?B\?[A-Za-z0-9+/=]+\?=$/);
     const decodedTitle = Buffer.from(ntfyHeaders[0].slice("=?UTF-8?B?".length, -"?=".length), "base64").toString("utf8");
-    expect(decodedTitle).toContain("OMHER");
+    expect(decodedTitle).toContain("Bongdal Pocket");
   });
 
   it("cancels held fallback push when prompt.expired(resolved) arrives from an in-app response", async () => {

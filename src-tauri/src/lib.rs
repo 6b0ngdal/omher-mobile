@@ -1877,7 +1877,7 @@ pub fn claude_hook_relay(args: &[std::ffi::OsString]) -> Option<i32> {
     Some(claude_hooks::relay_main())
 }
 
-/// `omher-mobile ls | status | open <link> | --skill | help | --help` (cli.rs, rule 80): the read-only command line for
+/// `bongdal-pocket ls | status | open <link> | --skill | help | --help` (cli.rs, rule 80): the read-only command line for
 /// agents and scripts. Any other first argument is None and the app starts as before. No app start-up happens.
 pub fn cli_main(args: &[std::ffi::OsString]) -> Option<i32> {
     cli::cli_main(args)

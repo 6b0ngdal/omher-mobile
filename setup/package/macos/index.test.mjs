@@ -51,7 +51,7 @@ test("accepts signed and notarized chip-specific packages for Apple Silicon and 
     assert.equal(result.ok, true);
     assert.equal(result.target, target);
     assert.equal(result.arch, targetArch(target));
-    assert.equal(result.assetName, `omher-mobile-1.10.0-${target}.zip`);
+    assert.equal(result.assetName, `bongdal-pocket-1.10.0-${target}.zip`);
   }
 });
 
@@ -62,7 +62,7 @@ test("rejects wrong chip, universal bundle, tampered bytes, bad signature, or un
   assert.equal(validateMacosPackage({ ...armPkg, universal: true }, "arm64").reason, "arch-mismatch");
   assert.equal(validateMacosPackage({ ...armPkg, target: "windows-11-x64" }, "x64").reason, "unsupported-target");
   assert.equal(validateMacosPackage({ ...armPkg, bytes: Buffer.from("tampered") }, "arm64").reason, "digest-mismatch");
-  assert.equal(validateMacosPackage({ ...armPkg, assetName: "omher-mobile-1.10.0-macos-x64.zip" }, "arm64").reason, "asset-mismatch");
+  assert.equal(validateMacosPackage({ ...armPkg, assetName: "bongdal-pocket-1.10.0-macos-x64.zip" }, "arm64").reason, "asset-mismatch");
   assert.equal(validateMacosPackage({ ...armPkg, signature: { ...armPkg.signature, valid: false } }, "arm64").reason, "signature-invalid");
   assert.equal(validateMacosPackage({ ...armPkg, signature: { ...armPkg.signature, hardenedRuntime: false } }, "arm64").reason, "signature-invalid");
   assert.equal(validateMacosPackage({ ...armPkg, signature: { ...armPkg.signature, teamId: "WRONG00000" } }, "arm64").reason, "signature-authority-invalid");
@@ -131,7 +131,7 @@ test("renders and verifies per-user post-login Aqua LaunchAgent plist for Korean
     home,
     version: "1.10.0",
     target: "macos-arm64",
-    appBinary: `${paths.versionsDir}/1.10.0/OMHER Mobile.app/Contents/MacOS/omher-mobile`,
+    appBinary: `${paths.versionsDir}/1.10.0/Bongdal Pocket.app/Contents/MacOS/bongdal-pocket`,
     webEntry: `${paths.versionsDir}/1.10.0/remote/server.mjs`,
     workdir: `${home}/Work/연습`,
     port: 15881,

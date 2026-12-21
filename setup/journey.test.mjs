@@ -29,7 +29,7 @@ function setup(t) {
     fs.rmSync(scratch, { recursive: true, force: true });
   });
   let time = 1700000000000;
-  const folder = join(home, ".omher-mobile-setup-fixture");
+  const folder = join(home, ".bongdal-pocket-setup-fixture");
   return {
     request, host, folder, checkpoint: join(folder, "checkpoint"),
     tick: ms => { time += ms; },

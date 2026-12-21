@@ -77,7 +77,7 @@ describe("a phone's notification click (FE-4)", () => {
     await showNote({ title: "PRIVATE-NAME", body: "PRIVATE-ACTION", bot: "kami", tag: "kami:approval" });
     expect(p.shown).toHaveLength(1);
     expect(JSON.stringify(p.shown)).not.toContain("PRIVATE-");
-    expect(p.shown[0].title).toBe("OMHER Mobile");
+    expect(p.shown[0].title).toBe("Bongdal Pocket");
   });
 
   it("opens the notification's bot when the page no longer holds its click (it was loaded since)", async () => {

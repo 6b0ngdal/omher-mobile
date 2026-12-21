@@ -1265,7 +1265,7 @@ function mockFile(cwd = "/w/workspace", path, text, nanoseconds) {
   return { text, sha256, version, mtime_ns: Number(nanoseconds), mtime_ns_exact: String(nanoseconds) };
 }
 
-const prTarget = { repo: "acme/omher-mobile", number: 108, head_sha: "a".repeat(40), base_ref: "main", base_sha: "c".repeat(40) };
+const prTarget = { repo: "acme/bongdal-pocket", number: 108, head_sha: "a".repeat(40), base_ref: "main", base_sha: "c".repeat(40) };
 let prMerged = false;
 
 function reset() {
@@ -2763,7 +2763,7 @@ const OPS = {
         title: "Add mobile diff & PR review panel",
         body: "Implements Wave 3 mobile git & PR tools.",
         state: prMerged ? "MERGED" : "OPEN",
-        url: "https://github.com/acme/omher-mobile/pull/108",
+        url: "https://github.com/acme/bongdal-pocket/pull/108",
         headRefName: "feat/wave3-diff-pr",
         baseRefName: prTarget.base_ref,
         baseRefOid: prTarget.base_sha,
@@ -2774,7 +2774,7 @@ const OPS = {
         reviews: [],
         statusCheckRollup: [
           { name: "typecheck", status: "COMPLETED", conclusion: "SUCCESS", bucket: "pass", details_url: "", run_id: null },
-          { name: "boundary-tests", status: "COMPLETED", conclusion: "FAILURE", bucket: "fail", details_url: "https://github.com/acme/omher-mobile/actions/runs/555001", run_id: 555001 },
+          { name: "boundary-tests", status: "COMPLETED", conclusion: "FAILURE", bucket: "fail", details_url: "https://github.com/acme/bongdal-pocket/actions/runs/555001", run_id: 555001 },
         ],
       },
     };

@@ -58,7 +58,7 @@ function requestFor({ home, dir }, platform) {
       const job = json("work/731/job.json");
       if (exists("mobile/package.json")) {
         const pkg = json("mobile/package.json");
-        assert.equal(pkg.name, "omher-mobile");
+        assert.equal(pkg.name, "bongdal-pocket");
         service.owner = owner;
         service.version = pkg.version;
         service.state = exists("mobile/staging/checkpoint") ? "interrupted" : "running";
@@ -103,7 +103,7 @@ function checkOwnership(ctx) {
   } finally {
     resumed.close();
   }
-  const checkpoint = join(fixture.home, ".omher-mobile-setup-fixture/checkpoint");
+  const checkpoint = join(fixture.home, ".bongdal-pocket-setup-fixture/checkpoint");
   const altered = JSON.parse(fs.readFileSync(checkpoint));
   altered.data.event.stage = "reply";
   altered.data.event.status = "verified";

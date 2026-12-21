@@ -1329,7 +1329,7 @@ mod tests {
     #[test]
     fn script_falls_back_to_exe_sibling_lib_omher_when_product_name_resource_dir_is_missing() {
         let got = resolve_script_with_exe(
-            Some(Path::new("/usr/lib/omher-mobile")),
+            Some(Path::new("/usr/lib/bongdal-pocket")),
             Some(Path::new("/opt/omher-remote/bin")),
             None,
             fs_of(&["/opt/omher-remote/bin/../lib/omher/bridge/omher_bridge.py"]),

@@ -14,11 +14,11 @@
 import type { Lang } from "../i18n";
 
 /** The repository's new-issue page. */
-export const ISSUE_URL = "https://github.com/rlaope/oh-my-hermes/issues/new";
+export const ISSUE_URL = "https://github.com/6b0ngdal/omher-mobile/issues/new";
 /** The label every report carries. */
-export const ISSUE_LABEL = "omher";
+export const ISSUE_LABEL = "bug";
 /** The title the page opens with; the person writes the rest there. */
-export const ISSUE_TITLE = "omher: ";
+export const ISSUE_TITLE = "Bongdal Pocket: ";
 /** The longest address omher builds (GitHub answers 414 a little above 8 KB). */
 export const REPORT_URL_MAX = 8000;
 
@@ -64,7 +64,7 @@ const archOf = (v: unknown): string | null => ARCHES.find((a) => a === v) ?? nul
 export function reportLines(src: ReportSource): ReportLine[] {
   const out: ReportLine[] = [];
   const version = versionNumbers(src.version);
-  if (version) out.push({ id: "version", text: `omher ${version}` });
+  if (version) out.push({ id: "version", text: `Bongdal Pocket ${version}` });
   const os = SYSTEMS.find((s) => s === src.system?.os);
   if (os) {
     const v = versionNumbers(src.system?.version);
@@ -87,7 +87,7 @@ export function reportLines(src: ReportSource): ReportLine[] {
 }
 
 const HEAD = ["**What happened:**", "", ""];
-const ENV_HEAD = "**Environment** (filled in by omher; you saw and chose these lines before it opened):";
+const ENV_HEAD = "**Environment** (selected in Bongdal Pocket):";
 
 /** The address for a body. */
 export function reportUrl(body: string): string {

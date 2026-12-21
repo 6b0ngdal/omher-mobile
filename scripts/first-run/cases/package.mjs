@@ -25,7 +25,7 @@ function candidate(version, platforms, archive) {
     hosts.set(platform, pkg);
     packages.set(pkg.target, { target: pkg.target, name: pkg.assetName, bytes: pkg.bytes });
   }
-  const tag = `omher-mobile-v${version}`;
+  const tag = `bongdal-pocket-v${version}`;
   const assets = publish(tag, [...packages.values()]);
   pages.splice(0, pages.length, { ...pages[0], next: null, releases: [{ tag, draft: false, prerelease: false, assets }] });
   const url = name => assets.find(asset => asset.name === name).url;
@@ -78,7 +78,7 @@ export async function planRehearsal(tree, now, archive) {
       return runSetup({ ...options(fresh), source: input });
     }
     const pristine = snapshot(fresh.dir);
-    await assert.rejects(selectRelease(selection, source), { code: "unconfirmed" });
+    await assert.rejects(selectRelease(selection, source), { code: "origin" });
     for (const [code, changed] of refusals) {
       await assert.rejects(install(changed), { code });
       assert.deepEqual(snapshot(fresh.dir), pristine);
@@ -168,7 +168,7 @@ export async function run(ctx) {
     assert.equal(sha256(fs.readFileSync(join(tree, file))), hash);
   }
   const { name, version } = JSON.parse(fs.readFileSync(join(ctx.root, "package.json")));
-  assert.equal(name, "omher-mobile");
+  assert.equal(name, "bongdal-pocket");
   fs.writeFileSync(join(tree, "package.json"), JSON.stringify({ name, version }), { flag: "wx" });
   return rehearse(tree, ctx.now);
 }

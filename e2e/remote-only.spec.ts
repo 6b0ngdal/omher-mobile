@@ -218,10 +218,10 @@ test("Change server identifies the SSH source on a narrow phone relay", async ({
   const form = page.getByTestId("change-server");
   await expect(form).toContainText("Nothing is installed here");
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(form).toContainText("from the OMHER Mobile server");
+  await expect(form).toContainText("from the Bongdal Pocket server");
   await form.getByTestId("remote-host").fill("build-box");
   await form.getByTestId("remote-check").click();
-  await expect(form).toContainText("remote.json on the OMHER Mobile server");
+  await expect(form).toContainText("remote.json on the Bongdal Pocket server");
   await form.getByTestId("remote-cancel").click();
   await expect(form).toHaveCount(0);
   expect(await calls(page)).toEqual([["remote_check", "build-box", null], ["peers_check_close", "c1"]]);

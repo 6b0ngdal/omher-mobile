@@ -331,7 +331,7 @@ export function runMacosFixtureLifecycle(options = {}) {
   const backup = captureInstallBackup(paths);
   const pkg = options.preflight.pkg;
   const versionDir = join(paths.versionsDir, pkg.version);
-  const appBinary = join(versionDir, "OMHER Mobile.app", "Contents", "MacOS", "omher-mobile");
+  const appBinary = join(versionDir, "Bongdal Pocket.app", "Contents", "MacOS", "bongdal-pocket");
   const webEntry = join(versionDir, "remote", "server.mjs");
   const port = options.port ?? 15881;
   const failAt = options.injectFailure ?? null;
@@ -345,10 +345,10 @@ export function runMacosFixtureLifecycle(options = {}) {
 
     // 2. Copy verified chip-specific payload into versioned directory.
     const stagedVersion = join(paths.stagingDir, pkg.version);
-    fs.mkdirSync(dirname(join(stagedVersion, "OMHER Mobile.app/Contents/MacOS/omher-mobile")), { recursive: true, mode: 0o700 });
+    fs.mkdirSync(dirname(join(stagedVersion, "Bongdal Pocket.app/Contents/MacOS/bongdal-pocket")), { recursive: true, mode: 0o700 });
     fs.mkdirSync(join(stagedVersion, "remote"), { recursive: true, mode: 0o700 });
     writeAtomic(
-      join(stagedVersion, "OMHER Mobile.app/Contents/MacOS/omher-mobile"),
+      join(stagedVersion, "Bongdal Pocket.app/Contents/MacOS/bongdal-pocket"),
       `#!/bin/sh\n# fixture stub ${pkg.target} ${pkg.version}\n`,
       0o700,
     );
@@ -360,7 +360,7 @@ export function runMacosFixtureLifecycle(options = {}) {
     writeAtomic(
       join(stagedVersion, "manifest.json"),
       JSON.stringify({
-        product: "omher-mobile",
+        product: "bongdal-pocket",
         target: pkg.target,
         arch: check.arch,
         version: pkg.version,

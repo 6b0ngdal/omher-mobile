@@ -279,7 +279,7 @@ describe("/api/update", () => {
     return `http://127.0.0.1:${srv.address().port}/latest.json`;
   }
 
-  it("checks the configured OMHER Mobile update feed, requires the phone token, and returns null when none is newer", async () => {
+  it("checks the configured Bongdal Pocket update feed, requires the phone token, and returns null when none is newer", async () => {
     const feed = await feedServer({ version: "0.2.0" });
     const s = await serve({ updateFeed: feed, appVersion: "0.1.0" });
     expect((await fetch(`${s.base}/api/update`, { headers: { Origin: ORIGIN } })).status).toBe(401);
@@ -436,7 +436,7 @@ describe("the installed server (SWN-4, SWN-11)", () => {
 
   it.runIf(process.platform === "linux")("stops the install when the app has no version (R-3)", () => {
     const app = makeFakeBundle();
-    fs.writeFileSync(path.join(app, "package.json"), JSON.stringify({ name: "omher-mobile" }));
+    fs.writeFileSync(path.join(app, "package.json"), JSON.stringify({ name: "bongdal-pocket" }));
     const { res, dest, sysLog } = runInstaller(app, installArgs);
     expect(res.status).not.toBe(0);
     expect(res.stderr).toContain("missing package version");
@@ -546,8 +546,8 @@ describe("server hardening regressions", () => {
     }
 
     const upd = await fetch(`${s.base}/api/update`, { headers: { "X-Omher-Token": PHONE, Origin: ORIGIN } });
-    expect(upd.status).toBe(200);
-    expect(await upd.json()).toEqual({ update: null });
+    expect(upd.status).toBe(502);
+    expect(await upd.json()).toEqual({ error: "feed-unavailable" });
 
     expect(await ws(`${s.ws}/bridge?token=${PHONE}`, { Origin: ORIGIN })).toBeNull();
     await until(() => logs.length > 0);

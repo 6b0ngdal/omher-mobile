@@ -39,7 +39,7 @@ const POLL_EVERY: Duration = Duration::from_secs(1);
 /// Monotonic suffix for atomic temp file names.
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
-/// Concise agent manual printed by `omher-mobile --layout-skill` and written to `~/.omher/LAYOUT_AGENTS.md`.
+/// Concise agent manual printed by `bongdal-pocket --layout-skill` and written to `~/.omher/LAYOUT_AGENTS.md`.
 pub const LAYOUT_GUIDE: &str = "\
 # omher Shape by Asking — Layout Guide (`~/.omher/layout.json`)
 

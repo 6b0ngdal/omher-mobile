@@ -31,7 +31,7 @@ type Target = Partial<Record<Num, { max?: number; min?: number }>> & { fits?: tr
 const le = (n: number) => ({ max: n });
 const ge = (n: number) => ({ min: n });
 
-/** Korean, dark; per screen, per viewport (reconciled against upstream 1.2.8 + OMHER Mobile) */
+/** Korean, dark; per screen, per viewport (reconciled against upstream 1.2.8 + Bongdal Pocket) */
 const TARGETS: Record<string, Record<Vp, Target>> = {
   // upstream 1.2.8 sidebar adds mode tabs + workspace quick-links above the bot list (firstRowY ~291)
   drawer: { "360": { firstRowY: le(300), rowsVisible: ge(4) }, "390": { firstRowY: le(300), rowsVisible: ge(4) } },

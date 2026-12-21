@@ -4,7 +4,7 @@ import { join } from "node:path";
 // Only the loopback rehearsal imports this file. No production URL, override or install route.
 export const address = "https://omher.invalid";
 export function request(lang = "en") {
-  if (lang === "en") return `Without installing anything, explain how to prepare the latest stable OMHER Mobile from ${address} on this PC, preserve my work and guide me to a first phone reply.`;
+  if (lang === "en") return `Without installing anything, explain how to prepare the latest stable Bongdal Pocket from ${address} on this PC, preserve my work and guide me to a first phone reply.`;
   throw new RangeError("Unsupported language");
 }
 

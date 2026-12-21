@@ -79,7 +79,7 @@ function fingerprint(path) {
 }
 
 function receipt({ root, dir, files }, { task, name }) {
-  const raw = read(join(dir, `task-${task}-omher-mobile-first-run.json`));
+  const raw = read(join(dir, `task-${task}-bongdal-pocket-first-run.json`));
   const r = JSON.parse(raw);
   const { runId, status, mode, startedAt, endedAt, cleanup } = r;
   const fields = ["version", "task", "name", "candidate", "device", "node", "kernel", "live", "demonstration",

@@ -70,7 +70,7 @@ export function targetArch(target) {
 
 export function expectedAssetName(target, version) {
   if (!ARCH_BY_TARGET[target] || !VERSION_RE.test(String(version ?? ""))) return null;
-  return `omher-mobile-${version}-${target}.zip`;
+  return `bongdal-pocket-${version}-${target}.zip`;
 }
 
 export function detectSecurityBypass(input = {}) {
@@ -209,10 +209,10 @@ export function macosUserPaths({ home, account }) {
   if (normalizedHome !== home.replace(/\/+$/, "")) {
     throw new TypeError("non-canonical macOS user home");
   }
-  const appSupport = posix.join(normalizedHome, "Library", "Application Support", "OMHER Mobile");
+  const appSupport = posix.join(normalizedHome, "Library", "Application Support", "Bongdal Pocket");
   const launchAgentsDir = posix.join(normalizedHome, "Library", "LaunchAgents");
   const launchAgentPlist = posix.join(launchAgentsDir, `${MACOS_LOGIN_AGENT_LABEL}.plist`);
-  const logsDir = posix.join(normalizedHome, "Library", "Logs", "OMHER Mobile");
+  const logsDir = posix.join(normalizedHome, "Library", "Logs", "Bongdal Pocket");
   return Object.freeze({
     account,
     home: normalizedHome,

@@ -39,7 +39,7 @@ function pathsOverlapPosix(a, b) {
 export function planWindowsIsolationBoundary({
   route,
   user,
-  guestHome = "/home/omher-mobile",
+  guestHome = "/home/bongdal-pocket",
   readOnlyPaths = [],
   readWritePaths = [],
   copyExistingAccount = false,

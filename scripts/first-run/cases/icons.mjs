@@ -1,5 +1,5 @@
 // Q icons: what a phone needs from the address it opens before "Add to Home Screen" or Chrome's Install can make an
-// icon that opens OMHER Mobile as an app. The real phone origin (remote/server.mjs) runs in this process on the case's
+// icon that opens Bongdal Pocket as an app. The real phone origin (remote/server.mjs) runs in this process on the case's
 // port with a stand-in page, and every check reads what it serves. --live (a real iPhone and Android phone adding,
 // closing and reopening the icon) is refused by qa.mjs before this file loads.
 import fs from "node:fs";

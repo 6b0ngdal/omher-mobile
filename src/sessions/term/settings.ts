@@ -126,7 +126,7 @@ export interface TermSettings {
    *  from its documentation, not observed in a session (review S4). */
   claudeHooks: boolean;
   /** Opt-in local persistent PTY daemon (`~/.omher/agent-cli.json`, mode 0600;
-   *  `omher-mobile daemon/attach/kill` over `~/.omher/daemon.sock`). Off by default. */
+   *  `bongdal-pocket daemon/attach/kill` over `~/.omher/daemon.sock`). Off by default. */
   agentCli: boolean;
   /** When on, ⌘T / quick-new-shell auto-tiles into the open terminal split along the wider axis (up to MAX_PANES). Off by default. */
   autoTileSplit: boolean;

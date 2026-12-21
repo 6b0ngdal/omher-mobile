@@ -4,7 +4,7 @@ import path from "node:path";
 
 export const WINDOWS_TARGET = "windows-11-x64";
 export const WINDOWS_ASSET_TARGET = "windows-x64";
-export const WINDOWS_PRODUCT = "omher-mobile";
+export const WINDOWS_PRODUCT = "bongdal-pocket";
 
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 const SHA256_RE = /^[a-f0-9]{64}$/;

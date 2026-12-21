@@ -8,7 +8,7 @@ test("signed x64 inventory retains the existing archive name without exposing fi
   for (const target of ["linux-server-x64", "ubuntu-24.04-x64"]) {
     const request = { ...fixture, mode: "fixture", target };
     const release = await verifyLinuxFixture(request);
-    assert.equal(release.name, "omher-mobile-1.10.0-linux-x86_64.tar.gz");
+    assert.equal(release.name, "bongdal-pocket-1.10.0-linux-x86_64.tar.gz");
     assert.match(release.sha256, /^[a-f0-9]{64}$/);
     assert.equal(release.verified, true);
     assert.equal(release.supported, false);
@@ -32,7 +32,7 @@ test("no live or ARM fallback, even when the x64 catalog is available", async ()
 
 test("rejects replaced x64 bytes, without selecting the older signed package", async () => {
   const fixture = releaseFixture();
-  fixture.files.set(fixture.url("omher-mobile-1.10.0-linux-x86_64.tar.gz"), Buffer.from("changed"));
+  fixture.files.set(fixture.url("bongdal-pocket-1.10.0-linux-x86_64.tar.gz"), Buffer.from("changed"));
   await assert.rejects(verifyLinuxFixture({ ...fixture, mode: "fixture", target: "linux-server-x64" }),
     { code: "digest" });
 });

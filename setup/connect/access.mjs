@@ -1,6 +1,6 @@
 export const accessGuide = Object.freeze({
   provider: "Cloudflare Access",
-  pc: "Check that your dedicated address points to OMHER Mobile on this PC. Leave existing connections and shared tunnels unchanged.",
+  pc: "Check that your dedicated address points to Bongdal Pocket on this PC. Leave existing connections and shared tunnels unchanged.",
   phone: "Only you should be able to sign in from your phone browser. You do not need a separate OMHER app.",
   requirements: "A new address requires a domain and a Cloudflare account. For work devices, check costs and get administrator approval first.",
   approval: "Before publishing a new address, restrict access to yourself. Approve sign-in in your browser. Never share login details.",

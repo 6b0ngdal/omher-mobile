@@ -38,7 +38,7 @@ describe("check-docs (English-only documentation policy)", () => {
   it("passes on English-only Markdown and start assets while ignoring fixture trees and gitignored guides", () => {
     const dir = makeRepo({
       ".gitignore": "AGENTS.md\n",
-      "README.md": "# OMHER Mobile\n\nSee [Guide](docs/guide.md#getting-started) and [Start](docs/start/index.html).\n",
+      "README.md": "# Bongdal Pocket\n\nSee [Guide](docs/guide.md#getting-started) and [Start](docs/start/index.html).\n",
       "docs/guide.md": "# Guide\n\n## Getting started\n\nAll English with an inline Korean UI token `{name} 계정`.\n",
       "docs/OMHER-BOUNDARY.md": '# Boundary\n\nRule 33 keeps the "이 저장소" and "나" scope labels.\n',
       "docs/start/index.html": '<!doctype html><html lang="en"><img src="../images/start/jeju-en.svg"></html>\n',

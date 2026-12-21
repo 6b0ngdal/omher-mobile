@@ -1,6 +1,6 @@
 //! The read-only `omher` command line (BOUNDARY rule 80): what an agent or a script may ask omher from a shell.
 //!
-//! `omher-mobile ls`, `omher-mobile status`, `omher-mobile open <link>`, `omher-mobile --skill` and `omher-mobile help` / `--help` are handled before
+//! `bongdal-pocket ls`, `bongdal-pocket status`, `bongdal-pocket open <link>`, `bongdal-pocket --skill` and `bongdal-pocket help` / `--help` are handled before
 //! anything of the app starts ([`cli_main`]); any other first argument (none, an `omher://` link, a relay flag) is
 //! left to the app as before. The commands read only omher's own owner-only files: the TERMINALS status files of
 //! rule 34 (`~/.omher/terminals/<link id>.json`), `~/.omher/peers.json` and `~/.omher/custom-agents.json`. They write
@@ -30,23 +30,23 @@ pub const OK: i32 = 0;
 pub const READ_ERROR: i32 = 1;
 pub const USAGE: i32 = 2;
 
-/// The manual for agents (`omher-mobile --skill`).
+/// The manual for agents (`bongdal-pocket --skill`).
 pub const SKILL: &str = "\
-omher-mobile command line (read-only)
+bongdal-pocket command line (read-only)
 
-omher-mobile ls [--json]       TERMINALS sessions omher lists now, one per line:
+bongdal-pocket ls [--json]       TERMINALS sessions omher lists now, one per line:
                         link id, state, CLI, title, folder.
                         --json: one JSON array on one line; each item has
                         id, state, cli, title, folder, wait_kind, written_at, stale.
-omher-mobile status [--json]   counts by state (working, waiting, done, other),
+bongdal-pocket status [--json]   counts by state (working, waiting, done, other),
                         number of SSH peers and custom agents, and whether
                         the omher app runs (running, not running, unknown).
-omher-mobile open <id|omher://terminal/<id>>
+bongdal-pocket open <id|omher://terminal/<id>>
                         asks the OS to open that terminal in omher.
                         An id is 10 characters of a-z and 2-7.
-omher-mobile --skill           this text.
-omher-mobile --layout-skill    schema manual for customizing ~/.omher/layout.json.
-omher-mobile help | --help     short usage.
+bongdal-pocket --skill           this text.
+bongdal-pocket --layout-skill    schema manual for customizing ~/.omher/layout.json.
+bongdal-pocket help | --help     short usage.
 
 Exit codes: 0 ok, 1 read error, 2 usage error (unknown option, bad link id).
 
@@ -67,12 +67,12 @@ Enable in Settings > Terminal (\"Local PTY daemon\") or write
 {\"enabled\":true} to ~/.omher/agent-cli.json (mode 0600).
 Socket defaults to ~/.omher/daemon.sock (mode 0600).
 
-omher-mobile daemon [stop] [--socket PATH]
+bongdal-pocket daemon [stop] [--socket PATH]
                         run the persistent local PTY daemon (survives closing
                         omher desktop or terminal clients), or stop it.
-omher-mobile attach <id|name> [--socket PATH]
+bongdal-pocket attach <id|name> [--socket PATH]
                         attach interactively to a daemon PTY (Ctrl-] detaches).
-omher-mobile kill <id|name> [--socket PATH]
+bongdal-pocket kill <id|name> [--socket PATH]
                         stop and remove a daemon session.
 
 OSC 7501 status reporting: any program may emit
@@ -81,9 +81,9 @@ OSC 7501 status reporting: any program may emit
 ";
 
 const HELP: &str = "\
-usage: omher-mobile ls [--json] | omher-mobile status [--json] | omher-mobile open <link id> | omher-mobile --skill | omher-mobile --layout-skill | omher-mobile help
-       omher-mobile daemon [stop] [--socket PATH] | omher-mobile attach <id|name> [--socket PATH] | omher-mobile kill <id|name> [--socket PATH]
-Read-only by default; local PTY daemon is opt-in. `omher-mobile --skill` prints the full manual for agents; `omher-mobile --layout-skill` prints the layout schema.
+usage: bongdal-pocket ls [--json] | bongdal-pocket status [--json] | bongdal-pocket open <link id> | bongdal-pocket --skill | bongdal-pocket --layout-skill | bongdal-pocket help
+       bongdal-pocket daemon [stop] [--socket PATH] | bongdal-pocket attach <id|name> [--socket PATH] | bongdal-pocket kill <id|name> [--socket PATH]
+Read-only by default; local PTY daemon is opt-in. `bongdal-pocket --skill` prints the full manual for agents; `bongdal-pocket --layout-skill` prints the layout schema.
 ";
 
 /// Opens one URL with the OS (a stub in tests, so tests never open anything).
@@ -320,7 +320,7 @@ fn cmd_daemon(args: &[&str], home: Option<&Path>, out: &mut dyn Write, err: &mut
                 i += 2;
             }
             _ => {
-                let _ = writeln!(err, "usage: omher-mobile daemon [stop] [--socket PATH]");
+                let _ = writeln!(err, "usage: bongdal-pocket daemon [stop] [--socket PATH]");
                 return USAGE;
             }
         }
@@ -371,13 +371,13 @@ fn cmd_attach(args: &[&str], home: Option<&Path>, err: &mut dyn Write) -> i32 {
                 i += 1;
             }
             _ => {
-                let _ = writeln!(err, "usage: omher-mobile attach <id|name> [--socket PATH]");
+                let _ = writeln!(err, "usage: bongdal-pocket attach <id|name> [--socket PATH]");
                 return USAGE;
             }
         }
     }
     let Some(target) = target else {
-        let _ = writeln!(err, "usage: omher-mobile attach <id|name> [--socket PATH]");
+        let _ = writeln!(err, "usage: bongdal-pocket attach <id|name> [--socket PATH]");
         return USAGE;
     };
     if let Err(code) = require_agent_cli_opt_in(home, err) {
@@ -414,13 +414,13 @@ fn cmd_kill(args: &[&str], home: Option<&Path>, out: &mut dyn Write, err: &mut d
                 i += 1;
             }
             _ => {
-                let _ = writeln!(err, "usage: omher-mobile kill <id|name> [--socket PATH]");
+                let _ = writeln!(err, "usage: bongdal-pocket kill <id|name> [--socket PATH]");
                 return USAGE;
             }
         }
     }
     let Some(target) = target else {
-        let _ = writeln!(err, "usage: omher-mobile kill <id|name> [--socket PATH]");
+        let _ = writeln!(err, "usage: bongdal-pocket kill <id|name> [--socket PATH]");
         return USAGE;
     };
     if let Err(code) = require_agent_cli_opt_in(home, err) {
@@ -571,18 +571,18 @@ mod tests {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     #[test]
     fn the_app_binary_is_the_forks_own_name_and_matches_the_bundle() {
-        assert_eq!(APP_BINARY, "omher-mobile");
+        assert_eq!(APP_BINARY, "bongdal-pocket");
         let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
         assert_eq!(conf["mainBinaryName"], APP_BINARY);
         // the Linux packages' lib folder and the process name (`comm`, at most 15 bytes) carry no space
         assert!(!conf["productName"].as_str().unwrap().contains(' '));
         assert!(APP_BINARY.len() <= 15);
-        assert!(application_args(b"omher-mobile"));
-        assert!(application_args(b"omher-mobile\0omher://terminal/abcdefgh23"));
-        assert!(!application_args(b"omher-mobile\0daemon\0--socket\0/tmp/mock"));
-        assert!(!application_args(b"omher-mobile\0--terminal-keeper"));
-        assert!(!application_args(b"omher-mobile\0--claude-hook-relay"));
-        assert!(!application_args(b"omher-mobile\0--statusline-relay"));
+        assert!(application_args(b"bongdal-pocket"));
+        assert!(application_args(b"bongdal-pocket\0omher://terminal/abcdefgh23"));
+        assert!(!application_args(b"bongdal-pocket\0daemon\0--socket\0/tmp/mock"));
+        assert!(!application_args(b"bongdal-pocket\0--terminal-keeper"));
+        assert!(!application_args(b"bongdal-pocket\0--claude-hook-relay"));
+        assert!(!application_args(b"bongdal-pocket\0--statusline-relay"));
         assert_eq!(owns_terminal_list(std::process::id()), Some(true));
     }
     use std::path::PathBuf;
@@ -772,16 +772,16 @@ mod tests {
     fn cli_skill_names_every_subcommand_and_the_exit_codes() {
         let (code, out, _) = call(&["--skill"], None, unknown, never_open);
         assert_eq!(code, OK);
-        for word in ["omher-mobile ls", "omher-mobile status", "omher-mobile open", "omher-mobile --skill", "omher-mobile help", "omher-mobile daemon", "omher-mobile attach", "omher-mobile kill", "Maestro", "--json", "0 ok", "1 read error", "2 usage error", "omh_omher_terminal", "Allow", "Read-only"] {
+        for word in ["bongdal-pocket ls", "bongdal-pocket status", "bongdal-pocket open", "bongdal-pocket --skill", "bongdal-pocket help", "bongdal-pocket daemon", "bongdal-pocket attach", "bongdal-pocket kill", "Maestro", "--json", "0 ok", "1 read error", "2 usage error", "omh_omher_terminal", "Allow", "Read-only"] {
             assert!(out.contains(word), "{word}");
         }
-        for removed in ["omher-mobile run", "omher-mobile wait", "omher-mobile read", "omher-mobile send"] {
+        for removed in ["bongdal-pocket run", "bongdal-pocket wait", "bongdal-pocket read", "bongdal-pocket send"] {
             assert!(!out.contains(removed), "unexpected {removed}");
         }
         for field in ["id", "state", "cli", "title", "folder", "wait_kind", "written_at", "stale"] {
             assert!(out.contains(field), "{field}");
         }
-        assert!(call(&["help"], None, unknown, never_open).1.starts_with("usage: omher-mobile ls"));
+        assert!(call(&["help"], None, unknown, never_open).1.starts_with("usage: bongdal-pocket ls"));
     }
 
     #[cfg(unix)]
@@ -808,7 +808,7 @@ mod tests {
         // Enable opt-in via owner-only ~/.omher/agent-cli.json.
         crate::daemon::set_agent_cli_enabled(&h, true).unwrap();
 
-        // Spawn an interactive cat session on the daemon, then stop it via `omher-mobile kill`.
+        // Spawn an interactive cat session on the daemon, then stop it via `bongdal-pocket kill`.
         let cat = crate::daemon::spawn(
             &sock,
             Some("cli-cat".into()),
@@ -835,7 +835,7 @@ mod tests {
         assert_eq!(code, READ_ERROR);
         assert!(err.contains("disabled"), "{err}");
 
-        // `omher-mobile daemon stop` stops the daemon even after opt-in is toggled off.
+        // `bongdal-pocket daemon stop` stops the daemon even after opt-in is toggled off.
         let (code, _, err) = call(&["daemon", "stop", "--socket", &sock_str], Some(&h), unknown, never_open);
         assert_eq!(code, OK, "err={err}");
 

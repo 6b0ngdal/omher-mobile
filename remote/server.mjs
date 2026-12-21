@@ -284,7 +284,7 @@ const INSTALL_TAGS = [
   '<meta name="mobile-web-app-capable" content="yes">',
   '<meta name="apple-mobile-web-app-capable" content="yes">',
   '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
-  '<meta name="apple-mobile-web-app-title" content="OMHER Mobile">',
+  '<meta name="apple-mobile-web-app-title" content="Bongdal Pocket">',
   '<link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">',
 ].join("");
 // The worker's bytes change with each deploy (the build comment `/sw.js` is served with), so a page checks
@@ -357,12 +357,13 @@ async function checkUpdateFeed(feedUrl, currentVersion) {
   if (!target) return null;
   try {
     const res = await fetch(target, { signal: AbortSignal.timeout(10_000), redirect: "error", headers: { Accept: "application/json" } });
-    if (!res.ok) return null;
+    if (!res.ok) return undefined;
     const data = await readBoundedJson(res, MAX_FEED_BYTES, "feed");
     const version = typeof data?.version === "string" ? data.version.trim() : "";
+    if (!SEMVER.test(version) || !SEMVER.test(currentVersion)) return undefined;
     return semverNewer(version, currentVersion) ? { version } : null;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
@@ -1086,7 +1087,9 @@ export async function startServer({ port = 0, dist, origin, phoneToken, hostToke
       if (!originOk) { json(401, { error: "unauthorized" }); return; }
       if (!sameToken(req.headers["x-omher-token"], phoneToken)) { limiter.fail(who); json(401, { error: "unauthorized" }); return; }
       if (urlPath === "/api/update") {
-        json(200, { update: await cachedUpdate() });
+        const update = await cachedUpdate();
+        if (update === undefined) json(502, { error: "feed-unavailable" });
+        else json(200, { update });
         return;
       }
       try { json(200, listDirs(reqUrl.searchParams.get("path") ?? "", { hidden: reqUrl.searchParams.get("hidden") === "1" })); }

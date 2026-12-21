@@ -29,7 +29,7 @@ const runtime = [
   ...under("remote/pwa", ["manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png",
     "icon-maskable-512.png", "apple-touch-icon.png"]),
 ];
-const executables = new Set(["bin/omher-mobile", "remote/install-service.sh", "setup/bootstrap.sh"]);
+const executables = new Set(["bin/bongdal-pocket", "remote/install-service.sh", "setup/bootstrap.sh"]);
 const mode = name => executables.has(name) ? 0o755 : 0o644;
 
 function regular(path, cargoOutput = false) {
@@ -63,7 +63,7 @@ export function stageSupport(root, destination) {
 }
 
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
-const binary = "src-tauri/target/release/omher-mobile";
+const binary = "src-tauri/target/release/bongdal-pocket";
 
 // Also usable by the no-child-process QA case, without a frontend/native build.
 export function supportInventory(root) {
@@ -124,15 +124,15 @@ function frontend(root) {
 
 export function sourceInventory(root) {
   const { name, version } = JSON.parse(regular(join(root, "package.json")));
-  assert.ok(name === "omher-mobile" && /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(version), "wrong product");
+  assert.ok(name === "bongdal-pocket" && /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(version), "wrong product");
   const files = supportInventory(root);
   for (const file of frontend(root)) {
     files.set(file, digest(regular(join(root, file))));
   }
   // Cargo can hard-link the release output to its own build cache.
-  files.set("bin/omher-mobile", digest(regular(join(root, binary), true)));
+  files.set("bin/bongdal-pocket", digest(regular(join(root, binary), true)));
   const bridge = digest(regular(join(root, "bridge/omher_bridge.py")));
-  for (const lib of ["omher", "omher-mobile"]) files.set(`lib/${lib}/bridge/omher_bridge.py`, bridge);
+  for (const lib of ["omher", "bongdal-pocket"]) files.set(`lib/${lib}/bridge/omher_bridge.py`, bridge);
   files.set("package.json", digest(JSON.stringify({ name, productName: name, private: true, version }, null, 2) + "\n"));
   const directories = new Set([""]);
   for (const file of files.keys()) {
@@ -163,7 +163,7 @@ export function verifyTree(root, tree) {
 // Check every member (including directories) BEFORE letting tar write files.
 export function extractChecked(root, output, scratch) {
   const inventory = sourceInventory(root);
-  const stem = `omher-mobile-${inventory.version}-linux-x86_64`;
+  const stem = `bongdal-pocket-${inventory.version}-linux-x86_64`;
   const name = `${stem}.tar.gz`;
   const bytes = regular(join(output, name));
   const sha256 = digest(bytes);

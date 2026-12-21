@@ -31,9 +31,9 @@ export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 // Local test catalog only. No official URL, signing keys or downloadable artifacts.
 export function catalog() {
   return [
-    [{ tag: "omher-mobile-v1.9.9" }, { tag: "omher-v9.0.0" }],
-    [{ tag: "omher-mobile-v2.0.0", prerelease: true }, { tag: "omher-mobile-v2.1.0", draft: true }],
-    [{ tag: "omher-mobile-v1.10.0" }],
+    [{ tag: "bongdal-pocket-v1.9.9" }, { tag: "omher-v9.0.0" }],
+    [{ tag: "bongdal-pocket-v2.0.0", prerelease: true }, { tag: "bongdal-pocket-v2.1.0", draft: true }],
+    [{ tag: "bongdal-pocket-v1.10.0" }],
   ];
 }
 
@@ -79,7 +79,7 @@ export function createFixture({ scratch, now }, id) {
   if (state.profileDeleted) write("history/removed-profile", "omh-tui");
   if (state.conflict) write("settings/override.json", JSON.stringify({ owner: "u2", runtime: "shared" }));
   if (state.desktop) write("desktop/mode", state.desktop);
-  if (state.mobile) write("mobile/package.json", JSON.stringify({ name: "omher-mobile", version: state.mobile }));
+  if (state.mobile) write("mobile/package.json", JSON.stringify({ name: "bongdal-pocket", version: state.mobile }));
   if (state.interrupted) write("mobile/staging/checkpoint", "copy");
   if (spec.otherOwner) write("users/u2/.hermes/config.yaml", "model: other-test\n");
   // Keep the preservation canaries separate from installed programs, including on an empty PC.
