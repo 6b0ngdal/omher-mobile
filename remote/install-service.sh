@@ -836,7 +836,7 @@ def select():
             or not re.fullmatch(r'[0-9a-f]{64}', tree)):
         raise ValueError('invalid distribution')
     site = home
-    for part in ('.cache', 'oh-my-hermes', 'npm', f'{version}-{tree}', 'site-packages', 'omh'):
+    for part in ('.cache', 'oh-my-hermes', 'npm', f'{version}-{tree}', 'site', 'omh'):
         site /= part
         if not stat.S_ISDIR(owned(site).st_mode):
             raise ValueError('invalid cache')

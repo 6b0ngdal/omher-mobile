@@ -36,7 +36,7 @@ sudo sh remote/install-service.sh "${ORIGIN:?}" "${TEAM:?}" "${AUD:?}"
 
 The installer needs elevated privileges to write system files and enable services. The services normally run as `SUDO_USER`; `--user NAME` explicitly selects the account. Do not use `--as-root` unless the owner explicitly accepts giving the phone a root shell. The default installation directory is `/opt/omher-remote`. Keep `/etc/omher/remote.env` private: it contains separate phone and host tokens.
 
-A fresh installation checks the default profile and can build a missing `omh-tui` profile. It does not refresh an existing one. An upgrade or reinstall with retained `remote.env` skips provisioning. For a Bun install, the selected package version and `cacheTreeSha256` must match the cache directory in the same user's home. If the check fails, verify the installation and ownership; never pick an arbitrary cache, clone a bot or overwrite a profile.
+A fresh installation checks the default profile and can build a missing `omh-tui` profile. It does not refresh an existing one. An upgrade or reinstall with retained `remote.env` skips provisioning. For a Bun install, the selected package version and `cacheTreeSha256` must match the cache directory `~/.cache/oh-my-hermes/npm/<version>-<cacheTreeSha256>/site/omh` in the same user’s home. If the check fails, verify the installation and ownership; never pick an arbitrary cache, clone a bot or overwrite a profile.
 
 ## Verify in order
 

@@ -781,7 +781,7 @@ describe.runIf(process.platform === "linux")("remote installer Bun OMH path and 
     );
     fs.mkdirSync(path.join(home, ".bun/bin"), { recursive: true });
     fs.symlinkSync("../install/global/node_modules/oh-my-hermes/bin/omh.js", path.join(home, ".bun/bin/omh"));
-    const site = `.cache/oh-my-hermes/npm/6.0.0-${cacheSha}/site-packages`;
+    const site = `.cache/oh-my-hermes/npm/6.0.0-${cacheSha}/site`;
     write(`${site}/omh/paths.py`, "from pathlib import Path\ndef default_omh_home():\n    return Path.home() / '.omh'\n");
     write(`${site}/omh/skin_pack.py`, "RUNTIME_OWN = 'own'\ndef effective_runtime(home):\n    return RUNTIME_OWN\n");
     write(
