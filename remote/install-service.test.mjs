@@ -770,18 +770,18 @@ describe.runIf(process.platform === "linux")("remote installer Bun OMH path and 
     write(".hermes/plugins/omh/plugin.py", "# plugin\n");
     write(".hermes/config.yaml", "model: bun-default\n");
     const entry = write(".bun/install/global/node_modules/oh-my-hermes/bin/omh.js", "#!/usr/bin/env node\n", 0o755);
-    const cacheSha = "a".repeat(64);
+    const wheelSha = "a".repeat(64);
     write(
       ".bun/install/global/node_modules/oh-my-hermes/package.json",
       JSON.stringify({
         name: "oh-my-hermes",
         version: "6.0.0",
-        omhDistribution: { cacheTreeSha256: cacheSha, wheel: "vendor/oh_my_hermes-6.0.0-py3-none-any.whl" },
+        omhDistribution: { wheelSha256: wheelSha, cacheTreeSha256: "b".repeat(64), wheel: "vendor/oh_my_hermes-6.0.0-py3-none-any.whl" },
       }) + "\n",
     );
     fs.mkdirSync(path.join(home, ".bun/bin"), { recursive: true });
     fs.symlinkSync("../install/global/node_modules/oh-my-hermes/bin/omh.js", path.join(home, ".bun/bin/omh"));
-    const site = `.cache/oh-my-hermes/npm/6.0.0-${cacheSha}/site`;
+    const site = `.cache/oh-my-hermes/npm/6.0.0-${wheelSha}/site`;
     write(`${site}/omh/paths.py`, "from pathlib import Path\ndef default_omh_home():\n    return Path.home() / '.omh'\n");
     write(`${site}/omh/skin_pack.py`, "RUNTIME_OWN = 'own'\ndef effective_runtime(home):\n    return RUNTIME_OWN\n");
     write(
@@ -841,11 +841,11 @@ fi
     expect(fs.readFileSync(path.join(home, "phases"), "utf8")).toBe("check\nbuild\n");
   });
 
-  it.each(["version", "tree", "alias"])("rejects a mismatched Bun cache (%s)", mismatch => {
+  it.each(["version", "wheel", "alias"])("rejects a mismatched Bun cache (%s)", mismatch => {
     const home = bunHome({ withProfile: false });
     const cache = path.join(home, ".cache/oh-my-hermes/npm");
     const exact = path.join(cache, `6.0.0-${"a".repeat(64)}`);
-    const other = path.join(cache, mismatch === "tree" ? `6.0.0-${"b".repeat(64)}` : `5.0.0-${"a".repeat(64)}`);
+    const other = path.join(cache, mismatch === "wheel" ? `6.0.0-${"b".repeat(64)}` : `5.0.0-${"a".repeat(64)}`);
     fs.renameSync(exact, other);
     if (mismatch === "alias") fs.symlinkSync(other, exact);
     const { res } = runInstaller(makeFakeBundle(), installArgs, { TEST_HOME: home });

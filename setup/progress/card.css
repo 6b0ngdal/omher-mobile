@@ -101,7 +101,7 @@ section { --tone: var(--muted); padding-block: var(--pad) }
 h1 { margin: 0; color: var(--ink); font: var(--title); text-wrap: balance }
 p { margin: var(--gap) 0 var(--pad); min-height: 1lh; column-gap: var(--group) }
 b { color: var(--body); font-weight: 600 }
-#action { font: var(--action); color: var(--ink); align-items: baseline }
+#action { min-height: 2lh; font: var(--action); color: var(--ink); align-items: baseline }
 #action::before { content: "○"; color: var(--tone); flex: none; min-width: var(--symbol) }
 [data-state="verified"] #action::before, [data-state="skipped"] #action::before { content: "✓" }
 [data-state="user"] #action::before { content: "→" }

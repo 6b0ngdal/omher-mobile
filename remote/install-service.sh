@@ -831,12 +831,12 @@ def select():
         raise ValueError('missing distribution')
     data = json.loads(manifest.read_text(encoding='utf-8'))
     version = data['version']
-    tree = data['omhDistribution']['cacheTreeSha256']
+    wheel = data['omhDistribution']['wheelSha256']
     if (data['name'] != 'oh-my-hermes' or not re.fullmatch(r'\d+\.\d+\.\d+([-+][\w.+-]+)?', version)
-            or not re.fullmatch(r'[0-9a-f]{64}', tree)):
+            or not re.fullmatch(r'[0-9a-f]{64}', wheel)):
         raise ValueError('invalid distribution')
     site = home
-    for part in ('.cache', 'oh-my-hermes', 'npm', f'{version}-{tree}', 'site', 'omh'):
+    for part in ('.cache', 'oh-my-hermes', 'npm', f'{version}-{wheel}', 'site', 'omh'):
         site /= part
         if not stat.S_ISDIR(owned(site).st_mode):
             raise ValueError('invalid cache')
