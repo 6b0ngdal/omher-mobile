@@ -1,4 +1,4 @@
-"""apps/omher/scripts/linux-build-deps.sh picks an Ubuntu mirror that answers and never waits unbounded.
+"""scripts/linux-build-deps.sh picks an Ubuntu mirror that answers and never waits unbounded.
 
 The script runs on GitHub's Ubuntu runners before the omher Linux build. These tests drive it with stand-ins
 for sudo, timeout, apt-get and curl, so they need bash but no network and no root.
@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = REPO_ROOT / "apps" / "omher" / "scripts" / "linux-build-deps.sh"
+SCRIPT = REPO_ROOT / "scripts" / "linux-build-deps.sh"
 RUNNER_LIST = (
     "http://azure.archive.ubuntu.com/ubuntu/\tpriority:1\n"
     "https://archive.ubuntu.com/ubuntu/\tpriority:2\n"
@@ -126,7 +126,7 @@ class LinuxBuildDepsTest(unittest.TestCase):
     def test_the_workflows_install_through_the_script_with_a_step_limit(self) -> None:
         for name in ("omher-ci.yml", "omher-release.yml"):
             text = (REPO_ROOT / ".github" / "workflows" / name).read_text()
-            self.assertIn("bash apps/omher/scripts/linux-build-deps.sh", text, name)
+            self.assertIn("bash scripts/linux-build-deps.sh", text, name)
             self.assertNotIn("sudo apt-get", text, name)
             step = text.split("Install the Linux build libraries", 1)[1].split("- name:", 1)[0]
             self.assertIn("timeout-minutes:", step, name)

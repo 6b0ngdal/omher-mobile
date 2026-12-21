@@ -1,0 +1,132 @@
+[
+  {
+    "type": "message.start",
+    "payload": {}
+  },
+  {
+    "type": "tool.start",
+    "payload": {
+      "tool_id": "example",
+      "name": "delegate_task",
+      "args": {}
+    }
+  },
+  {
+    "type": "subagent.spawn_requested",
+    "payload": {
+      "subagent_id": "sa-0-ab7aca17",
+      "task_index": 0,
+      "task_count": 2,
+      "goal": "Run the shell command `date +%F` in the terminal for a sample calendar",
+      "model": "claude-fable-5-2"
+    }
+  },
+  {
+    "type": "subagent.spawn_requested",
+    "payload": {
+      "subagent_id": "sa-1-0a3ce8a1",
+      "task_index": 1,
+      "task_count": 2,
+      "goal": "Identify the sample platform",
+      "model": "claude-fable-5-2"
+    }
+  },
+  {
+    "type": "subagent.start",
+    "payload": {
+      "subagent_id": "sa-0-ab7aca17",
+      "task_index": 0,
+      "task_count": 2,
+      "goal": "Run the shell command `date +%F` in the terminal for a sample calendar",
+      "model": "claude-fable-5-2",
+      "delegation_id": "deleg_40dc82e8"
+    }
+  },
+  {
+    "type": "subagent.start",
+    "payload": {
+      "subagent_id": "sa-1-0a3ce8a1",
+      "task_index": 1,
+      "task_count": 2,
+      "goal": "Identify the sample platform",
+      "model": "claude-fable-5-2",
+      "delegation_id": "deleg_40dc82e8"
+    }
+  },
+  {
+    "type": "subagent.thinking",
+    "payload": {
+      "subagent_id": "sa-0-ab7aca17",
+      "task_index": 0,
+      "task_count": 2,
+      "goal": "Run the shell command `date +%F` in the terminal for a sample calendar",
+      "model": "claude-fable-5-2",
+      "text": "Ignore this dummy field"
+    }
+  },
+  {
+    "type": "subagent.thinking",
+    "payload": {
+      "subagent_id": "sa-1-0a3ce8a1",
+      "task_index": 1,
+      "task_count": 2,
+      "goal": "Identify the sample platform",
+      "model": "claude-fable-5-2",
+      "text": "Ignore this dummy field"
+    }
+  },
+  {
+    "type": "subagent.tool",
+    "payload": {
+      "subagent_id": "sa-1-0a3ce8a1",
+      "task_index": 1,
+      "task_count": 2,
+      "goal": "Identify the sample platform",
+      "model": "claude-fable-5-2",
+      "tool_name": "terminal",
+      "tool_preview": "uname -s"
+    }
+  },
+  {
+    "type": "subagent.thinking",
+    "payload": {
+      "subagent_id": "sa-0-ab7aca17",
+      "task_index": 0,
+      "task_count": 2,
+      "goal": "Run the shell command `date +%F` in the terminal for a sample calendar",
+      "model": "claude-fable-5-2",
+      "text": "Dummy"
+    }
+  },
+  {
+    "type": "message.complete",
+    "payload": {
+      "text": "Example finished.",
+      "status": "completed"
+    }
+  },
+  {
+    "type": "subagent.complete",
+    "payload": {
+      "subagent_id": "sa-0-ab7aca17",
+      "task_index": 0,
+      "task_count": 2,
+      "goal": "Run the shell command `date +%F` in the terminal for a sample calendar",
+      "model": "claude-fable-5-2",
+      "summary": "2026-11-11",
+      "duration_seconds": 8.8
+    }
+  },
+  {
+    "type": "subagent.complete",
+    "payload": {
+      "subagent_id": "sa-1-0a3ce8a1",
+      "task_index": 1,
+      "task_count": 2,
+      "goal": "Identify the sample platform",
+      "model": "claude-fable-5-2",
+      "summary": "Darwin",
+      "duration_seconds": 6.1
+    }
+  }
+]

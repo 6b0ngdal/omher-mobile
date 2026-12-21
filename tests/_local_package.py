@@ -1,71 +1,82 @@
 from __future__ import annotations
 
 import atexit
-from importlib.machinery import ModuleSpec
 import os
 import sys
-from types import ModuleType
+import unittest
 from pathlib import Path
+from types import ModuleType
 
 from _test_temp_root import make_test_tempdir
 
+# The oh-my-hermes checkout (its repo root, its `src` folder, or an installed `omh` package folder) whose `omh` the
+# boundary suite reads. Set, it wins over any `omh` already on the path; unset, `omh` comes from PYTHONPATH or the
+# environment, and the suite's omh-dependent tests skip with this name in their reason when there is none.
+OMH_SRC_ENV = "OMHER_OMH_SRC"
+
+
+def omh_import_dir(given: Path) -> Path:
+    """The folder to put on sys.path so that `import omh` finds the omh under *given*. Raises on any other folder."""
+    given = given.expanduser().resolve()
+    for candidate in (given / "src", given):
+        if (candidate / "omh" / "__init__.py").is_file():
+            return candidate
+    if given.name == "omh" and (given / "__init__.py").is_file():
+        return given.parent
+    raise RuntimeError(f"{OMH_SRC_ENV}={given} holds no omh package (looked for src/omh, omh and the folder itself)")
+
+
+def _put_omh_checkout_first() -> None:
+    given = os.environ.get(OMH_SRC_ENV, "").strip()
+    if given:
+        sys.path.insert(0, str(omh_import_dir(Path(given))))
+
+
+_put_omh_checkout_first()
+
 
 def _redirect_home_env_to_temp_root() -> None:
-    """Point OMH/Hermes home defaults at a temp root for the whole test process.
-
-    `default_omh_home()` and `default_hermes_home()` read OMH_HOME/HERMES_HOME
-    and otherwise fall back to ~/.omh and ~/.hermes. Tests that never pass an
-    explicit home therefore wrote into the developer's real home: the observed
-    damage was ~4.7k `plan_artifact_created` events accumulated in
-    ~/.omh/runtime/journal/events.jsonl over a month of test runs.
-
-    The override is unconditional. Honouring a pre-existing OMH_HOME would let a
-    developer's own export reintroduce the leak, which is the exact failure this
-    guards against.
-
-    `atexit` (rather than `addCleanup`, which needs a `TestCase` instance) is
-    the correct registration here: this runs once at import time for the
-    whole process, not per test. It still does not run when the interpreter
-    is killed outright, which is why the directory is nested under the
-    shared, swept parent from `_test_temp_root` (issue #1731) instead of a
-    bare `tempfile.TemporaryDirectory(prefix=...)` in the system temp dir.
-    """
+    """Point OMH/Hermes home defaults at a temp root for the whole test process."""
     holder = make_test_tempdir(prefix="omh-test-home-")
     atexit.register(holder.cleanup)
     root = Path(holder.name)
+    os.environ["HOME"] = os.environ["USERPROFILE"] = str(root)
+    os.environ["XDG_CONFIG_HOME"] = str(root / ".config")
+    os.environ["XDG_CACHE_HOME"] = str(root / ".cache")
+    os.environ["XDG_DATA_HOME"] = str(root / ".local" / "share")
+    os.environ["OMHER_HOME"] = str(root / "omher")
+    os.environ["OMHER_USAGE_ONLINE"] = "0"
     os.environ["OMH_HOME"] = str(root / "omh")
     os.environ["HERMES_HOME"] = str(root / "hermes")
-    # The Kanban board reader honours these over the redirected home, so a
-    # developer's live board would otherwise leak into every temp-home HUD
-    # and hook test that does not patch them itself.
     os.environ["HERMES_KANBAN_HOME"] = ""
     os.environ["HERMES_KANBAN_BOARD"] = ""
-    # The OMH TUI's update notice asks registry.npmjs.org once a day per OMH home, and the home above is a real one:
-    # off for the whole process, so no test reaches the network. Its own tests turn it on with the fetch injected.
     os.environ["OMH_TUI_UPDATE_CHECK"] = "0"
-    # `omh update` refreshes and `omh doctor` reads the user-scope `.agents/skills` pack Codex loads;
-    # without this every update test rewrote the developer's real ~/.agents/skills.
     os.environ["OMH_AGENT_SKILLS_HOME"] = str(root / "agent-skills-home")
-    # omh_omher_terminal reads and writes omher's ~/.omher/terminals: never the developer's real one.
     os.environ["OMH_OMHER_TERMINALS"] = str(root / "omher" / "terminals")
 
 
 _redirect_home_env_to_temp_root()
 
 
-def load_local_package() -> None:
-    if "omh" in sys.modules:
-        return
+def omh_part_dir(pkg_root: Path, name: str) -> Path:
+    """OMH's `omh.<name>` folder (`plugin_bundle`, `install`, `maintenance`): inside the package of an installed omh
+    (`<site-packages>/omh/<name>`), beside it in a source checkout (`src/omh` + `src/<name>`, mapped by pyproject's
+    package-dir). Raises when neither holds it, so a test reading it fails rather than skips."""
+    candidates = (pkg_root / name, pkg_root.parent / name)
+    for candidate in candidates:
+        if candidate.is_dir():
+            return candidate
+    raise FileNotFoundError(f"omh.{name} is in neither " + " nor ".join(str(c) for c in candidates))
 
-    source_root = Path(__file__).resolve().parents[1] / "src"
-    package_dir = source_root / "omh"
-    module = ModuleType("omh")
-    module.__file__ = str(package_dir)
-    module.__package__ = "omh"
-    module.__path__ = [str(package_dir), str(source_root)]  # type: ignore[attr-defined]
-    module.__spec__ = ModuleSpec("omh", loader=None, is_package=True)
-    sys.modules["omh"] = module
 
-    from omh.version import __version__
-
-    module.__version__ = __version__
+def load_local_package() -> ModuleType:
+    """The `omh` package. Only when it is absent and OMHER_OMH_SRC is unset does the calling test skip, saying how
+    to point it at a checkout; a set OMHER_OMH_SRC that still gives no omh, or a broken omh, is an error."""
+    try:
+        import omh
+    except ModuleNotFoundError as exc:
+        if exc.name != "omh" or os.environ.get(OMH_SRC_ENV, "").strip():
+            raise
+        raise unittest.SkipTest(f"the oh-my-hermes `omh` package is not importable: set {OMH_SRC_ENV} to an"
+                                " oh-my-hermes checkout (or put its src folder on PYTHONPATH)") from exc
+    return omh

@@ -1,0 +1,44 @@
+{
+  "schema_version": "omh_dag/v1",
+  "session_id": "20261028_093610_1b12a114",
+  "run": "route-hint-dedup",
+  "name": "Route hint dedup",
+  "defined_at": 1700000000,
+  "updated_at": 1700000030,
+  "nodes": [
+    {
+      "id": "implement",
+      "label": "Implement",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000010
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "depends_on": [
+        "implement"
+      ],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000020,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000030
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>PC · AI</title>
+  <style>
+    :root{--surface:#191b20;--rim:#9ca0ab;--ink:#f3f4f6;--accent:#eb7bc4;--line:2}
+    path,rect{stroke-width:var(--line);stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect x="2" y="6" width="56" height="42" rx="6" fill="var(--surface)" stroke="var(--rim)"/>
+  <path d="M4 54h36" stroke="var(--rim)"/>
+  <path d="M10 16h20m-20 8h12" stroke="var(--ink)"/>
+  <rect x="10" y="32" width="40" height="8" rx="4" fill="var(--accent)"/>
+  <path d="M36 28l6 28 5-8 9 10 5-5-10-10 9-4Z" fill="var(--ink)" stroke="var(--surface)"/>
+</svg>

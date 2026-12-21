@@ -1,0 +1,995 @@
+/* App frame: sidebar | main | details (0px closed, 300px open). */
+.window {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr) 0px;
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--bg);
+  transition: grid-template-columns var(--dur-panel) var(--ease-snappy);
+  overflow: hidden;
+  /* clip, not just hide: the closed panel's 1px border (and, under 1100px, the panel parked off to the right) made
+     .window 1px wider than the screen, and a scroll into view could shift the whole app 1px left */
+  overflow: clip;
+}
+.window.panel-open {
+  grid-template-columns: var(--side-w) minmax(0, 1fr) var(--panel-w);
+}
+.window[data-space-rail="true"] {
+  grid-template-columns: 36px var(--side-w) minmax(0, 1fr) 0px;
+}
+.window[data-space-rail="true"].panel-open {
+  grid-template-columns: 36px var(--side-w) minmax(0, 1fr) var(--panel-w);
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+.main-split {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  min-width: 0;
+  min-height: 0;
+}
+.main-primary {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.details {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--side);
+  border-left: 1px solid var(--line-soft);
+}
+.window:not(.panel-open) .details {
+  border-left-color: transparent;
+}
+/* the panel's left edge is a drag handle (PanelResizer): a 6px strip, a line when it is in use */
+.details {
+  position: relative;
+  /* Only the tab strip should scroll to its selection. Scrolling this
+     container moves its resize handle behind the chat column. */
+  overflow: clip;
+}
+.panel-resizer {
+  /* inside the panel's edge: .details clips what sticks out */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  z-index: 6;
+  cursor: col-resize;
+  touch-action: none;
+}
+.panel-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: transparent;
+  transition: background 0.12s;
+}
+.panel-resizer:hover::after,
+.panel-resizer:focus-visible::after,
+.panel-resizer.on::after {
+  width: 3px;
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.panel-resizer:focus-visible {
+  outline: none;
+}
+/* while dragging the columns follow the pointer at once, and the drag selects no text */
+.side-resizer {
+  /* flush inside .side's right padding so stacking contexts in .main never clip or block hits */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 6px;
+  z-index: 6;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+.side-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  background: transparent;
+  transition: background 0.12s;
+}
+.side-resizer:hover::after,
+.side-resizer:focus-visible::after,
+.side-resizer.on::after {
+  width: 3px;
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.side-resizer:focus-visible {
+  outline: none;
+}
+.window.panel-dragging,
+.window.side-dragging {
+  transition: none;
+  user-select: none;
+  cursor: col-resize;
+}
+/* Maximised in place (⌘⇧G, the tab row's button): PanelResizer sets --panel-w to everything right of the sidebar,
+   so the chat column folds to 0 inside the same grid. The chat stays mounted, hidden and inert, and is hidden only
+   once the panel has covered it. No handle while maximised. */
+.window.panel-maxing {
+  transition: grid-template-columns var(--dur-panel) var(--ease-snappy);
+}
+.window.panel-max .main {
+  visibility: hidden;
+  transition: visibility 0s linear 0.18s;
+}
+.window.panel-max .panel-resizer {
+  display: none;
+}
+.window.panel-max .details {
+  border-left-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .window,
+  .window .side,
+  .window.panel-maxing,
+  .window.panel-maxing .details,
+  .window.panel-max .main,
+  .details {
+    transition: none;
+  }
+}
+/* A narrow window keeps the chat its width: the panel slides over it instead of pushing it to ~350px. */
+@media (max-width: 1099px) {
+  .window.panel-open {
+    grid-template-columns: var(--side-w) minmax(0, 1fr) 0px;
+  }
+  .window[data-space-rail="true"].panel-open {
+    grid-template-columns: 36px var(--side-w) minmax(0, 1fr) 0px;
+  }
+  .details {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--panel-w);
+    z-index: 20;
+    box-shadow: var(--pop-shadow);
+    transition: transform var(--dur-panel) var(--ease-snappy);
+  }
+  .window:not(.panel-open) .details {
+    transform: translateX(100%);
+    box-shadow: none;
+  }
+}
+.details-in {
+  width: var(--panel-w);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.details-h {
+  height: 52px; /* the chat header's height: the two dividers meet in one line */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 16px;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13px;
+  flex: none;
+}
+.details-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px 16px;
+}
+.details-id b {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+}
+.details-id > div {
+  min-width: 0;
+  flex: 1;
+}
+.details-edit {
+  flex: none;
+  align-self: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--raise);
+  white-space: nowrap;
+}
+.details-edit:hover {
+  color: var(--ink);
+  background: var(--raise2);
+}
+.details-id span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.details-id span.mono {
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+/* header (shared by chat and settings) */
+.head {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 0 16px;
+  flex: none;
+  border-bottom: 1px solid var(--line-soft);
+}
+.head-title {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13.5px;
+  letter-spacing: -0.005em;
+}
+/* a page's back arrow sits on the header's left padding, so the title keeps its place beside it */
+.head > .head-back {
+  margin-left: -6px;
+  margin-right: -4px;
+}
+.head-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.plain-note {
+  padding: 18px 28px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+/* The sidebar's wrapper: no box of its own on a wide window; on a narrow one it is the drawer. */
+.side-wrap {
+  display: contents;
+}
+.window.narrow,
+.window.narrow.panel-open {
+  grid-template-columns: minmax(0, 1fr) 0px;
+  padding-top: var(--vv-top, 0px);
+}
+.window.narrow .main {
+  overflow: hidden;
+}
+.window.narrow .side-wrap {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  z-index: 40;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(88vw, 342px);
+  background: var(--side);
+  border-right: 0;
+  transform: translateX(-100%);
+  transition: transform var(--dur-3) var(--ease-out);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  contain: layout style paint;
+}
+.window.narrow:not(.panel-open) .details {
+  contain: layout style paint;
+}
+.window.narrow .side-wrap:focus {
+  outline: none;
+}
+.window.narrow.drawer-open .side-wrap {
+  transform: none;
+  box-shadow: var(--shadow-pop);
+}
+.window.narrow .side-wrap > .side {
+  flex: 1;
+  min-height: 0;
+}
+.drawer-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background: var(--scrim);
+}
+.menu-b {
+  position: absolute;
+  z-index: 30;
+  top: 2px;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.menu-b:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.menu-b svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+}
+.window.narrow .main .head {
+  height: auto;
+  min-height: 48px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  padding-left: 48px;
+  padding-right: 10px; /* Keep the 45px hit target of the 26px close icon on screen. */
+}
+.window.narrow .main > .head > .head-right:not(:empty) {
+  gap: 20px;
+  align-items: center;
+}
+.window.narrow .main > .head > .head-right > .mp-wrap > .mp {
+  min-height: var(--ctl-sm);
+  height: var(--ctl-sm);
+}
+.window.narrow .head .ew-pd > .src-ic {
+  width: 16px;
+  height: 16px;
+}
+.window.narrow .main .head > .head-back {
+  margin-left: 0;
+}
+.window.narrow .main .head-title {
+  white-space: nowrap;
+  flex: none;
+}
+.window.narrow .tk-head .head-right {
+  margin-left: auto;
+}
+.window.narrow .st {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.window.narrow .st-nav {
+  border-right: 0;
+}
+.window.narrow .st-nav .st-sh,
+.window.narrow .panel-resizer {
+  display: none;
+}
+.window.narrow .st-body {
+  padding: 8px 12px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.window.narrow .tk-dash-cols[data-pane] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.window.narrow .tk-dash-cols[data-pane="repos"] > :not(.tk-dash-repos),
+.window.narrow .tk-dash-cols[data-pane="prs"] > :not(.tk-dash-prs),
+.window.narrow .tk-dash-cols[data-pane="side"] > :not(.tk-dash-side) {
+  display: none;
+}
+.window.narrow .tk-dash-cols[data-pane] > .tk-dash-col {
+  border-left: 0;
+}
+.window.narrow .tk-dash-bar {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.window.narrow .pl-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.window.narrow :is(.t1, .au-desc, .au-name, .pg-sub, .pl-ds, .bp-row-t, .bp-row-s, .pv-name, .bv-dep-p, .ac-crumb, .mp-l, .ab-s, .row-mi-sub, .acc-n) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  display: block;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.window.narrow .pv-row {
+  height: auto;
+  min-height: 36px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.window.narrow .pv-slug {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  flex: none;
+}
+.window.narrow .st-val {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.window.narrow .pg-head .head-right {
+  margin-left: auto;
+  max-width: 100%;
+}
+.window.narrow .pg-head > .head-back {
+  height: 44px;
+}
+.window.narrow .details,
+.window.narrow .details-in {
+  width: 100%;
+}
+/* a phone's panel is the whole screen, not a sheet beside the chat: the desktop overlay's shadow has nothing beside it
+   to fall on, and without it the panel reads as the page it is, so a framed row in it is no card inside a card */
+.window.narrow aside.details {
+  box-shadow: none;
+}
+/* a head's title (a page's, the board's, a sheet's): the desktop sets 13.5px, off the scale; a phone takes the
+   scale's nearest step, rounded up as a phone never sets text smaller than the desktop: --fs-md, 14px (DESIGN.md,
+   layer 1). The page names the phone, so a sheet drawn on <body> takes it too; in :where() so the Hermes palette's own
+   title size (theme/hermes.css) keeps winning */
+:root[data-narrow="true"] :where(.head-title, .kb-head-title, .upd-dlg-t) {
+  font-size: var(--fs-md);
+}
+.window.narrow .details-h {
+  padding-left: 8px;
+  padding-right: 4px;
+}
+/* the Details head's marks (Edit, "Hermes profile · kami", the model) are set at 11.5 and 10.5px on the desktop, under
+   the bundle: on a phone they take the mark's own token, 12px */
+.window.narrow :is(.details-edit, .details-id span, .act-skills-count) {
+  font-size: var(--fs-2xs);
+}
+/* a field's placeholder in the muted ink where no rule of its own colours it (Chromium's gray reads 3.8 to 4.3 on the
+   Files, Settings and her fields); no weight, so a field that colours its own keeps it */
+:where(.window.narrow, :root[data-narrow="true"]) ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.window.narrow :where(main, .details, .side-wrap) :where(button, [role="tab"], [role="button"]):where(:not(.menu-b, [role="switch"], .pg-tog, .acc-switch, .acc-link, .tr-port, .tk-gh-chip, .head-right > .ui-ib, .side-add > .ui-ib, .ss-toggle, .side-sh-row .ss-plus, .nav-i, .usage-m, .usage-more, .upd, .bot-more, .ss-row.tr .ss-more, .ss-row.tr .ss-x, .now-line, .pn-btn, .wt-new-btn, .wt-tap, .ss-mob-btn, .dx-pill, .dx-toc-head, .dx-viewed-btn, .pr-btn, .wf-icon-btn, .wf-chip, .her-pick-btn, .term-util-btn, .ctx-ring-btn, .bg-pill-btn, .bg-pop-open, .term-model-chip, .term-peek-trigger, .tchat-model-pill, .mmap-search-btn, .btw-btn, .tq-btn, .oob-btn)) {
+  min-height: 32px;
+  min-width: 32px;
+}
+:is(.window.narrow, :root[data-narrow="true"]) :is([role="switch"], .pg-tog, .acc-switch) {
+  position: relative;
+  border-radius: var(--r-full);
+}
+:is(.window.narrow, :root[data-narrow="true"]) :is([role="switch"], .pg-tog, .acc-switch)::after {
+  content: "";
+  position: absolute;
+  inset: -14px -9px;
+}
+.window.narrow :where(main, .details, .side-wrap) a[href]:where(:not(p a, li a, span a, td a, th a, :is(h1, h2, h3, h4, h5, h6) a, .md a, .tk-md a)) {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+:is(.window.narrow, :root[data-narrow="true"]) :is(.mseg, .tk-seg, .side-mode) {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+}
+:is(.window.narrow, :root[data-narrow="true"]) :is(.mseg, .tk-seg) > button {
+  flex: 1 1 auto;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: var(--lh-xs);
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.window.narrow .main .head > .head-right {
+  margin-left: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.window.narrow .mp-l {
+  max-width: none;
+}
+.window.narrow :is(.au-f, .pl-facts, .mk-meta, .pv-g) {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+}
+.window.narrow .au-f > span:first-child {
+  padding-top: 0;
+  font-weight: 600;
+}
+.window.narrow .au-form {
+  display: grid;
+  gap: 12px;
+}
+.window.narrow :is(.au-f-hint, .au-f-btns) {
+  padding-left: 0;
+}
+.window.narrow .au-f :is(input, textarea, select) {
+  width: 100%;
+  min-height: 36px;
+}
+.window.narrow .pg-ask {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+}
+.window.narrow .pg-ask-in {
+  order: -1;
+  flex: 1 0 100%;
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  line-height: var(--lh-sm);
+  padding: 6px 2px;
+  white-space: pre-wrap;
+  field-sizing: content;
+}
+.window.narrow .pg-ask .pg-send {
+  margin-left: auto;
+}
+:is(.window.narrow, :root[data-narrow="true"]) :is(.msg .b, .msg .b :not(pre, pre *, code, :is(h1, h2, h3, h4)), .composer textarea, .cm-mirror) {
+  font-size: var(--fs-msg) !important;
+}
+@supports (-webkit-touch-callout: none) {
+  :is(.window.narrow, :root[data-narrow="true"]) :is(input, textarea, select) {
+    font-size: max(16px, var(--fs-md)) !important;
+  }
+  :is(.window.narrow, :root[data-narrow="true"]) :is(.composer textarea, .cm-mirror) {
+    font-size: max(16px, var(--fs-msg)) !important;
+  }
+}
+/* The phone's colours are OMHER Desktop 1.3.6's (upstream apps/omher/src/theme/tokens.css at omher-v1.3.6): the
+   neutral charcoal-slate surfaces, the retuned logo pink whose every stop keeps white ink at 4.5:1, the needs-you,
+   warning and pull-request marks, and each colour set's brand-tag gradient (--g-mark) and accent ink. Every rule is the
+   desktop's own selector under `:root[data-narrow="true"]`, in the desktop's order, so the sets and the light theme
+   cascade on a phone exactly as they do there, while the desktop view keeps its own colours (DESIGN.md).
+   src/theme/tokens.test.ts reads these blocks and holds every text pair to 4.5:1. */
+:root[data-narrow="true"] {
+  --l1: #a646c4;
+  --l2: #c43280;
+  --l3: #c73c68;
+  --w1: #be79d0;
+  --w2: #f07bc4;
+  --w3: #f492a8;
+  --w4: #e6a944;
+  --w5: #ccd465;
+  --g-logo: linear-gradient(120deg, var(--l1), var(--l2) 55%, var(--l3));
+  --g-word: linear-gradient(90deg, var(--w1), var(--w2) 52%, var(--w3));
+  --g-mark: linear-gradient(135deg, #a646c4 0%, #c83585 55%, #d64572 100%);
+  --a1: var(--l1);
+  --a2: var(--l2);
+  --a3: var(--l3);
+  --g-accent: linear-gradient(120deg, var(--a1), var(--a2) 55%, var(--a3));
+  --on-accent: #ffffff;
+  --spin: var(--w1);
+  --term-run: var(--w1);
+  --page: #09090b;
+  --bg: #0d0e11;
+  --side: #131418;
+  --raise: #191b20;
+  --raise2: #22242b;
+  --line: #292c34;
+  --line-soft: #1e2026;
+  --line-strong: #3e424e;
+  --hover: rgba(255, 255, 255, 0.04);
+  --active-row: #202229;
+  --search-bg: var(--raise);
+  --grp-bg: var(--side);
+  --pop: #1b1d23;
+  --seg-on: #2b2e37;
+  --knob: #dcdfe6;
+  --toggle-off: #272a33;
+  --toggle-off-line: #3a3e4a;
+  --ink: #f3f4f6;
+  --body: #d6d9e0;
+  --muted: #9ca0ab;
+  --quiet: #888d99;
+  --ok: #5ed49b;
+  --ok-text: var(--ok);
+  --warn: #e6a944;
+  --warn-text: #e6a944;
+  --needs: #e6a23c;
+  --needs-ink: #171207;
+  --needs-text: #e6a944;
+  --needs-soft: color-mix(in srgb, var(--needs) 18%, transparent);
+  --usage-amber: #e6a944;
+  --usage-red: #f28286;
+  --danger: #f28286;
+  --accent: #eb7bc4;
+  --link: #9eb5ff;
+  --pr-open: #3fb950;
+  --pr-merged: #a371f7;
+  --pr-closed: #f85149;
+  --pr-draft: #8b96a8;
+  --bub-bot: #17191e;
+  --bub-me: #23222b;
+  --user: #22242b;
+  --ansi-0: #888d99;
+  --ansi-1: #f28286;
+  --ansi-2: #5ed49b;
+  --ansi-3: #e6bc5c;
+  --ansi-4: #7eaaf8;
+  --ansi-5: #d28ce8;
+  --ansi-6: #67cfd8;
+  --ansi-7: #d6d9e0;
+  --ansi-8: #9ca0ab;
+  --ansi-9: #ff9d9f;
+  --ansi-10: #8ee6b7;
+  --ansi-11: #f2d27d;
+  --ansi-12: #9ec2ff;
+  --ansi-13: #e4aaf5;
+  --ansi-14: #8ce2e8;
+  --ansi-15: #f3f4f6;
+  --src-discord: #5865f2;
+  --src-slack: #e8a33c;
+  --src-telegram: #2aabee;
+  --src-cron: var(--quiet);
+  --sp-0: #a6aebc;
+  --sp-1: #a99df0;
+  --sp-2: #6dc8c4;
+  --sp-3: #86cb9f;
+  --sp-4: #82b4f2;
+  --sp-5: #e092ac;
+  --shadow: 0 32px 96px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --pop-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --scrollbar: #2e313b;
+}
+:root[data-narrow="true"][data-theme="light"] {
+  --a1: #8c34b0;
+  --a2: #b32872;
+  --a3: #bc315e;
+  --spin: var(--accent);
+  --term-run: #8d36ae;
+  --g-word: linear-gradient(90deg, #7c2da8, #b32872 55%, #c23562);
+  --g-mark: linear-gradient(135deg, #7c2da8 0%, #ad226d 55%, #bd2f5c 100%);
+  --page: #e8eaee;
+  --bg: #ffffff;
+  --side: #f5f6f8;
+  --raise: #eef0f3;
+  --raise2: #e4e7ec;
+  --line: #dadde4;
+  --line-soft: #e8eaef;
+  --line-strong: #c0c5d0;
+  --hover: rgba(17, 19, 24, 0.04);
+  --active-row: #e7e9ee;
+  --search-bg: #eceef2;
+  --grp-bg: #f8f9fa;
+  --pop: #ffffff;
+  --seg-on: #ffffff;
+  --knob: #ffffff;
+  --toggle-off: #cfd3dc;
+  --toggle-off-line: #bcc1cc;
+  --ink: #111318;
+  --body: #272b35;
+  --muted: #555a66;
+  --quiet: #656b78;
+  --ok: #167c4b;
+  --ok-text: #147244;
+  --warn: #9a6008;
+  --warn-text: #8c5606;
+  --needs: #d48a1c;
+  --needs-ink: #171207;
+  --needs-text: #8c5606;
+  --needs-soft: color-mix(in srgb, var(--needs) 18%, transparent);
+  --usage-amber: #9a6008;
+  --usage-red: #c4343b;
+  --danger: #c4343b;
+  --accent: #b32872;
+  --link: #3b5bcc;
+  --pr-open: #1a7f37;
+  --pr-merged: #8250df;
+  --pr-closed: #cf222e;
+  --pr-draft: #59636e;
+  --bub-bot: #f2f3f6;
+  --bub-me: #eee9f2;
+  --user: #eef0f3;
+  --ansi-0: #111318;
+  --ansi-1: #b52b22;
+  --ansi-2: #126d3e;
+  --ansi-3: #705200;
+  --ansi-4: #1d52bd;
+  --ansi-5: #8d2c8d;
+  --ansi-6: #096772;
+  --ansi-7: #555a66;
+  --ansi-8: #525866;
+  --ansi-9: #962018;
+  --ansi-10: #0e5d34;
+  --ansi-11: #5e4400;
+  --ansi-12: #16429c;
+  --ansi-13: #782378;
+  --ansi-14: #075862;
+  --ansi-15: #272b35;
+  --src-slack: #d08a1e;
+  --sp-0: #4b5563;
+  --sp-1: #5849b8;
+  --sp-2: #0f6664;
+  --sp-3: #1d673f;
+  --sp-4: #1e5ba8;
+  --sp-5: #9e315b;
+  --shadow: 0 28px 72px rgba(17, 19, 24, 0.14), 0 0 0 1px rgba(17, 19, 24, 0.08);
+  --pop-shadow: 0 12px 32px rgba(17, 19, 24, 0.12), 0 0 0 1px rgba(17, 19, 24, 0.06);
+  --scrollbar: #cdd1da;
+}
+:root[data-narrow="true"][data-palette="omh"] {
+  --a1: var(--l1);
+  --a2: var(--l2);
+  --a3: var(--l3);
+  --g-mark: linear-gradient(135deg, #a646c4 0%, #c83585 55%, #d64572 100%);
+}
+:root[data-narrow="true"][data-theme="light"][data-palette="omh"] {
+  --a1: #8c34b0;
+  --a2: #b32872;
+  --a3: #bc315e;
+  --g-mark: linear-gradient(135deg, #7c2da8 0%, #ad226d 55%, #bd2f5c 100%);
+}
+:root[data-narrow="true"][data-palette="graphite"] {
+  --a1: #6a707c;
+  --a2: #565c67;
+  --a3: #454a54;
+  --accent: #b0b6c2;
+  --spin: #a3a8b1;
+  --term-run: #a3a8b1;
+  --link: #c9cdd4;
+  --bub-me: #282a30;
+  --g-word: linear-gradient(90deg, #d6dae2, #a8aeb9 55%, #848b97);
+  --g-mark: linear-gradient(135deg, #727986 0%, #565c67 55%, #414650 100%);
+}
+:root[data-narrow="true"][data-palette="ocean"] {
+  --a1: #2457c9;
+  --a2: #2f6fe4;
+  --a3: #3a7fe0;
+  --accent: #6aaeff;
+  --spin: #5ea2f5;
+  --term-run: #5ea2f5;
+  --link: #8cbcff;
+  --bub-me: #1f3150;
+  --g-word: linear-gradient(90deg, #8cbcff, #5ea2f5 55%, #7fd1d6);
+  --g-mark: linear-gradient(135deg, #2457c9 0%, #2f6fe4 55%, #3a8ae8 100%);
+}
+:root[data-narrow="true"][data-palette="forest"] {
+  --a1: #157a51;
+  --a2: #1d9160;
+  --a3: #3c9d58;
+  --accent: #5ad096;
+  --spin: #4cc08a;
+  --term-run: #4cc08a;
+  --link: #86d9ab;
+  --bub-me: #1d3a2c;
+  --g-word: linear-gradient(90deg, #86d9ab, #4cc08a 55%, #a8d870);
+  --g-mark: linear-gradient(135deg, #157a51 0%, #1d9160 55%, #35a064 100%);
+}
+:root[data-narrow="true"][data-palette="sunset"] {
+  --a1: #d2461f;
+  --a2: #df6430;
+  --a3: #e5873a;
+  --accent: #f4935a;
+  --spin: #f2884b;
+  --term-run: #f2884b;
+  --link: #ffb48c;
+  --bub-me: #45291d;
+  --g-word: linear-gradient(90deg, #ffb48c, #f2884b 55%, #eaaf55);
+  --g-mark: linear-gradient(135deg, #c9401a 0%, #df6430 55%, #e5873a 100%);
+}
+:root[data-narrow="true"][data-palette="rose"] {
+  --a1: #c42f66;
+  --a2: #d6477c;
+  --a3: #de6390;
+  --accent: #f282aa;
+  --spin: #ec6a9a;
+  --term-run: #ec6a9a;
+  --link: #ffa3c2;
+  --bub-me: #45202f;
+  --g-word: linear-gradient(90deg, #ffa3c2, #ec6a9a 55%, #e8a0b8);
+  --g-mark: linear-gradient(135deg, #be2b62 0%, #d6477c 55%, #de6390 100%);
+}
+:root[data-narrow="true"][data-theme="light"][data-palette="graphite"] {
+  --a1: #4b515c;
+  --a2: #3d434d;
+  --a3: #30353e;
+  --accent: #444a55;
+  --spin: #444a55;
+  --term-run: #444a55;
+  --link: #3f4550;
+  --bub-me: #e4e5e8;
+  --g-word: linear-gradient(90deg, #3f4550, #565c67 55%, #6a707c);
+  --g-mark: linear-gradient(135deg, #525864 0%, #3d434d 55%, #2e333c 100%);
+}
+:root[data-narrow="true"][data-theme="light"][data-palette="ocean"] {
+  --a1: #1a47b0;
+  --a2: #2159c8;
+  --a3: #1d6bc2;
+  --accent: #1d5fd1;
+  --spin: #1d5fd1;
+  --term-run: #1d5fd1;
+  --link: #1d5fd1;
+  --bub-me: #d8e7fa;
+  --g-word: linear-gradient(90deg, #1d5fd1, #2f6fe4 55%, #0f7f86);
+  --g-mark: linear-gradient(135deg, #1a47b0 0%, #2159c8 55%, #1274a8 100%);
+}
+:root[data-narrow="true"][data-theme="light"][data-palette="forest"] {
+  --a1: #106341;
+  --a2: #15784e;
+  --a3: #2a8046;
+  --accent: #16794d;
+  --spin: #16794d;
+  --term-run: #16794d;
+  --link: #16794d;
+  --bub-me: #d9eedf;
+  --g-word: linear-gradient(90deg, #157a51, #1d9160 55%, #3c8d45);
+  --g-mark: linear-gradient(135deg, #106341 0%, #15784e 55%, #2a8046 100%);
+}
+:root[data-narrow="true"][data-theme="light"][data-palette="sunset"] {
+  --a1: #ad3412;
+  --a2: #be4a1c;
+  --a3: #c4651c;
+  --accent: #b5451a;
+  --spin: #b5451a;
+  --term-run: #b5451a;
+  --link: #b5521f;
+  --bub-me: #fae4d4;
+  --g-word: linear-gradient(90deg, #b5451a, #d25624 55%, #b87414);
+  --g-mark: linear-gradient(135deg, #ad3412 0%, #be4a1c 55%, #c4651c 100%);
+}
+:root[data-narrow="true"][data-theme="light"][data-palette="rose"] {
+  --a1: #a12051;
+  --a2: #b52d62;
+  --a3: #bd3c6e;
+  --accent: #b8285f;
+  --spin: #b8285f;
+  --term-run: #b8285f;
+  --link: #b8285f;
+  --bub-me: #f8dce6;
+  --g-word: linear-gradient(90deg, #b8285f, #d6477c 55%, #a83c6a);
+  --g-mark: linear-gradient(135deg, #a12051 0%, #b52d62 55%, #bd3c6e 100%);
+}
+:root[data-narrow="true"][data-palette="hermes"] {
+  --a1: #0000f2;
+  --a2: #1a1aff;
+  --a3: #4d4dff;
+  --spin: #8585ff;
+  --link: #8585ff;
+  --bub-me: #10104a;
+}
+:root[data-narrow="true"][data-palette="hermes"]:not([data-theme="light"]) {
+  --page: #0a0a1a;
+  --bg: #0e0e23;
+  --side: #06061f;
+  --raise: #171635;
+  --raise2: #222240;
+  --line: #252538;
+  --line-soft: #171727;
+  --line-strong: #3c3c4c;
+  --hover: rgba(242, 242, 242, 0.05);
+  --active-row: #1e1e34;
+  --search-bg: #131325;
+  --pop: #0d0d1e;
+  --seg-on: #2b2b3d;
+  --knob: #f2f2f2;
+  --toggle-off: #2b2b3d;
+  --toggle-off-line: #383840;
+  --ink: #f2f2f2;
+  --body: #dcdce0;
+  --muted: #aeaeb4;
+  --quiet: #97979f;
+  --ok: #3fd68a;
+  --danger: #ff7373;
+  --accent: #8585ff;
+  --term-run: #8585ff;
+  --bub-bot: #151530;
+  --user: #1c1c36;
+  --g-mark: linear-gradient(135deg, #0000f2 0%, #1a1aff 55%, #4d4dff 100%);
+  --shadow: 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(242, 242, 242, 0.08);
+  --pop-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(242, 242, 242, 0.1);
+  --scrollbar: #2e2e40;
+}
+:root[data-narrow="true"][data-theme="light"][data-palette="hermes"] {
+  --page: #e8e8e8;
+  --bg: #ffffff;
+  --side: #f2f2f2;
+  --raise: #eeeeee;
+  --raise2: #e5e5e5;
+  --line: #d8d8d8;
+  --line-soft: #e8e8e8;
+  --line-strong: #c5c5c5;
+  --active-row: #e5e5e5;
+  --search-bg: #e5e5e5;
+  --grp-bg: #fafafa;
+  --toggle-off: #d0d0d0;
+  --toggle-off-line: #c5c5c5;
+  --ink: #171719;
+  --body: #303037;
+  --muted: #62626b;
+  --quiet: #6a6a74;
+  --ok: #0f6d4a;
+  --danger: #b3293d;
+  --accent: #0000f2;
+  --link: #0000f2;
+  --spin: #0000f2;
+  --term-run: #0000f2;
+  --bub-bot: #f2f2f2;
+  --bub-me: #e0e0fd;
+  --user: #eeeeee;
+  --g-mark: linear-gradient(135deg, #0000c8 0%, #0000f2 55%, #3333ff 100%);
+  --shadow: 0 30px 80px rgba(18, 20, 38, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --pop-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --scrollbar: #d0d0d0;
+  /* status text in Hermes' own green: the default --ok-text reads 4.42 on its badge tint over Hermes' gray panel */
+  --ok-text: var(--ok);
+}
+.window.narrow .au-row .au-when {
+  flex-direction: column;
+  gap: 0;
+}
+.window.narrow .au-row .au-when small {
+  white-space: normal;
+}
+.window.narrow {
+  font-variant-numeric: tabular-nums;
+}
+.window.narrow,
+.window.narrow * {
+  transition-timing-function: var(--ease-out);
+}
+@media (max-width: 1099px) {
+  .window.narrow .details {
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+}
+.window.narrow .drawer-scrim {
+  animation: scrim-in var(--dur-3) var(--ease-out) both;
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+/* reduced motion: the drawer and the full-screen panel fade in place instead of sliding, and the scrim keeps its fade.
+   base.css cuts every duration to 0.001ms there (!important), so these keep theirs the same way */
+@media (prefers-reduced-motion: reduce) {
+  .window.narrow :is(.side-wrap, .details, .drawer-scrim) {
+    transition-property: opacity, visibility;
+    transition-duration: var(--dur-2) !important;
+    animation-duration: var(--dur-2) !important;
+  }
+  .window.narrow:not(.drawer-open) .side-wrap,
+  .window.narrow:not(.panel-open) .details {
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+}

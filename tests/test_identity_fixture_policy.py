@@ -6,35 +6,42 @@ opens the file, and removing it later does not remove it from history. The only 
 never to land, so this module re-reads the fixture tree on every run and fails with the path and line of an
 email address, a SaaS tenant host or a user folder that is not on the reserved list below.
 
-Scope: every tracked file under `tests/` and omher's test trees (e2e specs and their mock bridge, the bridge's
+Scope: source files under `tests/` and omher's test trees (e2e specs and their mock bridge, the bridge's
 tests, the desktop shell's recorded streams and its Rust sources, whose tests live in-file, the page's unit tests
 and replay fixtures, the in-page mock hosts and the preview build that ships them). Other product code and docs
 are out of scope here; a fixture is where a pasted value most often hides.
 
-The check is deliberately narrow (four patterns, one `git ls-files`) so it stays cheap; it reports where a
+The check is deliberately narrow (four patterns) so it stays cheap; it reports where a
 value is, never the value itself, so a failure log does not repeat the leak.
 """
 
 from __future__ import annotations
 
+import hashlib
+import os
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+LICENSE_PATH = "scripts/licenses/dlopen2-0.8.2.LICENSE"
+LICENSE_SHA256 = "39fa265207450e77c62e90c5594a06c085b655d8374c7ced4bf7894b6bd95dd2"
 
 SCOPE = (
     "tests",
-    "apps/omher/e2e",
-    "apps/omher/bridge/tests",
-    "apps/omher/src-tauri/tests",
-    "apps/omher/src/state/__fixtures__",
-    "apps/omher/src/**/*.test.ts",
-    "apps/omher/src/**/*.test.tsx",
-    "apps/omher/src/**/host.ts",
-    "apps/omher/preview",
-    "apps/omher/src-tauri/src",
+    "e2e",
+    "bridge/tests",
+    "src-tauri/tests",
+    "src/state/__fixtures__",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/host.ts",
+    "src-tauri/src",
+    "remote",
+    "scripts",
 )
 BINARY_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2", ".ttf", ".zip", ".gz", ".pdf")
 
@@ -70,7 +77,7 @@ SYNTHETIC_TENANT = {"example", "demo", "acme", "x", "team", "app", "www", "api",
 # `/home/..`) or an all-digit one is a path test's directory, not an account, so it is skipped. A folder name with
 # spaces (`/Users/<First> <Last>/`) is read whole when a path separator follows it, and passes only when every word is
 # a placeholder (`Demo User`, `Jane Doe`), so a real surname cannot ride behind an allowlisted first name.
-USER_DIR = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\\\?Users\\\\?)([A-Za-z0-9._@-]+(?:(?: [A-Za-z0-9._@-]+)+(?=[\\/]))?)")
+USER_DIR = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\\\?Users\\\\?)([\w.@-]+(?:(?: [\w.@-]+)+(?=[\\/]))?)")
 PLACEHOLDER_USER = {"you", "demo", "me", "user", "runner", "runneradmin", "name", "username", "alice", "bob", "jane", "x", "a", "b", "u",
                     "k", "k2", "h", "o", "test", "tester", "example", "someone", "foo", "shared", "public", "private", "dev", "operator",
                     "person", "admin", "one", "two", "other", "owner", "plain", "secret", "victim", "ci", "user2", "user2024",
@@ -88,8 +95,29 @@ def _names_a_user(user: str) -> bool:
 
 
 def _scoped_files() -> list[str]:
-    out = subprocess.run(["git", "-C", str(REPO_ROOT), "ls-files", "--", *SCOPE], capture_output=True, text=True, check=True)
-    return [f for f in out.stdout.splitlines() if f and not f.endswith(BINARY_SUFFIXES)]
+    if os.path.lexists(REPO_ROOT / ".git"):
+        out = subprocess.run(["git", "-C", str(REPO_ROOT), "ls-files", "-z", "--cached", "--others",
+                              "--exclude-standard", "--", *SCOPE], capture_output=True, check=True)
+        files = set(os.fsdecode(out.stdout).split("\0"))
+    else:
+        files = set()
+        for pattern in SCOPE:
+            for path in REPO_ROOT.glob(pattern if "*" in pattern else pattern + "/**/*"):
+                rel = path.relative_to(REPO_ROOT)
+                if path.is_file() and not {"node_modules", "__pycache__", ".git"}.intersection(rel.parts):
+                    files.add(rel.as_posix())
+    return sorted(f for f in files if f and not f.endswith(BINARY_SUFFIXES) and not (REPO_ROOT / f).is_symlink())
+
+
+def _home_module(rel: str, match: re.Match[str]) -> bool:
+    # A relative import of a source file isn't an absolute Linux home directory.
+    prefix = match.string[:match.start()]
+    spec = re.search(r'''\bfrom\s+(["'])((?:\.\./)+src)$''', prefix)
+    if not spec or not match[0].startswith("/home/") or match.string[match.end():match.end() + 1] != spec[1]:
+        return False
+    target = (REPO_ROOT / rel).parent / (spec[2] + match[0])
+    return (target.suffix in {".ts", ".tsx"} and target.resolve() == REPO_ROOT / "src/home" / match[1]
+            and target.is_file())
 
 
 def _findings() -> list[str]:
@@ -98,13 +126,14 @@ def _findings() -> list[str]:
         if rel == "tests/test_identity_fixture_policy.py":
             continue
         try:
-            text = (REPO_ROOT / rel).read_text(encoding="utf-8", errors="replace")
+            data = (REPO_ROOT / rel).read_bytes()
         except FileNotFoundError:  # tracked but deleted in the working tree: nothing on disk to leak
             continue
-        for n, line in enumerate(text.split("\n"), 1):
+        notice = rel == LICENSE_PATH and hashlib.sha256(data).hexdigest() == LICENSE_SHA256
+        for n, line in enumerate(data.decode("utf-8", errors="replace").split("\n"), 1):
             for m in EMAIL.finditer(line.replace("%40", "@")):  # a URL-encoded `@` is still an address
                 domain = (m.group(2) + m.group(3)).lower()
-                if m.group(1).lower() not in PROTOCOL_LOCAL and not RESERVED_DOMAIN.search(domain):
+                if not notice and m.group(1).lower() not in PROTOCOL_LOCAL and not RESERVED_DOMAIN.search(domain):
                     found.append(f"{rel}:{n}: email outside the reserved domains")
             for m in TENANT_HOST.finditer(line):
                 if m.group(1).lower() not in SYNTHETIC_TENANT:
@@ -113,12 +142,55 @@ def _findings() -> list[str]:
                 if m.group(1).lower() not in SYNTHETIC_TENANT:
                     found.append(f"{rel}:{n}: SaaS tenant path")
             for m in USER_DIR.finditer(line):
-                if _names_a_user(m.group(1)):
+                if _names_a_user(m.group(1)) and not _home_module(rel, m):
                     found.append(f"{rel}:{n}: user folder of a named user")
     return found
 
 
 class IdentityFixturePolicyTests(unittest.TestCase):
+    def test_license_exception_requires_exact_path_and_bytes(self) -> None:
+        rel = "scripts/licenses/dlopen2-0.8.2.LICENSE"
+        data = (REPO_ROOT / rel).read_bytes()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(__name__ + ".REPO_ROOT", Path(tmp)):
+            path = REPO_ROOT / rel
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+            self.assertEqual(_findings(), [])
+            path.write_bytes(data.replace(b"\n", b"\r\n"))
+            self.assertEqual(len(_findings()), 2)
+            path.unlink()
+            path.with_name("other.LICENSE").write_bytes(data)
+            self.assertEqual(len(_findings()), 2)
+            subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
+            self.assertEqual(len(_findings()), 2)
+
+    def test_only_the_relative_module_is_exempt(self) -> None:
+        rel = "remote/example.test.mjs"
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(__name__ + ".REPO_ROOT", Path(tmp).resolve()):
+            path = REPO_ROOT / rel
+            path.parent.mkdir()
+            module = REPO_ROOT / "src/home/card.ts"
+            module.parent.mkdir(parents=True)
+            module.touch()
+            path.write_text('import { card } from "../src/home/card.ts"; // /home/synthetic/work\n'
+                            'import { x } from "/home/card.ts";\n'
+                            'import { y } from "../src/home/missing.ts";\n'
+                            'import { z } from "../src/home/card.ts/work";\n')
+            with mock.patch(__name__ + "._scoped_files", return_value=[rel]):
+                self.assertEqual(_findings(), [f"{rel}:{n}: user folder of a named user" for n in range(1, 5)])
+
+    def test_scans_unicode_paths_and_reports_only_line_numbers(self) -> None:
+        rel = "tests/경계 파일.txt"
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(__name__ + ".REPO_ROOT", Path(tmp)):
+            path = REPO_ROOT / rel
+            path.parent.mkdir()
+            path.write_text("/home/demo/work\n/home/" + "합성계정" + "/work\n", encoding="utf-8")
+            (REPO_ROOT / ".git").touch()
+            with mock.patch.object(subprocess, "run") as git:
+                git.return_value.stdout = os.fsencode(rel) + b"\0"
+                self.assertEqual(_findings(), [f"{rel}:2: user folder of a named user"])
+                self.assertIn("-z", git.call_args.args[0])
+
     def test_fixtures_name_only_reserved_identities(self) -> None:
         found = _findings()
         self.assertFalse(found, "replace these with a reserved name (demo@example.com, example.slack.com, /Users/demo):\n" + "\n".join(found))

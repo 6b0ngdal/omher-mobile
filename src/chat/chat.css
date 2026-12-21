@@ -1,0 +1,1465 @@
+/* Chat: header, timeline (filled bubbles), composer. */
+.chat-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.chat-empty b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.chat-empty code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--body);
+}
+/* The name keeps its natural width and ellipsizes only below ~120px of button: `width` sets that floor
+   through the flex item's automatic minimum (min(width, content)), `flex-basis` keeps short names short. */
+.who-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 6px 3px 3px;
+  margin-left: -3px;
+  border-radius: var(--r);
+  flex: 0 1 max-content;
+  width: 120px;
+}
+.who-btn > .ui-av {
+  flex: none;
+}
+.who-btn > .head-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* a long model id gives way before the header overflows; the full id is in the label's title */
+.head-right,
+.head-right > * {
+  min-width: 0;
+}
+.head-right .mp {
+  max-width: 100%;
+}
+[data-testid="model-label"] {
+  min-width: 0;
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.who-btn:hover {
+  background: var(--raise);
+}
+.model-pill {
+  cursor: default;
+}
+
+.pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 0 20px;
+  display: flex;
+  flex-direction: column;
+  /* the gap between two messages. What is counted from it reads it: a 0-high anchor takes it back, a run of one
+     side's messages takes back two thirds of it, the dots sit 2px into the line under them */
+  --msg-gap: 18px;
+  gap: var(--msg-gap);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px);
+}
+.thread > * {
+  width: min(var(--thread-w), calc(100% - 48px));
+  margin: 0 auto;
+  flex: none;
+}
+/* The measured footer is a flex item. An empty one must not add another message gap. */
+.thread > .thread-footer:empty {
+  display: none;
+}
+/* the empty chat's hello fills the column and centres in it */
+.thread > .chat-empty {
+  flex: 1;
+}
+.thread > .day {
+  margin: 10px auto 2px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.01em;
+}
+/* a notice in the date dividers' place (the bot is not reachable, has no model): it carries information, so it
+   reads as text, not as a divider */
+.thread > .day.note {
+  color: var(--muted);
+  font-size: 12px;
+}
+/* the timeline's way back (TimelineJump.tsx): 0-high sticky anchors at the top and the bottom of the column, so the
+   pinned own message and the Jump to bottom pill take no room and never move the messages (the column's gap is undone) */
+.thread > .tl-anchor {
+  position: sticky;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.thread > .tl-anchor-top {
+  top: -18px;
+  margin-bottom: calc(-1 * var(--msg-gap, 18px));
+}
+.thread > .tl-anchor-bottom {
+  bottom: var(--thread-jump-offset, -20px);
+  margin-top: calc(-1 * var(--msg-gap, 18px));
+}
+/* the top edge fades the messages under it; with the header there, it sits on a solid band instead */
+.thread.pin-on {
+  mask-image: none;
+}
+.tl-pin {
+  pointer-events: auto;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 0 8px;
+  background: linear-gradient(to bottom, var(--bg) 70%, transparent);
+  font: inherit;
+  cursor: pointer;
+  animation: pop 0.16s ease both;
+}
+.tl-pin-t {
+  max-width: min(70%, 560px);
+  padding: 3px 10px;
+  border-radius: var(--r);
+  background: var(--raise2);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-pin:hover .tl-pin-t {
+  color: var(--body);
+}
+/* the arrows to the person's previous and next own message, at the header's left, over its band */
+.tl-own-nav {
+  pointer-events: auto;
+  position: absolute;
+  left: 0;
+  top: 6px;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+}
+.tl-own-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--raise2);
+  color: var(--muted);
+  cursor: pointer;
+}
+.tl-own-step:hover {
+  color: var(--body);
+}
+.tl-own-step:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.tl-jump {
+  pointer-events: auto;
+  position: absolute;
+  /* centred without a transform: the pop animation owns transform */
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 5px 12px;
+  border-radius: var(--r);
+  /* filled with the accent, not the bubbles' grey or the raised surface: it has to read over a bot bubble in both
+     themes (dark: the pale accent with the page's dark ink) */
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  /* lifted by a soft shadow only: no ring */
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  animation: pop 0.16s ease both;
+}
+/* the band under the pill: the page's colour across the column from the view's bottom edge (the anchor sits on it),
+   solid up past the pill's top (32px under it, about 28px of pill, 8px over it), then fading out, so no text shows
+   behind, beside or under the pill. It takes pointer events, so a hidden line under it is not clicked by mistake (the
+   wheel still scrolls the thread) */
+.tl-jump-band {
+  pointer-events: auto;
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  bottom: -16px;
+  height: 106px;
+  background: linear-gradient(to top, var(--bg) 0, var(--bg) 84px, transparent 100%);
+  animation: tl-band-in 0.16s ease both;
+}
+@keyframes tl-band-in {
+  from {
+    opacity: 0;
+  }
+}
+.tl-jump:hover {
+  background: color-mix(in srgb, var(--accent) 85%, #fff);
+}
+/* light: the deeper accent carries white text (about 5:1) */
+[data-theme="light"] .tl-jump {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+[data-theme="light"] .tl-jump:hover {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+}
+.tl-jump:focus-visible,
+.tl-pin:focus-visible .tl-pin-t {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.thread:focus {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-pin,
+  .tl-jump,
+  .tl-jump-band {
+    animation: none;
+  }
+  /* a phone keeps the fade (movement becomes a cross-fade): the pill and the pin fade in place, the band as before;
+     !important as base.css's 0.001ms for every duration under reduced motion is */
+  .window.narrow :is(.tl-pin, .tl-jump, .tl-jump-band) {
+    animation: tl-band-in 0.16s ease both !important;
+  }
+}
+/* consecutive messages from the same side sit close; a new turn gets air */
+.row-user + .row-user,
+:is(.row-assistant, .watch-page) + :is(.row-assistant, .watch-page),
+.row-away + .row-away,
+.row-away + :is(.row-assistant, .watch-page),
+:is(.row-assistant, .watch-page) + .row-away,
+.row-activity + :is(.row-assistant, .watch-page) {
+  margin-top: calc(var(--msg-gap, 18px) * -2 / 3);
+}
+
+/* the activity line and approval/question cards start at the bot bubbles' text column, not at the
+   face column: face 28px + gap 10px */
+.thread > .row-activity,
+.thread > .row-approval,
+.thread > .row-clarify {
+  padding-left: calc(28px + 10px);
+}
+/* while the bot works, the live line has the typing bubble's height (26px line + 2px margins inside), so its text
+   takes the dots' place and nothing moves; until the answer starts it carries the ringed face in that column */
+.thread > .row-activity.live-line {
+  position: relative;
+  padding-block: calc((var(--fs-msg) * var(--lh-msg) + 18px - 30px) / 2);
+}
+.thread > .row-activity.live-line > .ui-ring-w {
+  position: absolute;
+  left: 0;
+  top: calc((var(--fs-msg) * var(--lh-msg) + 18px - 28px) / 2);
+}
+
+/* bubbles: filled both sides, no border, 10px radius */
+.msg {
+  display: flex;
+  flex-direction: column;
+}
+.msg.u {
+  align-items: flex-end;
+}
+.msg.a {
+  align-items: flex-start;
+}
+/* the bot's face beside its bubbles: on the first of a run, the rest keep the indent */
+.msg.a.face {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+}
+.msg.a.face > .msg-face {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+}
+.msg.a.face > .msg-face.blank {
+  visibility: hidden;
+}
+/* the answer being written: its face in the live ring, on the same line */
+.msg.a.face > .ui-ring-w {
+  margin-top: 1px;
+}
+/* the bubble column beside the face: the caption, then the files the bot sent under it (6px), all on the
+   bubble's left edge. A definite width so a picture can size against it; the bubble still hugs its text. */
+.msg-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: min(80%, 760px);
+  min-width: 0;
+}
+.msg.a .msg-col > .b {
+  max-width: 100%;
+}
+[data-bubbles="open"] .msg-col {
+  width: 100%;
+}
+.msg .b {
+  border-radius: var(--r-bubble);
+  padding: 9px 13px;
+  line-height: var(--lh-msg);
+  font-size: var(--fs-msg);
+  /* long tokens still break; Korean wraps at spaces through the [lang="ko"] rule (theme/base.css), Japanese and
+     Chinese between characters as they normally do */
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.msg .b code {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.msg.u .b {
+  background: var(--bub-me);
+  color: var(--ink);
+  /* 70% of the column, up to 640px; in a narrow column (a side panel open) it may use all but 40px of it */
+  max-width: min(100% - 40px, max(70%, 380px), 640px);
+  white-space: pre-wrap;
+}
+.msg.a .b {
+  background: var(--bub-bot);
+  color: var(--body);
+  /* 80% of the column; in a narrow column the whole of it, so a sentence is not five lines beside empty room */
+  max-width: min(100%, max(80%, 440px));
+}
+
+/* bubble styles (Settings > Appearance) */
+[data-bubbles="solid"] .msg.u .b {
+  background: var(--g-accent);
+  color: var(--on-accent);
+}
+[data-bubbles="solid"] .msg.u .b code {
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
+}
+[data-bubbles="open"] .msg.a .b {
+  background: none;
+  padding-left: 0;
+  padding-right: 0;
+  max-width: 100%;
+  border-radius: 0;
+}
+.msg-retry {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--msg-retry-ink, var(--danger));
+  text-decoration: underline;
+}
+.msg-unqueue {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 10px;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.msg-err,
+.msg-wait {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: var(--msg-state-leading, inherit);
+  overflow-wrap: var(--msg-state-wrap, inherit);
+}
+.msg-err {
+  color: var(--msg-state-ink, var(--danger));
+}
+/* a message sent while a turn runs: muted until the agent takes it */
+.msg.u.queued .b,
+.msg.u.dropped .b {
+  opacity: 0.55;
+}
+.msg-wait {
+  color: var(--msg-state-ink, var(--quiet));
+}
+/* a steer's reply: the bot's first words after it read it, one line under its bubble; long ones end in an
+   ellipsis inside the bubble's width instead of wrapping */
+.msg-steer-reply {
+  margin-top: 1px;
+  max-width: min(100% - 40px, max(70%, 380px), 640px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+/* the arrow in the UI font: a Korean font draws ↳ like the jamo ㄴ */
+.msg-steer-arrow {
+  margin-right: 4px;
+  font-family: var(--mono);
+}
+/* the bubble's line, with what sits beside it (the read mark, the copy button) */
+.msg-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+  /* the row's full width, so the bubble's max-width resolves as it does without them */
+  width: 100%;
+  min-width: 0;
+}
+/* the read mark beside the person's last bubble, at its bottom-left corner (KakaoTalk style): small, muted, outside
+   the bubble; the copy button sits before it on hover and takes no room */
+.msg-line-read,
+.msg-line-recovery {
+  align-items: flex-end;
+}
+.msg-side {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: flex-end;
+}
+.msg-side > .msg-prompt {
+  bottom: -3px;
+}
+/* a waiting message's clock: small, grey, beside the bubble's bottom-left corner as the read mark is */
+.msg-clock {
+  display: inline-flex;
+  margin-bottom: 3px;
+  color: var(--quiet);
+  cursor: default;
+}
+.msg-read {
+  font-size: var(--fs-2xs);
+  line-height: 1;
+  color: var(--quiet);
+  white-space: nowrap;
+  margin-bottom: 2px;
+}
+/* muted, but its text keeps 4.5:1 in both themes (measured in e2e/steer-queue.spec.ts shots) */
+.msg.u.held .b {
+  opacity: 0.72;
+}
+/* Markdown in bubbles. One rhythm (8px between blocks), headings by size, code blocks as their own surface,
+   tables that keep numbers on one line, GFM task lists without a second marker. */
+.md > * + * {
+  margin-top: 8px;
+}
+.md li > p + p,
+.md li > ul,
+.md li > ol {
+  margin-top: 2px;
+}
+.md ul,
+.md ol {
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+}
+.md li::marker {
+  color: var(--muted);
+}
+.md strong,
+.md b {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Hangul has no italic; a synthetic slant reads as broken, so emphasis is weight + ink there */
+.md em {
+  font-style: italic;
+}
+.md em.hangul {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink);
+}
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.md h1 {
+  font-size: calc(var(--fs-msg) + 3px);
+}
+.md h2 {
+  font-size: calc(var(--fs-msg) + 2px);
+}
+.md h3 {
+  font-size: calc(var(--fs-msg) + 1px);
+}
+.md h4 {
+  font-size: var(--fs-msg);
+}
+.md > h1:not(:first-child),
+.md > h2:not(:first-child),
+.md > h3:not(:first-child),
+.md > h4:not(:first-child) {
+  margin-top: 16px;
+}
+.md > h1 + *,
+.md > h2 + *,
+.md > h3 + *,
+.md > h4 + * {
+  margin-top: 4px;
+}
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 12px 0;
+}
+/* code block: its own surface; beats `.msg .b code` so the inline-code tint never paints each line */
+.md pre {
+  background: color-mix(in srgb, var(--ink) 5%, var(--page));
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px var(--pre-pad-end, 11px) 9px 11px;
+  overflow-x: auto;
+  font-size: 11.5px;
+  line-height: 1.55;
+  scrollbar-width: thin;
+}
+.msg .b.md pre code,
+.msg .b .md pre code,
+.md pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  /* chat code wraps instead of hiding the end of a long line behind an invisible scrollbar */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: block;
+}
+/* syntax colours in a code block (parts/highlight.tsx): Prism's token classes drawn with the theme's 16 terminal
+   colours, each 4.5:1 or more on a code block in both themes; punctuation and operators keep the text colour */
+.md pre code[data-hl] .token.comment,
+.md pre code[data-hl] .token.prolog,
+.md pre code[data-hl] .token.doctype,
+.md pre code[data-hl] .token.cdata {
+  color: var(--ansi-8);
+  font-style: italic;
+}
+.md pre code[data-hl] .token.keyword,
+.md pre code[data-hl] .token.atrule,
+.md pre code[data-hl] .token.important,
+.md pre code[data-hl] .token.rule {
+  color: var(--ansi-5);
+}
+.md pre code[data-hl] .token.string,
+.md pre code[data-hl] .token.char,
+.md pre code[data-hl] .token.attr-value,
+.md pre code[data-hl] .token.template-string,
+.md pre code[data-hl] .token.regex,
+.md pre code[data-hl] .token.inserted {
+  color: var(--ansi-2);
+}
+.md pre code[data-hl] .token.number,
+.md pre code[data-hl] .token.boolean,
+.md pre code[data-hl] .token.constant,
+.md pre code[data-hl] .token.symbol,
+.md pre code[data-hl] .token.entity {
+  color: var(--ansi-3);
+}
+.md pre code[data-hl] .token.function,
+.md pre code[data-hl] .token.coord,
+.md pre code[data-hl] .token.title,
+.md pre code[data-hl] .token.url {
+  color: var(--ansi-4);
+}
+.md pre code[data-hl] .token.class-name,
+.md pre code[data-hl] .token.builtin,
+.md pre code[data-hl] .token.namespace {
+  color: var(--ansi-6);
+}
+.md pre code[data-hl] .token.tag,
+.md pre code[data-hl] .token.selector,
+.md pre code[data-hl] .token.deleted,
+.md pre code[data-hl] .token.variable {
+  color: var(--ansi-1);
+}
+.md pre code[data-hl] .token.attr-name,
+.md pre code[data-hl] .token.property,
+.md pre code[data-hl] .token.key {
+  color: var(--ansi-12);
+}
+.md pre code[data-hl] .token.bold,
+.md pre code[data-hl] .token.title {
+  font-weight: 650;
+}
+.md pre code[data-hl] .token.italic {
+  font-style: italic;
+}
+/* `@name` of another bot: ink, a little heavier than the text, underlined on hover; the open chat's own bot
+   reads the same but is not a link */
+.mention {
+  color: var(--ink);
+  font-weight: 500;
+  border-radius: 2px;
+  text-decoration: none;
+}
+.mention:not(.self) {
+  cursor: pointer;
+}
+.mention:not(.self):hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.mention:focus-visible {
+  outline: 1px solid var(--quiet);
+  outline-offset: 1px;
+}
+[data-bubbles="solid"] .msg.u .mention {
+  color: inherit;
+}
+.md a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.md del {
+  color: var(--muted);
+}
+.md blockquote {
+  border-left: 3px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  padding: 2px 0 2px 10px;
+  color: var(--body);
+}
+/* tables: scroll inside the bubble when wide; numbers and short cells stay on one line */
+.md table {
+  display: block;
+  /* as wide as its cells need before any cell breaks a word; past the bubble it scrolls sideways */
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 12px;
+  scrollbar-width: thin;
+}
+.md th,
+.md td {
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  padding: 4px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+.md th {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.md td[align="right"],
+.md th[align="right"],
+.md td[style*="right"],
+.md th[style*="right"] {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.md td[align="center"],
+.md th[align="center"],
+.md td[style*="center"],
+.md th[style*="center"] {
+  text-align: center;
+  white-space: nowrap;
+}
+.md td {
+  min-width: 48px;
+}
+.md td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.md td:has(code) {
+  max-width: 260px;
+  white-space: normal;
+}
+
+/* GFM task lists: the checkbox is the marker */
+.md .contains-task-list {
+  list-style: none;
+  padding-left: 2px;
+}
+.md .task-list-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.md .task-list-item input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: 3px;
+  display: grid;
+  place-content: center;
+}
+.md .task-list-item input[type="checkbox"]:checked {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.md .task-list-item input[type="checkbox"]:checked::after {
+  content: "";
+  width: 6px;
+  height: 3px;
+  border: solid var(--page);
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+/* waiting for the first token: the face with the live ring, then a bubble of three typing dots */
+.msg.a.typing {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+/* one line tall, like the bubble that replaces it */
+.msg.a.typing .b {
+  display: flex;
+  align-items: center;
+  height: calc(var(--fs-msg) * var(--lh-msg) + 18px);
+  padding: 0 14px;
+}
+/* the live activity line right under the dots: a small gap, so the two read as one live block */
+.row-typing.above-line {
+  margin-bottom: calc(-2px - var(--msg-gap, 18px));
+}
+[data-bubbles="open"] .msg.a.typing .b {
+  padding: 0 2px;
+}
+/* the caret ends the last line of text: after the closing paragraph or heading, or the last item of a closing list
+   (on a line of its own at bullet indent it read as an empty bullet); after a code block or a table, or with no
+   text yet, it ends the bubble */
+.msg.streaming .b > :is(p, h1, h2, h3, h4, h5, h6):last-child::after,
+.msg.streaming .b > :is(ul, ol):last-child > li:last-child::after,
+.msg.streaming .b:not(:has(> :is(p, h1, h2, h3, h4, h5, h6, ul, ol):last-child))::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--quiet);
+  animation: pulse 1s infinite;
+}
+
+/* plain one-line fallbacks (replaced by feature slots) */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.line-ic {
+  width: 12px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 11px;
+  flex: none;
+}
+.line-t {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.line-t.strong {
+  color: var(--body);
+}
+/* one quiet line from omher itself (account / model auto-switch) */
+.line.sys {
+  justify-content: center;
+  font-size: 11.5px;
+  color: var(--quiet);
+}
+.line.sys::before,
+.line.sys::after {
+  content: "";
+  flex: 0 1 48px;
+  height: 1px;
+  background: var(--line-strong);
+}
+/* a background completion whose turn said nothing new: one folded line, its end state on a click */
+.proc-quiet-b {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.proc-quiet-b:hover,
+.proc-quiet-b:focus-visible {
+  color: var(--body);
+}
+.proc-quiet-d {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--quiet);
+  padding-bottom: 4px;
+}
+/* the same with a second line under it: Hermes' own sentence when it switched to the backup model */
+.line.sys.sys-d {
+  height: auto;
+  padding: 4px 0;
+}
+.sys-b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: min(560px, 80%);
+  text-align: center;
+}
+.sys-b .line-t {
+  color: var(--muted);
+}
+.sys-detail {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+/* quiet expandable one-line pill for Hermes backup-model fallback */
+.line.sys.sys-fb {
+  height: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+}
+.line.sys.sys-fb::before,
+.line.sys.sys-fb::after {
+  display: none;
+}
+.fb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(560px, 90%);
+  overflow: hidden;
+  padding: 3px 10px 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--raise);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.fb-pill-static {
+  cursor: default;
+}
+.fb-pill:not(.fb-pill-static):hover,
+.fb-pill:not(.fb-pill-static):focus-visible {
+  border-color: var(--line-strong);
+  background: var(--raise2);
+  color: var(--body);
+}
+.fb-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.fb-ic {
+  flex: none;
+  color: var(--quiet);
+}
+.fb-models {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+.fb-from,
+.fb-to {
+  font-family: var(--mono);
+  font-size: 11px;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fb-from {
+  color: var(--quiet);
+}
+.fb-arrow {
+  flex: none;
+  color: var(--quiet);
+  font-size: 11px;
+}
+.fb-to {
+  color: var(--body);
+  font-weight: 500;
+}
+.fb-label {
+  color: var(--muted);
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fb-sep {
+  flex: none;
+  color: var(--quiet);
+}
+.fb-reason {
+  flex: none;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.fb-chev {
+  flex: none;
+  color: var(--quiet);
+  transition: transform 160ms ease;
+}
+.line.sys.sys-fb.open .fb-chev {
+  transform: rotate(180deg);
+}
+.fb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(540px, 86%);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--raise);
+  text-align: left;
+}
+.fb-card-head {
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.fb-detail {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.line-tm {
+  color: var(--quiet);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+/* App marks (Slack, Discord, Telegram, Cron) from ui/SourceIcon. Cron and unknown places use the text colour. */
+.src-ic {
+  flex: none;
+  display: inline-block;
+  color: var(--quiet);
+}
+
+/* composer */
+.cw {
+  position: relative;
+  width: min(var(--thread-w), calc(100% - 56px));
+  margin: 0 auto 22px;
+  flex: none;
+}
+.cw::before {
+  content: var(--cw-mask, none);
+  position: absolute;
+  z-index: -1;
+  inset: -14px calc(-1 * var(--side-pad, 0px)) calc(-1 * var(--bar-air, 0px));
+  background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(100% - 14px), transparent 100%);
+  pointer-events: none;
+}
+.composer {
+  min-height: 46px;
+  border-radius: var(--r-bubble);
+  border: 1px solid var(--line);
+  background: var(--side);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.composer:focus-within {
+  border-color: var(--line-strong);
+}
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  font-size: var(--fs-msg);
+  line-height: 20px;
+  padding: 5px 0;
+  max-height: 200px;
+}
+.composer textarea::placeholder {
+  color: var(--quiet);
+}
+.send {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r);
+  background: var(--g-accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background 0.2s, color 0.2s;
+}
+.composer:not(.has) .send:not(.stop),
+.pane:has(> .chat-moved) .send:disabled,
+.composer:has(.reply-moved) .send:disabled {
+  background: var(--raise2);
+  color: var(--quiet);
+}
+.send:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+.send.stop {
+  background: var(--raise2);
+  color: var(--ink);
+}
+.send.stop:hover {
+  background: var(--line-strong);
+}
+.hint {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  max-width: 100%;
+  background: var(--pop);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--pop-shadow);
+  padding: 6px 9px;
+  font-size: 11.5px;
+  color: var(--muted);
+  animation: pop 0.16s ease both;
+}
+.hint-k {
+  font-family: var(--mono);
+  color: var(--accent);
+  margin-right: 4px;
+}
+
+/* "Reply there" reference: a chip above the composer text, and a small tag under the sent bubble */
+.reply-moved {
+  font-size: var(--fs-sm);
+  margin-bottom: 10px;
+  color: var(--needs-text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.chat-moved {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 8px;
+  padding: 16px;
+  color: var(--body);
+  font-size: var(--fs-md);
+  text-align: center;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+.pane .chat-moved button {
+  min-height: 44px;
+  min-width: 44px;
+  flex: none;
+  padding-inline: 8px;
+  color: var(--ink);
+  text-decoration: underline;
+}
+.reply-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0 0 6px;
+  padding: 3px 4px 3px 8px;
+  border-radius: var(--r);
+  background: var(--raise2);
+  font-size: 11.5px;
+  color: var(--body);
+  animation: pop 0.16s ease both;
+}
+.reply-chip .rc-t {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.reply-chip .rc-k {
+  color: var(--muted);
+}
+.reply-chip .rc-x {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  flex: none;
+}
+.reply-chip .rc-x:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+/* what a bot answer replies to, as an Instagram DM reply draws it: a quiet "↩ Replied to you" line, then the
+   person's message as a faded bubble in their own colour that the answer overlaps from below. Shown when several
+   messages wait or something sits between; a click on a faded bubble brings that message into view */
+.msg-quotes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: min(60%, 420px);
+}
+.msg-quotes.face {
+  margin-left: calc(28px + 10px);
+}
+.msg-quote-h {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 1px 4px;
+  font-size: 11px;
+  color: var(--quiet);
+}
+.msg-quote-n {
+  margin-left: 4px;
+  font-size: 11px;
+  color: var(--quiet);
+}
+/* the person's message, faded: their bubble colour at low strength, one line, smaller; it recedes behind the answer */
+.msg-quote {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bub-me) 40%, transparent);
+  color: var(--muted);
+  opacity: 0.75;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.msg-quote:hover {
+  opacity: 1;
+}
+/* the last one tucks under the answer: the answer's bubble overlaps its bottom, as Instagram draws a reply */
+.msg-quote:last-child {
+  margin-bottom: -18px;
+  padding-bottom: 23px;
+}
+.msg-quotes + .msg.a .b {
+  position: relative;
+  /* a ring in the page colour, so the answer's edge reads over the faded quote in both themes */
+  box-shadow: 0 0 0 2px var(--bg);
+}
+/* the message a quote pointed at, lit for a moment */
+.row-user.lit .msg.u .b {
+  animation: msg-lit 1.4s ease-out;
+}
+@keyframes msg-lit {
+  0%,
+  35% {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  100% {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-user.lit .msg.u .b {
+    animation: none;
+  }
+}
+.msg-reply {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--quiet);
+}
+
+/* the right panel's button, right of the model control: borderless, gray while the panel is open, no accent; the
+   live dot sits on its corner while subagents work. The model control gives way first (it can shrink, this cannot) */
+.head-right > .head-pb {
+  position: relative;
+  flex: none;
+}
+.head-pb.on {
+  background: var(--raise);
+  color: var(--ink);
+}
+.head-pb-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--g-accent);
+  box-shadow: 0 0 0 1.5px var(--bg);
+}
+
+/* a bot reply's agent drafts (AgentChip.tsx): compact chips under the bubble, the reply chips' look */
+.agent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.agent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px 3px 7px;
+  border-radius: var(--r);
+  background: var(--raise2);
+  font-size: 11.5px;
+  color: var(--body);
+}
+.agent-chip:not(:disabled):hover {
+  background: var(--seg-on);
+  color: var(--ink);
+}
+.agent-chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.agent-chip-t {
+  color: var(--ink);
+  white-space: nowrap;
+}
+.agent-chip-k {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* who sent a user bubble in a read-only agent-to-agent chat (the parent agent): small, above the bubble */
+.msg-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Design Mode compact element chips inside a user bubble (Bubble.tsx) */
+.msg.u .b.has-design {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.b-design-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  white-space: normal;
+  min-width: 0;
+}
+.b-design-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+.b-design-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.12s, border-color 0.12s;
+}
+.b-design-chip:hover,
+.b-design-chip.open {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+}
+.b-design-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.b-design-chip .bdc-ic {
+  flex: none;
+  color: var(--accent);
+}
+.b-design-chip .bdc-el {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.b-design-chip .bdc-src {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+  min-width: 0;
+}
+.b-design-chip .bdc-chev {
+  flex: none;
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: 1px;
+}
+.b-design-details {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  display: grid;
+  gap: 3px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--body);
+}
+.bdd-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+}
+.bdd-row dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.bdd-row dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.b-design-body {
+  white-space: pre-wrap;
+}
+
+/* Solid-accent user bubble theme: maintain crisp contrast on gradient background */
+[data-bubbles="solid"] .msg.u .b .b-design-chip {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--on-accent);
+}
+[data-bubbles="solid"] .msg.u .b .b-design-chip:hover,
+[data-bubbles="solid"] .msg.u .b .b-design-chip.open {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+[data-bubbles="solid"] .msg.u .b .b-design-chip .bdc-ic {
+  color: var(--on-accent);
+}
+[data-bubbles="solid"] .msg.u .b .b-design-chip .bdc-src,
+[data-bubbles="solid"] .msg.u .b .b-design-chip .bdc-chev {
+  color: rgba(255, 255, 255, 0.8);
+}
+[data-bubbles="solid"] .msg.u .b .b-design-details {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--on-accent);
+}
+[data-bubbles="solid"] .msg.u .b .bdd-row dt {
+  color: rgba(255, 255, 255, 0.78);
+}
+[data-bubbles="solid"] .msg.u .b .bdd-row dd {
+  color: var(--on-accent);
+}
+
+/* Track C: Header context/prompt-cache badge & session controls popover */
+.sess-tools { position: relative; display: inline-flex; align-items: center; }
+.sess-ctx-pill { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--raise); color: var(--muted); cursor: pointer; }
+.sess-ctx-pill:hover { color: var(--ink); background: var(--raise2); }
+.sess-cache-tag { font-size: 10px; color: var(--accent); font-weight: 600; }
+.sess-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: 280px; padding: 10px; border-radius: var(--r); border: 1px solid var(--line); background: var(--pop); box-shadow: var(--pop-shadow); display: flex; flex-direction: column; gap: 8px; }
+.sess-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink); }
+.sess-pop-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+.sess-cats { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--body); }
+.sess-cat-row { display: flex; justify-content: space-between; gap: 8px; }
+.sess-pop-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sess-btw-box { display: flex; gap: 6px; }

@@ -1,0 +1,89 @@
+{
+  "schema_version": "omh_dag/v1",
+  "session_id": "20261026_134438_3ae70257",
+  "run": "omh-dap",
+  "name": "omh-dap",
+  "defined_at": 1700000000,
+  "updated_at": 1700000020,
+  "nodes": [
+    {
+      "id": "phase-0",
+      "label": "Phase 0",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000010
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "phase-1",
+      "label": "Phase 1",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000010
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "phase-2",
+      "label": "Phase 2",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000010
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "phase-3",
+      "label": "Phase 3",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "open",
+          "lane": "fanout"
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "phase-4",
+      "label": "Phase 4",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "open",
+          "lane": "fanout"
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    }
+  ],
+  "cancelled_at": 1700000020
+}

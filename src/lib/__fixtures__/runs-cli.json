@@ -1,0 +1,196 @@
+{
+  "runs": [
+    {
+      "id": "codex:c5e14c89-54b2-c703-769f-a6207ed501ea",
+      "kind": "codex-sub",
+      "agent": "codex",
+      "owner": {
+        "type": "session",
+        "id": "c5e14c89-54b2-c703-769f-a6207ed501ea"
+      },
+      "title": "Harden the API server",
+      "cwd": "/w/api-server",
+      "state": "done",
+      "nodes": [
+        {
+          "id": "dd005c2c-0000-4000-8000-000000000001",
+          "label": "Review api",
+          "deps": [],
+          "layer": 0,
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "completed",
+              "started": 1793631663.0,
+              "ended": 1793631664.0
+            }
+          ],
+          "started": 1793631663.0,
+          "ended": 1793631664.0,
+          "summary": "API review done: one missing null check, fixed.",
+          "model": "gpt-6-astra",
+          "effort": "low",
+          "executor": "codex"
+        },
+        {
+          "id": "72893de0-0000-4000-8000-000000000002",
+          "label": "Check build",
+          "deps": [],
+          "layer": 0,
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "completed",
+              "started": 1793631723.0,
+              "ended": 1793631724.0
+            }
+          ],
+          "started": 1793631723.0,
+          "ended": 1793631724.0,
+          "summary": "Build checked on both targets; no errors.",
+          "model": "gpt-6-astra",
+          "effort": "low",
+          "executor": "codex"
+        }
+      ],
+      "started": 1793631600.0,
+      "updated": 1793631724.0,
+      "ended": 1793631724.0
+    },
+    {
+      "id": "claude:ec38bc0b-8eb7-936b-b856-daaee28015c4",
+      "kind": "claude-task",
+      "agent": "claude",
+      "owner": {
+        "type": "session",
+        "id": "ec38bc0b-8eb7-936b-b856-daaee28015c4"
+      },
+      "title": "Ship the API fix",
+      "cwd": "/w/web-app",
+      "state": "failed",
+      "nodes": [
+        {
+          "id": "toolu_sample_0",
+          "label": "Review the API change",
+          "deps": [],
+          "layer": 0,
+          "state": "failed",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "failed",
+              "started": 1793068981.0,
+              "ended": 1793068982.0,
+              "reason": "Agent type not available in this folder."
+            }
+          ],
+          "started": 1793068981.0,
+          "ended": 1793068982.0,
+          "summary": "Agent type not available in this folder.",
+          "model": "claude-opus-5-5",
+          "executor": "claude",
+          "lane": "executor"
+        },
+        {
+          "id": "toolu_sample_1",
+          "label": "Check the build on Windows",
+          "deps": [],
+          "layer": 0,
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "completed",
+              "started": 1793069041.0,
+              "ended": 1793069065.0
+            }
+          ],
+          "started": 1793069041.0,
+          "ended": 1793069065.0,
+          "summary": "The Windows build compiles; one warning about an unused import.",
+          "model": "claude-opus-5-5",
+          "executor": "claude",
+          "lane": "executor"
+        },
+        {
+          "id": "toolu_sample_2",
+          "label": "Write the release note",
+          "deps": [],
+          "layer": 0,
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "completed",
+              "started": 1793069101.0,
+              "ended": 1793069125.0
+            }
+          ],
+          "started": 1793069101.0,
+          "ended": 1793069125.0,
+          "summary": "Release note drafted under Unreleased with the PR link.",
+          "model": "claude-opus-5-5",
+          "executor": "claude",
+          "lane": "executor"
+        }
+      ],
+      "started": 1793068976.033,
+      "updated": 1793069125.0,
+      "ended": 1793069125.0
+    }
+  ],
+  "summaries": [
+    {
+      "id": "codex:c5e14c89-54b2-c703-769f-a6207ed501ea",
+      "kind": "codex-sub",
+      "agent": "codex",
+      "owner": {
+        "type": "session",
+        "id": "c5e14c89-54b2-c703-769f-a6207ed501ea"
+      },
+      "title": "Harden the API server",
+      "cwd": "/w/api-server",
+      "state": "done",
+      "started": 1793631600.0,
+      "updated": 1793631724.0,
+      "ended": 1793631724.0,
+      "counts": {
+        "nodes": 2,
+        "done": 2,
+        "running": 0,
+        "failed": 0
+      }
+    },
+    {
+      "id": "claude:ec38bc0b-8eb7-936b-b856-daaee28015c4",
+      "kind": "claude-task",
+      "agent": "claude",
+      "owner": {
+        "type": "session",
+        "id": "ec38bc0b-8eb7-936b-b856-daaee28015c4"
+      },
+      "title": "Ship the API fix",
+      "cwd": "/w/web-app",
+      "state": "failed",
+      "started": 1793068976.033,
+      "updated": 1793069125.0,
+      "ended": 1793069125.0,
+      "counts": {
+        "nodes": 3,
+        "done": 2,
+        "running": 0,
+        "failed": 1
+      }
+    }
+  ],
+  "agents": {
+    "claude": "found",
+    "codex": "found",
+    "omo": "not_installed",
+    "pi": "not_installed",
+    "omp": "not_installed",
+    "grok": "not_installed"
+  }
+}

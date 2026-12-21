@@ -1,0 +1,470 @@
+/* Settings › Accounts. Quiet rows like the rest of Settings; selection and pills stay gray.
+   Two text edges only: page lines (the title, the lead, "Not on this computer") start on the card's outer edge;
+   everything that belongs to one CLI (its heading's name, its rows' names, the lines under its card) starts on the
+   rows' name column (--acc-text: 1px border + 12px padding + the 26px mark column + a 10px gap). The heading's
+   mark sits in the rows' mark column (--acc-in). */
+.acc {
+  --acc-in: 13px;
+  --acc-text: 49px;
+  --usage-amber: #e3a54a;
+  --usage-red: #f08a8a;
+}
+[data-theme="light"] .acc {
+  --usage-amber: #94600f;
+  --usage-red: #d64545;
+}
+.acc .st-gh {
+  padding-left: 0;
+}
+.acc-lead {
+  font-size: var(--acc-sentence, 12.5px);
+  color: var(--muted);
+  margin: -2px 0 4px;
+}
+.acc-g,
+.acc-watchdog {
+  margin-top: var(--acc-gap, 20px);
+}
+.acc-gh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 7px;
+  padding-left: var(--acc-in);
+  color: var(--ink);
+  font-size: 13px;
+}
+.acc-gh-i {
+  width: 26px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.acc-gh b {
+  font-weight: 600;
+}
+.acc-row,
+.acc-signin {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto 26px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  min-height: 46px;
+}
+/* a switch, then its label over its one-line description: every switch's text starts on one column */
+.acc-auto {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 16px;
+  line-height: 16px;
+  margin: 8px 0 0 var(--acc-text);
+  font-size: var(--acc-sentence, 11.5px);
+  color: var(--muted);
+}
+.acc-auto-t {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.acc-auto b {
+  font-weight: 500;
+  color: var(--body);
+}
+.acc-auto.off {
+  opacity: 0.55;
+}
+/* the switch threshold has no switch of its own: its words and steps sit on the switches' text column (26px + gap) */
+.acc-auto.acc-at {
+  padding-left: 34px;
+}
+.acc-at + .acc-auto {
+  margin-top: var(--switch-gap, 8px);
+}
+.acc-at .mseg {
+  margin-top: 6px;
+  align-self: flex-start;
+}
+.acc-ver {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.acc-switch:disabled {
+  cursor: default;
+}
+.acc-signin {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+}
+/* A GitHub account row ends in a text button (Add / Remove), not the 26px menu: its column is as wide as the label in
+   any language and font (Windows' Korean font is wider than macOS's, and Korean breaks between any two syllables). */
+.acc-row[data-testid="gh-account-row"] {
+  grid-template-columns: 26px minmax(0, 1fr) auto auto;
+}
+.acc-row[data-testid="gh-account-row"] .st-btn {
+  white-space: nowrap;
+}
+.st-grp > * + * {
+  border-top: 1px solid var(--line);
+}
+.acc-ring {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+/* the usage ring around the CLI's mark, as in the sidebar */
+.acc-ring > * {
+  grid-area: 1 / 1;
+}
+.acc-row[data-state="login"] .acc-who {
+  opacity: 0.6;
+}
+.acc-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.acc-n {
+  font-size: 13px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the meta line (source · plan · usage and its reset time) wraps to a second line rather than cut the reset time */
+.acc-sub {
+  font-size: var(--acc-sentence, 11.5px);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.acc-plan {
+  color: var(--body);
+}
+.acc-left.soon {
+  color: var(--danger);
+  font-weight: 560;
+}
+.acc-pill {
+  font-size: var(--fs-2xs);
+  line-height: 18px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.acc-pill.use {
+  color: var(--ink);
+  background: var(--seg-on);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.acc-pill.use::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+.acc-pill.lim {
+  color: var(--usage-amber);
+}
+.acc-menu {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.acc-dots {
+  width: 24px;
+  height: 22px;
+  border-radius: var(--r-sm);
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1;
+}
+.acc-dots:hover,
+.acc-dots[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--ink);
+}
+.acc-pop {
+  padding: 4px;
+}
+.acc-mi {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  color: var(--body);
+}
+.acc-mi:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+}
+.acc-mi:disabled {
+  color: var(--quiet);
+}
+.acc-mi.danger {
+  color: var(--danger);
+}
+/* one on/off switch per CLI; gray when on (selection colour), never the brand gradient */
+.acc-switch {
+  flex: none;
+  width: 26px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--raise2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  position: relative;
+  transition: background 0.12s;
+}
+.acc-switch > span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.12s, background 0.12s;
+}
+.acc-switch[aria-checked="true"] {
+  background: var(--muted);
+  box-shadow: none;
+}
+.acc-switch[aria-checked="true"] > span {
+  transform: translateX(10px);
+  background: var(--bg);
+}
+.acc-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding-left: var(--acc-text);
+}
+.acc-addbtn {
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--body);
+  padding: 3px 6px;
+  margin-left: -6px;
+  border-radius: var(--r-sm);
+}
+.acc-addbtn:disabled {
+  color: var(--quiet);
+}
+.acc-addbtn .nav-soon {
+  margin-left: 6px;
+}
+.acc-addbtn:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--hover);
+}
+.acc-add,
+.acc-rename {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.acc-rename {
+  min-width: 0;
+}
+.acc-add input,
+.acc-rename input {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  width: 220px;
+}
+.st-btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+.st-btn.primary:hover:not(:disabled) {
+  background: var(--ink);
+  opacity: 0.9;
+}
+.st-btn.danger {
+  color: var(--danger);
+}
+.acc-signin-t {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.acc-signin-t b {
+  font-weight: 500;
+}
+.acc-spin {
+  justify-self: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--ink);
+  animation: acc-spin 0.9s linear infinite;
+}
+@keyframes acc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* the lines under a group (auto-switch, "Also found", a message, + Add account) keep one 8px rhythm: each sits
+   8px under whatever is above it, line height fixed so the gaps measure the same */
+.acc-also,
+.acc-msg,
+.acc-missing {
+  font-size: var(--acc-sentence, 11.5px);
+  line-height: 16px;
+  color: var(--muted);
+  margin: 8px 0 0 var(--acc-text);
+}
+/* the page's own last line (not one group's): a group's distance below the last group, on the page edge */
+.acc-missing {
+  margin: 20px 0 0;
+}
+.acc-link {
+  font: inherit;
+  color: var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 2px;
+}
+.acc-link:hover {
+  color: var(--ink);
+}
+.acc-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  font-size: 12px;
+  color: var(--body);
+}
+.acc-confirm > span {
+  flex: 1;
+  min-width: 0;
+}
+/* "switched to …": the card's width, its text on the rows' name column, an amber mark in the rows' mark column */
+.acc-toast {
+  position: relative;
+  margin: 0 0 8px;
+  padding: 7px 10px 7px var(--acc-text);
+  border-radius: var(--r);
+  background: var(--raise2);
+  color: var(--ink);
+  font-size: 12px;
+}
+.acc-toast::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--acc-in) + 13px - 3px);
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--usage-amber);
+}
+/* a group's own lead (GitHub's) sits on the group's text column, not the page edge */
+.acc-g-lead {
+  margin: -2px 0 6px var(--acc-text);
+}
+/* a GitHub account not added to omher: an empty ring, not a fill in the border colour */
+.acc-dot-off {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--quiet);
+}
+
+/* Settings › Accounts › GitHub */
+.acc-dotbtn {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.acc-dotbtn:hover {
+  background: var(--hover);
+}
+.acc-ring .tk-dot {
+  width: 10px;
+  height: 10px;
+}
+/* Subscriptions your bots use (BotPools.tsx): one block per bot, its route line beside the name */
+.acc-pool {
+  margin-top: 12px;
+}
+.acc-pool-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 6px var(--acc-in);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.acc-pool-h b {
+  font-weight: 600;
+}
+.acc-pool-p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.acc-pool-st.exhausted {
+  color: var(--usage-amber);
+}
+.acc-pool-st.dead {
+  color: var(--usage-red);
+}
+.acc-pool-kind {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+.acc-pool-note,
+.acc-pool-ver {
+  margin-left: var(--acc-text);
+}
+/* the Add menu anchors under its button */
+.acc-pool .acc-foot {
+  position: relative;
+}
+/* its own section class: the CLI groups' `.acc-g` count stays the CLIs' and GitHub's */
+.acc-pools {
+  margin-top: 20px;
+}
+
+/* ---- Phone (.window.narrow) ---- */
+/* an account's meta line and the lines under a group are sentences: the phone's sentence size, the desktop's line,
+   wrapped evenly so a line that needs two never leaves its last word (Korean "없음") alone on the second */
+.window.narrow .acc {
+  --acc-sentence: var(--fs-xs);
+  --switch-gap: 16px; /* Leave the preceding row outside the 14px switch ring. */
+  --acc-gap: 8px;
+  text-wrap-style: pretty;
+}
+/* a pool's "Sign in again" is text: in light the desktop's --usage-red reads 4.15 on the group, so a phone reads it in
+   the red text token */
+:root[data-narrow="true"][data-theme="light"] .acc {
+  --usage-red: var(--danger-text);
+}

@@ -1,0 +1,275 @@
+// The terminal engine on the mock host: the GPU renderer (lazy chunk, off/on/auto), a lost context, terminals that
+// leave the page, Unicode 11 widths and `feed`'s `done` callbacks. Chromium; the WebKit numbers are in bench/render.
+import { expect, test, type Page } from "@playwright/test";
+
+const MOCK = Number(process.env.OMHER_MOCK_PORT || 5308);
+
+test.use({ colorScheme: "dark" });
+
+async function mock(op: string): Promise<void> {
+  const ws = new WebSocket(`ws://127.0.0.1:${MOCK}/?token=e2e`);
+  await new Promise<void>((res, rej) => {
+    ws.onopen = () => res();
+    ws.onerror = () => rej(new Error("mock websocket error"));
+  });
+  await new Promise<void>((res) => {
+    ws.onmessage = () => res();
+    ws.send(JSON.stringify({ id: "x1", op }));
+  });
+  ws.close();
+}
+
+type Gpu = "auto" | "on" | "off";
+
+/** The app on the mock host, terminal settings set before it loads, and every xterm instance reachable as
+ *  `__termTerms` (recorded where the session store makes it; the page itself is untouched). */
+async function open(page: Page, gpu: Gpu) {
+  await page.addInitScript((g) => {
+    if (!sessionStorage.getItem("__kept")) {
+      localStorage.removeItem("omher.sessions.recent");
+      localStorage.removeItem("omher.sessions.open");
+      localStorage.removeItem("omher.resume");
+    }
+    localStorage.setItem("omher.term", JSON.stringify({ gpu: g }));
+    const w = window as unknown as { __omherPickFolder: string; __omherMockAgents: string[] };
+    w.__omherPickFolder = "/home/you/code/web-app";
+    w.__omherMockAgents = ["claude", "codex", "omh"];
+  }, gpu);
+  await page.route("**/src/sessions/sessions.ts*", async (route) => {
+    const r = await route.fetch();
+    const body = (await r.text()).replace("const fit = new FitAddon();", "const fit = new FitAddon(); term.__sessionId = id; (globalThis.__termTerms ??= []).push(term);");
+    await route.fulfill({ response: r, body });
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("bot-kami")).toHaveAttribute("aria-current", "true");
+}
+
+/** A new Claude Code session opened as a terminal; returns its session id. */
+async function newTerminal(page: Page): Promise<string> {
+  await page.getByTestId("session-new").click();
+  await page.getByTestId("session-folder").click();
+  await page.getByTestId("session-choose").click();
+  await page.getByTestId("session-agent-claude").click();
+  const term = page.getByTestId("terminal");
+  await expect(term).toBeVisible();
+  const id = (await term.getAttribute("data-session")) as string;
+  await expect.poll(() => lineText(page, id)).toContain("(mock)");
+  return id;
+}
+
+type Observed = typeof globalThis & {
+  __termTerms: (import("@xterm/xterm").Terminal & { __sessionId: string })[];
+};
+
+/** For the requested session only. A matching banner from a different PTY must not satisfy this check. */
+const lineText = (page: Page, id?: string) =>
+  page.evaluate((requested) => {
+    const terms = (globalThis as Observed).__termTerms;
+    const t = requested === undefined ? terms?.at(-1) : terms?.findLast((term) => term.__sessionId === requested);
+    if (!t?.element?.isConnected || t.element.closest<HTMLElement>('[data-testid="terminal"]')?.dataset.session !== t.__sessionId) return "";
+    let text = "";
+    for (let n = 0; n < 6; n++) text += t.buffer.active.getLine(n)?.translateToString(true) ?? "";
+    return text;
+  }, id);
+
+const contexts = (page: Page) =>
+  page.evaluate(async () => {
+    const engine = await import("/src/sessions/term/engine.ts" as string);
+    const attached: string[] = [];
+    let detached = 0;
+    for (const term of (globalThis as Observed).__termTerms) {
+      for (const canvas of term.element?.querySelectorAll("canvas") ?? []) {
+        const gl = canvas.getContext("webgl2");
+        if (!gl || gl.isContextLost()) continue;
+        if (canvas.isConnected) attached.push(term.__sessionId);
+        else detached++;
+      }
+    }
+    return { attached, detached, warm: engine.webglWarmCount() };
+  });
+
+const renderer = (page: Page) =>
+  page.evaluate(async () => (await import("/src/sessions/term/engine.ts" as string)).rendererInUse() as "gpu" | "standard" | null);
+
+const canvasCount = (page: Page) => page.locator('[data-testid="terminal"] .xterm canvas').count();
+
+/** The shown terminal's WebGL canvas (xterm also keeps a 2D canvas for links): null when it has none, else whether
+ *  its context is alive. */
+const glState = (page: Page) =>
+  page.evaluate(() => {
+    for (const c of document.querySelectorAll<HTMLCanvasElement>('[data-testid="terminal"] .xterm canvas')) {
+      const gl = c.getContext("webgl2");
+      if (gl) return gl.isContextLost() ? "lost" : "live";
+    }
+    return null;
+  });
+
+test.beforeEach(async () => {
+  await mock("mock.reset");
+});
+
+test("gpu on: a canvas under the terminal, the renderer is the GPU, and the text is still there", async ({ page }) => {
+  await open(page, "on");
+  await newTerminal(page);
+  await expect.poll(() => renderer(page)).toBe("gpu");
+  expect(await canvasCount(page)).toBeGreaterThan(0);
+  expect(await lineText(page)).toContain("(mock)");
+});
+
+test("gpu off: no canvas, the add-on's chunk is never requested", async ({ page }) => {
+  const requested: string[] = [];
+  page.on("request", (r) => {
+    if (/addon-webgl/.test(r.url())) requested.push(r.url());
+  });
+  await open(page, "off");
+  await newTerminal(page);
+  await expect.poll(() => renderer(page)).toBe("standard");
+  expect(await canvasCount(page)).toBe(0);
+  await expect(page.locator(".xterm-rows")).toContainText("(mock)");
+  expect(requested).toEqual([]);
+});
+
+test("gpu auto: where the rule says no (a software renderer, as the test browser has) the standard renderer draws and the chunk is never requested", async ({ page }) => {
+  const requested: string[] = [];
+  page.on("request", (r) => {
+    if (/addon-webgl/.test(r.url())) requested.push(r.url());
+  });
+  await open(page, "auto");
+  await newTerminal(page);
+  await expect.poll(() => renderer(page)).toBe("standard");
+  expect(await canvasCount(page)).toBe(0);
+  expect(requested).toEqual([]);
+});
+
+test("the add-on's chunk is not loaded with the app", async ({ page }) => {
+  const requested: string[] = [];
+  page.on("request", (r) => {
+    if (/addon-webgl/.test(r.url())) requested.push(r.url());
+  });
+  await open(page, "on");
+  await page.waitForLoadState("networkidle");
+  expect(requested).toEqual([]);
+  await newTerminal(page);
+  await expect.poll(() => renderer(page)).toBe("gpu");
+  expect(requested.length).toBeGreaterThan(0);
+});
+
+test("a lost context: the terminal draws with the standard renderer at once and its text is readable", async ({ page }) => {
+  await open(page, "on");
+  await newTerminal(page);
+  await expect.poll(() => renderer(page)).toBe("gpu");
+  expect(await glState(page)).toBe("live");
+  await page.evaluate(() => {
+    for (const c of document.querySelectorAll<HTMLCanvasElement>('[data-testid="terminal"] .xterm canvas')) {
+      const gl = c.getContext("webgl2");
+      if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+  });
+  await expect.poll(() => renderer(page)).toBe("standard");
+  await expect(page.locator(".xterm-rows")).toContainText("(mock)");
+  expect(await lineText(page)).toContain("(mock)");
+  // typing still shows: the terminal is alive
+  await page.locator(".xterm-helper-textarea").focus();
+  await page.keyboard.type("hello");
+  await expect(page.locator(".xterm-rows")).toContainText("hello");
+});
+
+test("20 terminal sessions one after another: none blank, none without its renderer", async ({ page }) => {
+  test.setTimeout(180_000);
+  await open(page, "on");
+  const ids: string[] = [];
+  const marker = (i: number) => `pty-${String(i).padStart(2, "0")}-data`;
+  for (let i = 0; i < 20; i++) {
+    const id = await newTerminal(page);
+    ids.push(id);
+    await page.locator(".xterm-helper-textarea").focus();
+    await page.keyboard.type(marker(i));
+    await expect.poll(() => lineText(page, id)).toContain(marker(i));
+  }
+  expect(new Set(ids).size).toBe(20);
+  // each one, in turn: its text is there and, shown, it draws with a live GPU context
+  for (const id of ids) {
+    await page.getByTestId(`session-${id}`).locator(".ss-open").click();
+    await expect(page.getByTestId("terminal")).toHaveAttribute("data-session", id);
+    await expect.poll(() => renderer(page)).toBe("gpu");
+    expect(await glState(page)).toBe("live");
+    const text = await lineText(page, id);
+    expect(text.match(/pty-\d\d-data/g)).toEqual([marker(ids.indexOf(id))]);
+    const gl = await contexts(page);
+    expect(gl.attached).toEqual([id]);
+    expect(gl.detached).toBe(gl.warm);
+    expect(gl.detached).toBeLessThanOrEqual(4);
+  }
+  await page.evaluate(async () => {
+    const settings = await import("/src/sessions/term/settings.ts" as string);
+    settings.writeTermSettings({ gpu: "off" });
+  });
+  await expect.poll(() => contexts(page)).toEqual({ attached: [], detached: 0, warm: 0 });
+});
+
+test("slow renderer and grapheme chunks leave the PTY usable without changing its widths late", async ({ page }) => {
+  let resume!: () => void;
+  const paused = new Promise<void>((resolve) => (resume = resolve));
+  const pending = new Set<string>();
+  await page.route(/addon-(webgl|unicode-graphemes)/, async (route) => {
+    pending.add(route.request().url().includes("addon-webgl") ? "gpu" : "unicode");
+    await paused;
+    await route.continue();
+  });
+  const state = () => page.evaluate(async () => {
+    const t = (globalThis as unknown as { __termTerms: { unicode: { activeVersion: string } }[] }).__termTerms[0]!;
+    const engine = await import("/src/sessions/term/engine.ts" as string);
+    return { version: t.unicode.activeVersion, waiting: engine.gpuComing(t), renderer: engine.rendererInUse() };
+  });
+  try {
+    await open(page, "on");
+    const id = await newTerminal(page);
+    expect([...pending].sort()).toEqual(["gpu", "unicode"]);
+    const fallback = await state();
+    expect(fallback.version).not.toBe("15-graphemes");
+    expect(fallback.waiting).toBe(false);
+    expect(fallback.renderer).toBe("standard");
+    await page.locator(".xterm-helper-textarea").focus();
+    await page.keyboard.type("early-output");
+    await expect.poll(() => lineText(page, id)).toContain("early-output");
+    resume();
+    await page.waitForLoadState("networkidle");
+    expect(await state()).toEqual(fallback);
+    await newTerminal(page);
+    await expect.poll(() => renderer(page)).toBe("gpu");
+    const versions = await page.evaluate(() =>
+      (globalThis as unknown as { __termTerms: { unicode: { activeVersion: string } }[] }).__termTerms.map((t) => t.unicode.activeVersion),
+    );
+    expect(versions).toEqual([fallback.version, "15-graphemes"]);
+  } finally {
+    resume();
+  }
+});
+
+test("grapheme widths (Unicode 15, xterm's unicode-graphemes): 한글 😀 表 puts the cursor where Unicode 11 did", async ({ page }) => {
+  await open(page, "off");
+  await newTerminal(page);
+  const r = await page.evaluate(async () => {
+    const t = (globalThis as unknown as { __termTerms: { write(d: string, cb: () => void): void; reset(): void; buffer: { active: { cursorX: number } }; unicode: { activeVersion: string } }[] }).__termTerms.at(-1)!;
+    t.reset();
+    await new Promise<void>((res) => t.write("한글 😀 表", res));
+    return { x: t.buffer.active.cursorX, version: t.unicode.activeVersion };
+  });
+  // 한 2 + 글 2 + space 1 + 😀 2 + space 1 + 表 2
+  expect(r).toEqual({ x: 10, version: "15-graphemes" });
+});
+
+test("feed: every done runs once, in order", async ({ page }) => {
+  await open(page, "off");
+  await newTerminal(page);
+  const r = await page.evaluate(async () => {
+    const eng = await import("/src/sessions/term/engine.ts" as string);
+    const t = (globalThis as unknown as { __termTerms: unknown[] }).__termTerms.at(-1);
+    const calls: number[] = [];
+    const big = "x".repeat(200_000) + "\r\n";
+    for (let i = 0; i < 40; i++) eng.feed(t, i % 7 === 0 ? big : `line ${i}\r\n`, () => calls.push(i));
+    await new Promise<void>((res) => eng.feed(t, "end\r\n", res));
+    return calls;
+  });
+  expect(r).toEqual(Array.from({ length: 40 }, (_, i) => i));
+});

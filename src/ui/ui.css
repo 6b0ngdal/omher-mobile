@@ -1,0 +1,409 @@
+/* Primitives: avatar, icon button, pill, spinner, popover. */
+/* Built-in faces have their own silhouette (ghost hem, star points): draw them whole. Only a picture the
+   person uploaded is cropped to a circle. */
+.ui-av {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+.ui-av[data-own] {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ui-ib {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  flex: none;
+}
+@media (hover: hover) {
+  .ui-ib:hover {
+    background: var(--raise);
+    color: var(--ink);
+  }
+}
+.ui-pill {
+  height: 26px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.ui-pill:hover {
+    background: var(--raise);
+  }
+}
+.ui-pill .sep {
+  width: 1px;
+  height: 12px;
+  background: var(--line);
+}
+.ui-pill .eff {
+  color: var(--muted);
+  font-weight: 500;
+}
+.ui-spin {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--spin) 25%, transparent);
+  border-top-color: var(--spin);
+  animation: spin 0.8s linear infinite;
+}
+.ui-pop {
+  position: absolute;
+  z-index: 20;
+  background: var(--pop);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: var(--pop-shadow);
+  animation: pop 0.16s ease both;
+}
+.ui-pop-bottom {
+  top: calc(100% + 6px);
+}
+.ui-pop-top {
+  bottom: calc(100% + 6px);
+}
+.ui-pop-right {
+  right: 0;
+}
+.ui-pop-left {
+  left: 0;
+}
+.ui-pop[data-closing] {
+  animation: pop-out var(--dur-1) var(--ease-out) both;
+  pointer-events: none;
+}
+/* Phone bottom sheet (Popover.tsx): promoted when taller than half the viewport on .window.narrow / data-narrow. */
+.ui-pop-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--scrim);
+  animation: dlg-fade var(--dur-2) var(--ease-out) both;
+}
+.ui-pop-scrim[data-closing] {
+  animation: pop-fade-out var(--dur-1) var(--ease-out) both;
+  pointer-events: none;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet]) {
+  position: fixed;
+  z-index: 61;
+  inset: auto 0 var(--vv-bottom, 0px);
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  max-height: min(85dvh, calc(100dvh - var(--vv-bottom, 0px) - var(--vv-top, 0px) - 8px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  border-width: 1px 0 0;
+  border-radius: var(--r-5) var(--r-5) 0 0;
+  box-shadow: var(--shadow-up);
+  animation: sheet-up var(--dur-3) var(--ease-out) both;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet])::before {
+  flex: none;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet])[data-resizing],
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet])[data-sized]:not([data-closing]) {
+  animation: none;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet])[data-resizing] {
+  user-select: none;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet]) > .ui-pop-grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  cursor: ns-resize;
+  touch-action: none;
+  flex: none;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet]):is(.ss-pop, .mp-pop) > :not(.ui-pop-grip) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet]):is(.ss-pop, .mp-pop) > :not(.ui-pop-grip) > :not(.ss-scroll, .mp-list) {
+  flex: none;
+  /* the sheet's head is a drag handle: a vertical finger drag resizes it instead of starting a page pan (which would
+     cancel the pointer); sideways stays free for the provider chips */
+  touch-action: pan-x;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet]) :is(.ss-scroll, .mp-list) {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+:is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet])[data-closing] {
+  animation: sheet-down var(--dur-2) var(--ease-out) both;
+}
+@keyframes dlg-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes pop-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+/* reduced motion: a sheet (only a phone draws one) fades in and out in place instead of rising, and its scrim keeps
+   its fade. base.css cuts every duration to 0.001ms there (!important), so these keep theirs the same way */
+@media (prefers-reduced-motion: reduce) {
+  :is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet]) {
+    animation-name: dlg-fade;
+  }
+  :is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet])[data-closing] {
+    animation-name: pop-fade-out;
+  }
+  :is(.window .ui-pop.ui-pop[data-sheet], body > .ui-pop.ui-pop[data-sheet]),
+  .ui-pop-scrim {
+    animation-duration: var(--dur-2) !important;
+  }
+}
+
+/* Answer in progress: the ring around a face or mark, typing dots, the one-line ticker (Live.tsx).
+   The ring is the one moving "live" mark, in omher's running violet: the sidebar's running colour (--term-run,
+   sessions.css: the wordmark lavender on dark, the logo violet on light), never the pink-coral accent; it sits
+   outside the wrapped element and never takes layout space. */
+.ui-ring-w {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+.ui-ring {
+  /* arc length and thickness; the tail fades in from transparent over the first 25% of the arc */
+  --ring-arc: 140deg;
+  --ring-w: 2.5px;
+  --ring-c: var(--term-run, var(--w1));
+  --ring1: color-mix(in srgb, var(--l1) 80%, #fff);
+  --ring2: var(--ring-c);
+  --ring3: color-mix(in srgb, var(--ring-c) 85%, #fff);
+  /* the head is the brightest point of the arc */
+  --ring-head: color-mix(in srgb, var(--ring-c) 62%, #fff);
+  --ring-track: color-mix(in srgb, var(--ink) 16%, transparent);
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  /* dark only: a faint violet glow. It sits on this unmasked box so the band's mask does not clip it;
+     the arc and the head are its two pseudo-elements. */
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ring-c) 35%, transparent));
+  animation: ui-ring-turn 1.2s linear infinite;
+}
+.ui-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg calc(360deg - var(--ring-arc)),
+    var(--ring1) calc(360deg - var(--ring-arc) * 0.75),
+    var(--ring2) calc(360deg - var(--ring-arc) * 0.35),
+    var(--ring3) 360deg
+  ),
+  /* a faint full track under the arc, so a still frame reads as a spinner, not a crescent */
+  linear-gradient(var(--ring-track), var(--ring-track));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-w) - 0.5px), #000 calc(100% - var(--ring-w)));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-w) - 0.5px), #000 calc(100% - var(--ring-w)));
+}
+/* the round head at the arc's leading end (12 o'clock before rotation), a touch wider than the band so the
+   still frame shows which way it turns */
+.ui-ring::after {
+  content: "";
+  position: absolute;
+  top: -0.5px;
+  left: 50%;
+  width: calc(var(--ring-w) + 1px);
+  height: calc(var(--ring-w) + 1px);
+  margin-left: calc(var(--ring-w) / -2 - 0.5px);
+  border-radius: 50%;
+  background: var(--ring-head);
+}
+/* on light the stops go a shade deeper and the track lighter, so the arc, not the circle, is what you see;
+   no glow (a halo on white reads as blur), and the head is the undarkened accent */
+[data-theme="light"] .ui-ring {
+  --ring-c: var(--term-run, var(--l1));
+  --ring1: color-mix(in srgb, var(--ring-c) 60%, #fff);
+  --ring2: var(--ring-c);
+  --ring3: color-mix(in srgb, var(--ring-c) 86%, #000);
+  --ring-head: var(--ring-c);
+  --ring-track: color-mix(in srgb, var(--ink) 7%, transparent);
+  filter: none;
+}
+@keyframes ui-ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ui-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--dot) * 0.6);
+  height: calc(var(--dot) * 2.4);
+  flex: none;
+}
+.ui-typing i {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.6;
+  animation: ui-typing-hop 1s ease-in-out infinite;
+}
+.ui-typing i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.ui-typing i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes ui-typing-hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: var(--dot-rest, 0.6);
+  }
+  30% {
+    transform: translateY(calc(var(--dot) * -0.4));
+    opacity: 1;
+  }
+}
+.ui-tick {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+}
+.ui-tick-t {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-tick-t.out {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  animation: ui-tick-out 0.22s ease forwards;
+}
+.ui-tick-t.in {
+  animation: ui-tick-in 0.22s ease both;
+}
+@keyframes ui-tick-out {
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+@keyframes ui-tick-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+/* quiet (no news for 3 minutes): the arc stops where it is and dims, so a hung turn no longer looks busy */
+.ui-ring.still {
+  animation: none;
+  opacity: 0.45;
+  filter: none;
+}
+/* still: a static arc and three resting dots (no rotation, no bounce, no slide) */
+@media (prefers-reduced-motion: reduce) {
+  .ui-ring,
+  .ui-typing i,
+  .ui-tick-t.in {
+    animation: none !important;
+  }
+  .ui-typing i {
+    opacity: 0.8;
+  }
+  .ui-tick-t.out {
+    display: none;
+  }
+}
+
+/* a pull request's state mark (PrIcon): GitHub's own colours, open green, merged purple, closed red, draft gray;
+   dark first, light under [data-theme="light"]. A state omher could not learn stays the muted text colour */
+.pr-ic {
+  flex: none;
+  color: var(--muted);
+}
+.pr-ic[data-state="open"] {
+  color: #3fb950;
+}
+.pr-ic[data-state="merged"] {
+  color: #a371f7;
+}
+.pr-ic[data-state="closed"] {
+  color: #f85149;
+}
+.pr-ic[data-state="draft"] {
+  color: #9198a1;
+}
+[data-theme="light"] .pr-ic[data-state="open"] {
+  color: #1a7f37;
+}
+[data-theme="light"] .pr-ic[data-state="merged"] {
+  color: #8250df;
+}
+[data-theme="light"] .pr-ic[data-state="closed"] {
+  color: #d1242f;
+}
+[data-theme="light"] .pr-ic[data-state="draft"] {
+  color: #59636e;
+}
+
+/* OMH memory recall line: crisp open-book line-art mark beside "OMH — recalled …" across activity, NowLine and sidebar. */
+.omh-recall-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: top;
+}
+.omh-recall-ic {
+  flex: none;
+  opacity: 0.85;
+  transform: translateY(-0.5px);
+}
+.omh-recall-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

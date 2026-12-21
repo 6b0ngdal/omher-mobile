@@ -1,0 +1,13 @@
+# The bridge suite's runtime: what bridge/tests needs beyond the standard library (CI installs the same set).
+# Without websockets the suites that open a bridge socket are skipped with this file's name (and fail under CI=1).
+#
+#   python3.11 -m venv "${TMPDIR:-/tmp}/omher-bridge-venv"
+#   "${TMPDIR:-/tmp}/omher-bridge-venv/bin/pip" install -r bridge/requirements-test.txt
+#   "${TMPDIR:-/tmp}/omher-bridge-venv/bin/python" -m unittest discover -s bridge/tests
+#
+# OMHER_REAL_HERMES=1 also runs test_backup_model.RealHermes against the installed `hermes` (minutes, scratch profile).
+websockets>=14
+pyyaml
+ruamel.yaml>=0.18
+# The memory tests import the packaged OMH plugins alongside omh.memory.
+oh-my-hermes @ https://github.com/rlaope/oh-my-hermes/archive/refs/tags/v5.0.4.zip

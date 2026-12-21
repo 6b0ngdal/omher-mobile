@@ -1,1 +1,0 @@
-"""Packaged Hermes skins."""

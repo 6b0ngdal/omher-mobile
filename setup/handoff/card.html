@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Connect your phone · OMHER Mobile</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="card.css">
+  <script defer src="card.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong>OMHER <span>Mobile</span></strong>
+      <span id="status-badge" class="badge">Checking</span>
+    </header>
+    <section id="card" role="status" aria-atomic="true" data-state="waiting">
+      <h1>
+        <svg id="phone-glyph" class="phone-glyph" viewBox="0 0 16 16" aria-hidden="true" hidden>
+          <rect x="4.5" y="1.5" width="7" height="13" rx="1.75"/>
+          <path d="M7 12.5h2"/>
+        </svg>
+        <span id="title">Checking your phone connection</span>
+      </h1>
+      <p id="hint">The address will appear here after verification.</p>
+      <div id="qr-block" class="qr-block" hidden>
+        <div class="qr-aim">
+          <svg class="aim-marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 14V0h14M86 0h14v14M100 86v14H86M14 100H0V86"/>
+          </svg>
+          <div class="qr-frame">
+            <svg id="qr-svg" role="img" aria-label="QR code for phone sign-in" shape-rendering="crispEdges"></svg>
+          </div>
+        </div>
+      </div>
+      <div id="address-block" class="address-block" hidden>
+        <span id="address-label" class="address-label">Sign-in address</span>
+        <div id="address" class="address-value" tabindex="0" aria-labelledby="address-label"></div>
+        <div id="copy-row" class="copy-row">
+          <button id="copy-btn" type="button"><span>Copy address</span></button>
+          <span id="copy-feedback" class="copy-feedback" aria-live="polite"></span>
+        </div>
+      </div>
+      <div id="action">Please wait.</div>
+    </section>
+    <noscript>Check the setup window for the phone sign-in address.</noscript>
+  </main>
+</body>
+</html>

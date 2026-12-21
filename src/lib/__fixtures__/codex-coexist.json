@@ -1,0 +1,129 @@
+{
+  "schema_version": "omh_dag/v1",
+  "session_id": "20261102_235818_fcfb1bdd",
+  "run": "codex-coexist",
+  "name": "Codex coexistence fixes",
+  "defined_at": 1700000000,
+  "updated_at": 1700000100,
+  "nodes": [
+    {
+      "id": "t1-discovery",
+      "label": "T1 Discovery",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "failed",
+          "lane": "fanout",
+          "settled_at": 1700000010,
+          "reason": "Sample fence denied the test write"
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "t2-status-update",
+      "label": "T2 Status Update",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000010
+        }
+      ],
+      "category": "unspecified-high",
+      "role": "build"
+    },
+    {
+      "id": "t1-hermes",
+      "label": "Codex skill discovery reads .agents/skills (Hermes)",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000020,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000030
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "t4-fence",
+      "label": "T4 Fence",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000020,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000030
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "t3-doctor",
+      "label": "Doctor check for the Codex pack",
+      "depends_on": [
+        "t2-status-update"
+      ],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000040,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000050
+        }
+      ],
+      "category": "unspecified-low",
+      "role": "build"
+    },
+    {
+      "id": "t5-verify",
+      "label": "T5 Verify",
+      "depends_on": [
+        "t1-discovery",
+        "t2-status-update",
+        "t3-doctor"
+      ],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000060,
+          "outcome": "retry",
+          "lane": "fanout",
+          "settled_at": 1700000070
+        },
+        {
+          "n": 2,
+          "handed_out_at": 1700000090,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "settled_at": 1700000100
+        }
+      ],
+      "category": "review",
+      "role": "verify"
+    }
+  ],
+  "repairs": {
+    "t1-discovery": [
+      [
+        "t1-hermes",
+        "t4-fence"
+      ]
+    ]
+  },
+  "goal": "Check the example scheduler."
+}

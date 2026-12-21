@@ -1,0 +1,452 @@
+import { memo, useState, type ReactNode } from "react";
+import { useNarrow } from "../../app/narrow";
+import type { MessageItem } from "../../state/store";
+import type { Bot } from "../../lib/protocol";
+import { useReadAloud } from "../voice/ReadAloud";
+import { Avatar, LiveRing, SourceIcon } from "../../ui";
+import { Markdown } from "./Markdown";
+import { MediaList } from "./Media";
+import { splitMedia } from "./mediaLines";
+import { SentFiles } from "./Attach";
+import { SkillText } from "./Skills";
+import { CopyButton } from "./Copy";
+import { PeerChips } from "../../peers/PeerChip";
+import { peerDraftsAllowed, stripPeerDrafts } from "../../peers/draft";
+import { AgentChips } from "./AgentChip";
+import { draftsAllowed, stripDrafts } from "./agentDraft";
+import { t } from "../../i18n";
+import { hhmm } from "../../app/time";
+import type { Quote } from "./answers";
+import { koText } from "./textLang";
+import { extractDesignContexts, type ParsedDesignContext } from "../../preview/designPick";
+
+const DesignCrosshair = () => (
+  <svg className="bdc-ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="7" />
+    <line x1="12" y1="2" x2="12" y2="6" />
+    <line x1="12" y1="18" x2="12" y2="22" />
+    <line x1="2" y1="12" x2="6" y2="12" />
+    <line x1="18" y1="12" x2="22" y2="12" />
+  </svg>
+);
+
+/** Compact clickable chips for Design Mode `[UI Element from Preview]` blocks inside a user bubble.
+ *  Details (selector, source, text, bounds, styles) stay collapsed by default and toggle on click. */
+export function UserDesignChips({
+  elements,
+  defaultExpanded,
+}: {
+  elements: readonly ParsedDesignContext[];
+  defaultExpanded?: readonly number[];
+}) {
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(defaultExpanded));
+  const toggle = (idx: number) => {
+    setOpen((cur) => {
+      const next = new Set(cur);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
+  return (
+    <div className="b-design-wrap">
+      <div className="b-design-chips">
+        {elements.map((el, idx) => {
+          const expanded = open.has(idx);
+          return (
+            <button
+              key={`${el.selector ?? el.element}-${idx}`}
+              type="button"
+              className={`b-design-chip${expanded ? " open" : ""}`}
+              aria-expanded={expanded}
+              onClick={() => toggle(idx)}
+              title={el.selector || el.element}
+              data-testid="bubble-design-chip"
+            >
+              <DesignCrosshair />
+              <span className="bdc-el">&lt;{el.element}&gt;</span>
+              {el.source && <span className="bdc-src">{el.source}</span>}
+              <span className="bdc-chev" aria-hidden="true">
+                {expanded ? "▾" : "▸"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {elements.map((el, idx) => {
+        if (!open.has(idx)) return null;
+        const hasExtra = !!(el.selector || el.source || el.text || el.bounds || el.styles);
+        return (
+          <dl key={`d-${el.selector ?? el.element}-${idx}`} className="b-design-details" data-testid="bubble-design-details">
+            {!hasExtra && (
+              <div className="bdd-row">
+                <dt>{t("preview.fieldElement")}</dt>
+                <dd>&lt;{el.element}&gt;</dd>
+              </div>
+            )}
+            {el.selector && (
+              <div className="bdd-row">
+                <dt>{t("preview.fieldSelector")}</dt>
+                <dd>{el.selector}</dd>
+              </div>
+            )}
+            {el.source && (
+              <div className="bdd-row">
+                <dt>{t("preview.fieldSource")}</dt>
+                <dd>{el.source}</dd>
+              </div>
+            )}
+            {el.text && (
+              <div className="bdd-row">
+                <dt>{t("preview.fieldText")}</dt>
+                <dd>{el.text}</dd>
+              </div>
+            )}
+            {el.bounds && (
+              <div className="bdd-row">
+                <dt>{t("preview.fieldBounds")}</dt>
+                <dd>{el.bounds}</dd>
+              </div>
+            )}
+            {el.styles && (
+              <div className="bdd-row">
+                <dt>{t("preview.fieldStyles")}</dt>
+                <dd>{el.styles}</dd>
+              </div>
+            )}
+          </dl>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Messenger bubble, filled on both sides. Bot text renders markdown; user text stays plain. Files the bot
+ * sent (`MEDIA:` lines) leave the text and show under it in the same column as the bubble, in order; while
+ * streaming the lines are only hidden. Files the person sent sit under their own bubble, on the right.
+ * Memoized: a store change elsewhere (a streamed token) must not re-render every bubble and its face. */
+export const Bubble = memo(function Bubble({
+  item,
+  streaming,
+  progress,
+  passive = progress,
+  bot,
+  author,
+  face,
+  faceEl,
+  live,
+  onEdit,
+  editKeepsFiles,
+  from,
+  turnIndex,
+  last,
+  paused,
+  quote,
+  onQuote,
+  heldWhy,
+  onUnqueue,
+  onRetry,
+  speak,
+  speakFallback,
+}: {
+  item: Pick<MessageItem, "kind" | "text" | "error" | "reply" | "files" | "skills" | "wait" | "held" | "heldDuplicate" | "steered" | "readAt" | "steerReply" | "steerUnknown" | "steerUnused" | "autoSteer" | "waiting">;
+  streaming?: boolean;
+  /** A public progress note, without the actions of a completed reply. */
+  progress?: boolean;
+  /** Interim text does not activate final reply actions, even if Hermes settles it without a final body. */
+  passive?: boolean;
+  /** The bot whose face sits beside its bubble; `face` false keeps the indent without repeating it. */
+  bot?: string;
+  author?: string;
+  face?: boolean;
+  /** Drawn in the face column instead of the bot's picture (a SESSIONS chat's agent mark). */
+  faceEl?: ReactNode;
+  /** The answer being written: its face wears the live ring (the bot is still working). */
+  live?: boolean;
+  /** A user bubble the agent can take back (a SESSIONS chat's last message): its Edit control. */
+  onEdit?: () => void;
+  onRetry?: () => void;
+  onUnqueue?: () => void;
+  /** The turn Edit takes back changed files: a quiet line beside it says they stay as they are. */
+  editKeepsFiles?: boolean;
+  /** A user bubble someone else sent (a parent agent, in a read-only agent-to-agent chat): their small mark and name
+   *  above it. */
+  from?: ReactNode;
+  turnIndex?: number;
+  /** Why a held message waits, when the turn is not the reason (the chat is being read again after a reconnect): its
+   *  clock's tooltip. */
+  heldWhy?: string;
+  /** The person's last message in the chat: it carries the "Read" mark. */
+  last?: boolean;
+  /** The chat is paused on a turn Hermes lost: a row waiting in Hermes' queue says it runs after that is discarded. */
+  paused?: boolean;
+  /** A bot answer: the message of the person's it replies to, when that is not plain from where it sits; a click
+   *  scrolls to that message. */
+  quote?: Quote | null;
+  onQuote?: (id: string) => void;
+  /** A bot answer in that bot's main chat or one of its threads: read aloud through this bot's own Hermes (rule 54). */
+  speak?: Bot;
+  /** Allow browser `speechSynthesis` fallback when server TTS is unavailable or no bot is attached (rule 99). */
+  speakFallback?: boolean;
+}) {
+  if (item.kind === "user") {
+    // one being steered into the running answer reads as a plain sent message (messenger style), not a held one
+    const held = !!item.held && (!item.autoSteer || !!onUnqueue);
+    const design = extractDesignContexts(item.text);
+    const hasDesign = design.elements.length > 0;
+    const bodyText = hasDesign ? design.body : item.text;
+    // copy the prompt, as typed (on hover; it takes no room). Not a held one: it is not sent yet; one whose steer
+    // never answered may have reached the bot, so it has it (promptHistory.ts)
+    const copy = item.text.trim() && !(held && !item.steerUnknown && !onUnqueue) && (
+      <CopyButton className="msg-prompt" text={() => item.text} testId="copy-prompt" />
+    );
+    // messenger-style receipt: the bot has it (sent, its turn started, or the steer was queued). Under the last
+    // message only, small and muted beside the bubble's bottom-left corner, as KakaoTalk shows time and read state
+    const read = item.readAt !== undefined && last && (
+      <span className="msg-read" data-testid="bubble-read">
+        {item.readAt ? t("bub.readAt", { time: hhmm(new Date(item.readAt)) }) : t("bub.read")}
+      </span>
+    );
+    // a message that waits (held for after the turn, or in Hermes' queue behind it) says so with one small grey clock
+    // beside its bubble, the reason in its tooltip; no line under it (owner: no waiting lines). Behind a lost turn the
+    // line stays: the person has to press Discard for it to run
+    const clockWhy = onUnqueue ? t(item.heldDuplicate ? "sq.sameText" : "sq.changed") : held && heldWhy ? heldWhy : t("bub.queued");
+    const clock = !item.error && item.wait !== "dropped" && !item.steerUnknown && (held || (!!item.waiting && !paused)) && (
+      <span className="msg-clock" data-testid="bubble-clock" role="img" aria-label={clockWhy} title={clockWhy}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </span>
+    );
+    const bubbleContent = hasDesign ? (
+      <>
+        <UserDesignChips elements={design.elements} />
+        {bodyText && (
+          <div className="b-design-body">
+            <SkillText text={bodyText} skills={item.skills} />
+          </div>
+        )}
+      </>
+    ) : (
+      <SkillText text={item.text} skills={item.skills} />
+    );
+    return (
+      <div
+        className={`msg u${item.wait ? ` ${item.wait}` : ""}${held ? " held" : ""}`}
+        tabIndex={-1}
+        data-testid="bubble-user"
+        data-turn-idx={turnIndex}
+        data-wait={item.wait}
+        data-held={held || undefined}
+        data-steered={item.steered || undefined}
+      >
+        {from && (
+          <div className="msg-from" data-testid="bubble-from">
+            {from}
+          </div>
+        )}
+        {(item.text || !item.files?.length) &&
+          (read || clock ? (
+            // the read mark (or the waiting clock) beside the bubble's bottom edge; the copy button before it, so the
+            // two never overlap
+            <div className={onUnqueue ? "msg-line msg-line-recovery" : "msg-line msg-line-read"}>
+              <span className="msg-side">
+                {copy}
+                {clock}
+                {read}
+              </span>
+              <div className={`b${hasDesign ? " has-design" : ""}`} lang={koText(bodyText)}>
+                {bubbleContent}
+              </div>
+            </div>
+          ) : (
+            <div className={`b${hasDesign ? " has-design" : ""}`} lang={koText(bodyText)}>
+              {bubbleContent}
+              {copy}
+            </div>
+          ))}
+        {item.files?.length ? <SentFiles files={item.files} /> : null}
+        {item.reply && (
+          <div className="msg-reply" data-testid="bubble-reply">
+            {t("bub.replyTarget")} <SourceIcon source={item.reply.source} size={11} /> {item.reply.label}
+          </div>
+        )}
+        {/* files only: the read mark (or the clock) goes under them */}
+        {!(item.text || !item.files?.length) && clock}
+        {!(item.text || !item.files?.length) && read}
+        {item.steered && item.steerReply && (
+          <div className="msg-wait msg-steer-reply" data-testid="bubble-steer-reply">
+            <span className="msg-steer-arrow" aria-hidden>
+              ↳
+            </span>
+            {item.steerReply}
+          </div>
+        )}
+        {item.steerUnknown && (
+          <div className="msg-wait" data-testid="bubble-steer-unknown">
+            {item.steerUnused ? t("sq.unused") : t("sq.unknown")}
+          </div>
+        )}
+        {item.waiting && paused && (
+          <div className="msg-wait" data-testid="bubble-waiting">
+            {t("bub.waiting")}
+          </div>
+        )}
+        {item.wait === "dropped" && (
+          <div className="msg-wait" data-testid="bubble-dropped">
+            {t("ctl.dropped")}
+          </div>
+        )}
+        {item.error && <div className="msg-err">{t("bub.notSent", { error: item.error })}</div>}
+        {onUnqueue && <>
+          <div className="msg-err" data-testid="bubble-target-changed">{clockWhy}</div>
+          <button type="button" className="msg-retry msg-unqueue" data-testid="bubble-unqueue" onClick={onUnqueue}>{t("sq.unqueue")}</button>
+        </>}
+        {onRetry && <button className="msg-retry" type="button" data-testid="bubble-retry" onClick={onRetry}>{t("bub.retry")}</button>}
+        {onEdit && (
+          <button type="button" className="msg-edit" onClick={onEdit} title={t("rw.tip")} data-testid="bubble-edit">
+            {t("rw.edit")}
+          </button>
+        )}
+        {onEdit && editKeepsFiles && (
+          <div className="msg-edit-note" data-testid="bubble-edit-note">
+            {t("rw.filesStay")}
+          </div>
+        )}
+      </div>
+    );
+  }
+  const narrow = useNarrow();
+  const faceSize = narrow ? 18 : 28;
+  const ringGap = narrow ? 2 : 3;
+  const { text, paths } = passive ? { text: item.text, paths: [] } : splitMedia(item.text);
+  // a draft block shows only as its chip under the reply (where the chip can show); the chips still read `text`
+  const shown = bot ? draftless(text, bot, !!streaming || !!passive) : text;
+  const faceNode =
+    bot &&
+    (faceEl ? (
+      <span className={`msg-face${face === false ? " blank" : ""}`}>{faceEl}</span>
+    ) : (
+      <Avatar bot={bot} size={faceSize} className={`msg-face${face === false ? " blank" : ""}`} />
+    ));
+  const authorName = author ?? bot;
+  const body = (
+    <div
+      className={`msg a${streaming ? " streaming" : ""}${bot ? " face" : ""}`}
+      data-testid={progress ? "bubble-progress" : streaming ? "bubble-streaming" : "bubble-bot"}
+      tabIndex={streaming ? undefined : -1}
+    >
+      {bot && live && face !== false ? (
+        <LiveRing on size={faceSize} gap={ringGap} testId="face-ring" seed={bot}>
+          {faceNode}
+        </LiveRing>
+      ) : (
+        faceNode
+      )}
+      {narrow && bot && face !== false && authorName && (
+        <span className="msg-author" data-testid="msg-author">
+          {authorName}
+        </span>
+      )}
+      {/* one column beside the face: the caption, then the files under it, both on the bubble's left edge; a reply that
+          was only a draft block shows its chip alone */}
+      <div className="msg-col">
+        {(shown || streaming || (paths.length === 0 && shown === text)) && (
+          <AnswerText
+            text={shown}
+            streaming={!!streaming}
+            allowImages={!passive}
+            speak={streaming || passive ? undefined : speak}
+            speakFallback={streaming || passive ? false : speakFallback}
+          />
+        )}
+        {bot && !streaming && paths.length > 0 && <MediaList bot={bot} paths={paths} />}
+        {/* an `omher-peer` draft in a finished reply: its Connect over SSH chip (a bot's main chat only) */}
+        {bot && !streaming && !passive && <PeerChips chatKey={bot} text={text} />}
+        {/* an `omher-agent` draft in a finished reply: its Add agent chip (main and folder chats only; `bot` is the chat) */}
+        {bot && !streaming && !passive && <AgentChips chatKey={bot} text={text} />}
+      </div>
+    </div>
+  );
+  if (!quote) return body;
+  // what this answer replies to, above it in the bubbles' column (the face stays beside the bubble): each message's
+  // first line, a click brings that message into view
+  return (
+    <>
+      <div className={`msg-quotes${bot ? " face" : ""}`} data-testid="bubble-quote">
+        <span className="msg-quote-h" data-testid="bubble-quote-head">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+          </svg>
+          {t("bub.repliedTo", { n: quote.lines.length + quote.more })}
+        </span>
+        {quote.more > 0 && <span className="msg-quote-n">{t("bub.quoteMore", { n: quote.more })}</span>}
+        {quote.lines.map((l) => (
+          <button key={l.id} type="button" className="msg-quote" onClick={() => onQuote?.(l.id)} title={t("bub.quoteTip")} data-testid="bubble-quote-line">
+            {l.text}
+          </button>
+        ))}
+      </div>
+      {body}
+    </>
+  );
+});
+
+/** An answer's text in its bubble, with its quiet copy control and, in a bot's main chat or thread (`speak`), its read
+ *  aloud control (BOUNDARY rule 54), whose notice and state go under the bubble. */
+function AnswerText({
+  text,
+  streaming,
+  allowImages,
+  speak,
+  speakFallback,
+}: {
+  text: string;
+  streaming: boolean;
+  allowImages: boolean;
+  speak?: Bot;
+  speakFallback?: boolean;
+}) {
+  const narrow = useNarrow();
+  const voice = useReadAloud(speak && text.trim() ? speak : undefined, text, {
+    allowBrowserFallback: Boolean(speakFallback && text.trim()),
+  });
+  const showCopy = !streaming && !!text.trim();
+  if (narrow) {
+    return (
+      <>
+        <div className="b md" lang={koText(text)}>
+          <Markdown text={text} allowImages={allowImages} />
+        </div>
+        {(showCopy || voice.button) && (
+          <div className="msg-acts" data-testid="bubble-actions">
+            {showCopy && <CopyButton className="msg-copy" text={() => text} testId="copy-answer" />}
+            {voice.button}
+          </div>
+        )}
+        {voice.note}
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="b md" lang={koText(text)}>
+        <Markdown text={text} allowImages={allowImages} />
+        {/* copy the answer: beside the bubble's last line, on hover; it takes no room */}
+        {showCopy && <CopyButton className="msg-copy" text={() => text} testId="copy-answer" />}
+        {voice.button}
+      </div>
+      {voice.note}
+    </>
+  );
+}
+
+/** The reply text the bubble shows: without the omher-peer / omher-agent blocks of a chat that turns them into chips. */
+function draftless(text: string, chatKey: string, streaming: boolean): string {
+  let out = text;
+  if (peerDraftsAllowed(chatKey)) out = stripPeerDrafts(out, streaming);
+  if (draftsAllowed(chatKey)) out = stripDrafts(out, streaming);
+  return out;
+}

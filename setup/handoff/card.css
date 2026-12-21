@@ -1,0 +1,270 @@
+/* Isolated OMHER Mobile handoff card styles matching task 11 & task 17 tokens. */
+@font-face {
+  font-family: Oswald;
+  src: url(brand.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --grp-bg: #f8f9fa;
+  --raise: #eef0f3;
+  --ink: #111318;
+  --body: #272b35;
+  --muted: #555a66;
+  --line: #dadde4;
+  --accent: #b32872;
+  --link: #3b5bcc;
+  --needs-text: #8c5606;
+  --ok-text: #147244;
+  --danger-text: #c4343b;
+  --qr-bg: #ffffff;
+  --qr-ink: #000000;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --title: 600 1.25rem/1.4 var(--font);
+  --action: 600 1rem/1.5 var(--font);
+  --copy: 400 .875rem/1.57143 var(--font);
+  --small: 500 .8125rem/1.53846 var(--font);
+  --brand: 500 1.25rem/1.4 Oswald, var(--font);
+  --hair: 1px;
+  --ring: 2px;
+  --unit: 4px;
+  --gap: 8px;
+  --edge: 12px;
+  --group: 16px;
+  --pad: 24px;
+  --head: 48px;
+  --target: 44px;
+  --button: 36px;
+  --measure: 520px;
+  --anchor: min(12svh, 96px);
+  --card-radius: 14px;
+  --button-radius: 6px;
+  --stroke: 1.25;
+  --symbol: 1em;
+  --press: 100ms ease-out;
+  --change: 140ms ease-out;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0e11;
+    --grp-bg: #131418;
+    --raise: #191b20;
+    --ink: #f3f4f6;
+    --body: #d6d9e0;
+    --muted: #9ca0ab;
+    --line: #292c34;
+    --accent: #eb7bc4;
+    --link: #9eb5ff;
+    --needs-text: #e6a944;
+    --ok-text: #5ed49b;
+    --danger-text: #f28286;
+  }
+}
+* { box-sizing: border-box }
+html { scrollbar-color: var(--muted) var(--grp-bg); background: var(--grp-bg) }
+::selection { color: var(--bg); background: var(--ink) }
+body {
+  margin: 0;
+  padding: max(env(safe-area-inset-top), var(--anchor), var(--pad))
+    max(env(safe-area-inset-right), var(--edge)) max(env(safe-area-inset-bottom), var(--pad))
+    max(env(safe-area-inset-left), var(--edge));
+  color: var(--body);
+  font: var(--copy);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+main {
+  margin: auto;
+  max-width: var(--measure);
+  background: var(--bg);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--card-radius);
+  padding: var(--edge) var(--pad) var(--pad);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  min-height: var(--head);
+  color: var(--muted);
+}
+strong { font: var(--brand); color: var(--ink) }
+strong span { color: var(--accent) }
+.badge { font: var(--small); color: var(--muted) }
+section { --tone: var(--muted); padding-top: var(--group) }
+[data-state="verified"] { --tone: var(--ok-text) }
+[data-state="user"] { --tone: var(--needs-text) }
+[data-state="blocked"] { --tone: var(--danger-text) }
+.qr-block[hidden], .address-block[hidden], .copy-row[hidden], .phone-glyph[hidden] { display: none }
+h1 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap);
+  margin: 0;
+  color: var(--ink);
+  font: var(--title);
+  text-wrap: balance;
+}
+/* Same stroke language as the progress card chevron: 16px grid, currentColor, --stroke. */
+.phone-glyph {
+  flex: none;
+  width: var(--symbol);
+  height: var(--symbol);
+  align-self: center;
+  color: var(--tone);
+  stroke: currentColor;
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+p { margin: var(--gap) 0 var(--group); min-height: 1lh; color: var(--body) }
+.qr-block {
+  margin: var(--group) 0;
+  display: flex;
+  justify-content: center;
+}
+/* Static camera aim marks sit outside the white quiet zone, so they never touch decoding. */
+.qr-aim {
+  position: relative;
+  width: min(270px, 100%);
+  padding: var(--group);
+}
+.aim-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: var(--ring);
+  stroke-linecap: round;
+  overflow: visible;
+}
+.aim-marks path { vector-effect: non-scaling-stroke }
+/* Static high-contrast QR container: white quiet zone preserved in both themes, zero motion. */
+.qr-frame {
+  width: 100%;
+  background: var(--qr-bg);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--button-radius);
+  padding: var(--gap);
+  line-height: 0;
+}
+#qr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.address-block {
+  margin: var(--group) 0;
+  padding-top: var(--group);
+  border-top: var(--hair) solid var(--line);
+}
+.address-label {
+  display: block;
+  font: var(--small);
+  color: var(--muted);
+  margin-bottom: var(--unit);
+}
+.address-value {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--grp-bg);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--button-radius);
+  padding: var(--gap) var(--edge);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+/* Connected: the address is kept for reference only, so it drops the field look. */
+.address-value[data-plain] {
+  background: none;
+  border-color: transparent;
+  padding: 0;
+  color: var(--body);
+  user-select: text;
+}
+.address-value:focus-visible {
+  outline: var(--ring) solid var(--link);
+  outline-offset: var(--unit);
+}
+.copy-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--edge);
+  margin-top: var(--edge);
+}
+#copy-btn {
+  appearance: none;
+  border: var(--hair) solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font: var(--small);
+  min-width: min(100%, 8.5rem);
+  min-height: var(--target);
+  padding: 0 var(--group);
+  border-radius: var(--button-radius);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: background-color var(--change), opacity var(--change);
+}
+#copy-btn span {
+  display: inline-block;
+  transition: transform var(--press);
+}
+#copy-btn:focus-visible {
+  outline: var(--ring) solid var(--link);
+  outline-offset: var(--unit);
+}
+@media (hover: hover) {
+  #copy-btn:hover { opacity: 0.9 }
+}
+#copy-btn:active { opacity: 0.82; transition: none }
+#copy-btn:active span { transform: translateY(var(--hair)) }
+.copy-feedback {
+  font: var(--small);
+  color: var(--muted);
+  min-height: 1lh;
+}
+.copy-feedback[data-tone="ok"] { color: var(--ok-text) }
+.copy-feedback[data-tone="warn"] { color: var(--needs-text) }
+#action {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap);
+  margin-top: var(--group);
+  padding-top: var(--group);
+  border-top: var(--hair) solid var(--line);
+  font: var(--action);
+  color: var(--ink);
+}
+#action::before {
+  content: "○";
+  color: var(--tone);
+  flex: none;
+  min-width: var(--symbol);
+}
+[data-state="verified"] #action::before { content: "✓" }
+[data-state="user"] #action::before { content: "→" }
+[data-state="blocked"] #action::before { content: "!" }
+[data-state="cancelled"] #action::before { content: "×" }
+@media (prefers-reduced-motion: reduce) {
+  #copy-btn, #copy-btn span { transition: none }
+  #copy-btn:active span { transform: none }
+}

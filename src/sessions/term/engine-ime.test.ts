@@ -1,0 +1,230 @@
+// The input method layer's rules (engine-ime.ts), on the event sequences the two engines send. The e2e
+// (e2e/term-exit.spec.ts) runs the same sequences through a real terminal.
+import { describe, expect, it, vi } from "vitest";
+import { attachIme, ImeInput, MOBILE_HANGUL_HOLD_MS } from "./engine-ime";
+import type { Terminal } from "@xterm/xterm";
+
+function make() {
+  const sent: string[] = [];
+  const shown: (string | null)[] = [];
+  const ime = new ImeInput({ send: (d) => sent.push(d), show: (t) => shown.push(t) });
+  return { ime, sent, shown };
+}
+
+/** WebKit, macOS 2-Set Korean: a syllable's first jamo as insertText, then in-place edits, each with a 229 keydown. */
+function syllable(ime: ImeInput, steps: string[]) {
+  const took: boolean[] = [];
+  took.push(ime.input("insertText", steps[0], true), ime.input("insertText", steps[0]), ime.keydown({ key: "Process", keyCode: 229 }));
+  for (const s of steps.slice(1)) took.push(ime.input("insertReplacementText", s, true), ime.input("insertReplacementText", s), ime.keydown({ key: "Process", keyCode: 229 }));
+  return took;
+}
+
+describe("WebKit's 2-Set Korean (no composition events)", () => {
+  it("sends each syllable once, when the next one starts or a real key comes; xterm sees none of it", () => {
+    const { ime, sent } = make();
+    const took = [...syllable(ime, ["ㅇ", "아", "안", "안"]), ...syllable(ime, ["ㄴ", "녀", "녕", "녕"]), ...syllable(ime, ["ㅎ", "하", "핫", "하"])];
+    expect(took.every(Boolean)).toBe(true);
+    expect(sent).toEqual(["안", "녕"]);
+    // Enter right after the last syllable: the syllable first, then Enter is xterm's
+    expect(ime.keydown({ key: "Enter", keyCode: 13 })).toBe(false);
+    expect(sent).toEqual(["안", "녕", "하"]);
+  });
+
+  it("a space or a Latin key the input method passes through ends the syllable; their text stays xterm's", () => {
+    const { ime, sent } = make();
+    syllable(ime, ["ㅎ", "하", "한"]);
+    expect(ime.keydown({ key: " ", keyCode: 32 })).toBe(false);
+    expect(sent).toEqual(["한"]);
+    // the space's own insertText (xterm did not cancel the key) is xterm's to send
+    expect(ime.input("insertText", " ", true)).toBe(false);
+    expect(ime.input("insertText", " ")).toBe(false);
+    expect(ime.keydown({ key: "a", keyCode: 65 })).toBe(false);
+    expect(sent).toEqual(["한"]);
+  });
+
+  it("losing focus sends the syllable; the input method taking it back sends nothing", () => {
+    const { ime, sent, shown } = make();
+    syllable(ime, ["ㄱ", "그", "글"]);
+    ime.flush();
+    expect(sent).toEqual(["글"]);
+    expect(shown.at(-1)).toBeNull();
+    syllable(ime, ["ㄱ"]);
+    expect(ime.input("deleteContentBackward", null)).toBe(true);
+    ime.flush();
+    expect(sent).toEqual(["글"]);
+  });
+
+  it("modifiers alone keep the syllable open; an edit with nothing held is not taken", () => {
+    const { ime, sent } = make();
+    syllable(ime, ["ㅎ", "하"]);
+    expect(ime.keydown({ key: "Shift", keyCode: 16 })).toBe(false);
+    expect(sent).toEqual([]);
+    ime.flush();
+    expect(ime.input("insertReplacementText", "x", true)).toBe(false);
+    expect(ime.input("insertReplacementText", "x")).toBe(false);
+  });
+});
+
+describe("composition events (Chromium, and Japanese or Chinese everywhere)", () => {
+  it("sends a composition's text once, at its end", () => {
+    const { ime, sent, shown } = make();
+    ime.compositionStart();
+    for (const s of ["ㅎ", "하", "한"]) {
+      ime.compositionUpdate(s);
+      expect(ime.input("insertCompositionText", s, true)).toBe(true);
+      expect(ime.input("insertCompositionText", s)).toBe(true);
+    }
+    expect(shown.at(-1)).toBe("한");
+    ime.compositionEnd("한");
+    expect(sent).toEqual(["한"]);
+    expect(shown.at(-1)).toBeNull();
+  });
+
+  it("Enter while the last syllable is still composing sends the syllable first, and its late end sends nothing", () => {
+    const { ime, sent } = make();
+    ime.compositionStart();
+    ime.compositionUpdate("ㄱ");
+    ime.compositionUpdate("글");
+    expect(ime.keydown({ key: "Enter", keyCode: 13 })).toBe(false);
+    expect(sent).toEqual(["글"]);
+    // what Chromium sends after that Enter: input of an empty composition, then the end
+    expect(ime.input("insertCompositionText", "")).toBe(true);
+    ime.compositionEnd("글");
+    expect(sent).toEqual(["글"]);
+    // the next composition is sent again as usual
+    ime.compositionStart();
+    ime.compositionUpdate("요");
+    ime.compositionEnd("요");
+    expect(sent).toEqual(["글", "요"]);
+  });
+
+  it("keyCode 229 keys belong to the input method", () => {
+    const { ime } = make();
+    expect(ime.keydown({ key: "Process", keyCode: 229 })).toBe(true);
+    expect(ime.keydown({ key: "Enter", keyCode: 229 })).toBe(true);
+  });
+
+  it("losing focus mid-composition flushes preedit, ignores trailing compositionend, and keeps subsequent Korean working", () => {
+    const { ime, sent, shown } = make();
+    ime.compositionStart();
+    ime.compositionUpdate("한");
+    // focus leaves before (or without) compositionend firing (Windows WebView2 / focus bounce)
+    ime.flush();
+    expect(sent).toEqual(["한"]);
+    expect(shown.at(-1)).toBeNull();
+    // trailing compositionend from browser after focusout must not double-send "한"
+    ime.compositionEnd("한");
+    expect(sent).toEqual(["한"]);
+    // subsequent input (both direct insertText and a new composition) works normally
+    expect(ime.input("insertText", "a", false)).toBe(false);
+    ime.compositionStart();
+    ime.compositionUpdate("글");
+    ime.compositionEnd("글");
+    expect(sent).toEqual(["한", "글"]);
+  });
+});
+
+describe("mobile-only 400ms Hangul echo hold (rule 96)", () => {
+  it("holds committed Hangul in overlay for up to 400ms on mobile touch and clears early on echo, while leaving desktop untouched", () => {
+    vi.useFakeTimers();
+    try {
+      const sent: string[] = [];
+      const shown: (string | null)[] = [];
+      const mobile = new ImeInput({ send: (d) => sent.push(d), show: (t) => shown.push(t) }, { mobileHangulHold: true });
+
+      mobile.compositionStart();
+      mobile.compositionUpdate("한");
+      mobile.compositionEnd("한");
+      expect(sent).toEqual(["한"]);
+      expect(shown.at(-1)).toBe("한");
+
+      vi.advanceTimersByTime(MOBILE_HANGUL_HOLD_MS - 1);
+      expect(shown.at(-1)).toBe("한");
+      vi.advanceTimersByTime(1);
+      expect(shown.at(-1)).toBeNull();
+
+      // Early clear on PTY echo
+      mobile.compositionStart();
+      mobile.compositionUpdate("글");
+      mobile.compositionEnd("글");
+      expect(shown.at(-1)).toBe("글");
+      mobile.onEcho();
+      expect(shown.at(-1)).toBeNull();
+
+      // Non-Hangul on mobile clears immediately without 400ms hold
+      mobile.compositionStart();
+      mobile.compositionUpdate("abc");
+      mobile.compositionEnd("abc");
+      expect(shown.at(-1)).toBeNull();
+
+      // Desktop (default) clears immediately even for Hangul
+      const deskShown: (string | null)[] = [];
+      const desktop = new ImeInput({ send: () => {}, show: (t) => deskShown.push(t) });
+      desktop.compositionStart();
+      desktop.compositionUpdate("한");
+      desktop.compositionEnd("한");
+      expect(deskShown.at(-1)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("hides the composition overlay when scrolled up into history and repositions it on scroll back", () => {
+    const listeners = new Map<string, ((e: Event) => void)[]>();
+    const scrollCbs: (() => void)[] = [];
+    const classes = new Set<string>();
+    const view = {
+      classList: {
+        add: (c: string) => void classes.add(c),
+        remove: (c: string) => void classes.delete(c),
+      },
+      textContent: "",
+      style: {} as Record<string, string>,
+    };
+    const screen = { clientWidth: 400, clientHeight: 200 };
+    const ta = { setAttribute: () => {} };
+    const host = {
+      querySelector: (sel: string) => (sel === ".composition-view" ? view : sel === ".xterm-screen" ? screen : null),
+      addEventListener: (type: string, fn: (e: Event) => void) => {
+        listeners.set(type, [...(listeners.get(type) ?? []), fn]);
+      },
+      removeEventListener: () => {},
+      dispatchEvent: () => true,
+    } as unknown as HTMLElement;
+    const active = { baseY: 30, viewportY: 30, cursorX: 2, cursorY: 5 };
+    const term = {
+      cols: 40,
+      rows: 10,
+      textarea: ta,
+      options: { fontFamily: "monospace", fontSize: 13, theme: { foreground: "#fff", background: "#000" } },
+      buffer: { active },
+      input: () => {},
+      onRender: () => ({ dispose: () => {} }),
+      onScroll: (cb: () => void) => { scrollCbs.push(cb); return { dispose: () => {} }; },
+      onWriteParsed: () => ({ dispose: () => {} }),
+    } as unknown as Terminal;
+
+    const undo = attachIme(term, host);
+    const emit = (type: string, extra: Record<string, unknown> = {}) => {
+      const e = { target: ta, stopImmediatePropagation: () => {}, stopPropagation: () => {}, ...extra } as unknown as Event;
+      for (const fn of listeners.get(type) ?? []) fn(e);
+    };
+    emit("compositionstart");
+    emit("compositionupdate", { data: "한" });
+    expect(classes.has("active")).toBe(true);
+    expect(view.style.top).toBe("100px"); // row 5 * 20px
+
+    // User scrolls up 20 rows into history: cursor is off-screen (row 25 >= 10), overlay must hide
+    active.viewportY = 10;
+    for (const cb of scrollCbs) cb();
+    expect(classes.has("active")).toBe(false);
+    expect(view.textContent).toBe("");
+
+    // User scrolls back down near bottom: cursor row is visible at row 7 (30 + 5 - 28 = 7)
+    active.viewportY = 28;
+    for (const cb of scrollCbs) cb();
+    expect(classes.has("active")).toBe(true);
+    expect(view.style.top).toBe("140px");
+    undo();
+  });
+});

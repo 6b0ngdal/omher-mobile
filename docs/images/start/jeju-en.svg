@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="336" viewBox="0 0 560 336" lang="en">
+  <title>Jeju trip · Day one coastal walk moved from 9 AM to 2 PM</title>
+  <style>
+    :root {
+      --ink:#f3f4f6; --muted:#c0bfd0; --case:#191b20; --rim:#858394; --pink:#eb7bc4;
+      --night:#0d0e11; --bubble:#393541; --sea:#35416f; --foam:#aabfdb; --sun:#ffe0a6;
+      --sand:#ffb59d; --hill:#866c92; --sky:#776bb0; --rock:#252442; --stroke:2;
+      --font:system-ui,sans-serif;
+      --body:500 23px var(--font); --heading:700 24px var(--font); --label:500 20px var(--font);
+    }
+    .frame { fill:var(--case); stroke:var(--rim); stroke-width:var(--stroke) }
+    text { font:var(--body); fill:var(--ink) }
+    .title { font:var(--heading) }
+    .label { font:var(--label); fill:var(--muted) }
+    .change { font:var(--heading); fill:var(--pink) }
+    .line { fill:none; stroke:var(--foam); stroke-width:var(--stroke); stroke-linecap:round }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sand)"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="var(--foam)"/><stop offset="1" stop-color="var(--sea)"/>
+    </linearGradient>
+    <g id="bot">
+      <path fill="var(--pink)" d="M0 16Q0 0 14 0T28 16Q28 26 14 26T0 16"/>
+      <path stroke="var(--night)" stroke-linecap="round" stroke-width="4" d="M9 12v4m10-4v4"/>
+    </g>
+    <clipPath id="bay"><rect x="36" y="136" width="300" height="100" rx="10"/></clipPath>
+  </defs>
+  <rect class="frame" x="18" y="36" width="390" height="256" rx="16"/>
+  <use href="#bot" x="36" y="52"/>
+  <text class="title" x="74" y="74">Jeju</text>
+  <text class="label" x="268" y="74">PC</text>
+  <rect x="96" y="88" width="208" height="40" rx="16" fill="var(--bubble)"/>
+  <text x="112" y="116">Plan my trip.</text>
+  <g clip-path="url(#bay)">
+    <path fill="url(#sky)" d="M36 136H336V204H36z"/>
+    <circle cx="142" cy="180" r="21" fill="var(--sun)"/>
+    <path fill="var(--hill)" d="M36 162Q60 170 76 185L93 182 124 200 188 193 219 177 240 184 310 150 336 200H36Z"/>
+    <path fill="var(--rock)" d="M36 176L58 181 70 191 88 193 108 202H36Z"/>
+    <path fill="url(#water)" d="M36 200H336V236H36z"/>
+    <path class="line" d="M119 202h42m-33 4h26m-32 5h24m-10 5h16m-12 6h6" style="stroke:var(--sun)"/>
+    <path class="line" d="M48 211h29m-13 9h31m-7 9h24m62-21h15M82 155q7-4 12 3 2-8 10-8m68 12q5-4 9 2 2-6 7-6"/>
+    <path fill="var(--rock)" d="M142 236L184 216 202 217 238 195 278 191 306 173 336 168V236Z"/>
+    <path fill="var(--night)" d="M204 236L240 210 265 214 302 194 336 188V236Z"/>
+    <path fill="var(--ink)" d="M238 197L242 162H254L258 197ZM242 159v-8h12v8z"/>
+    <path fill="var(--pink)" d="M236 151l12-9 12 9ZM236 159h24v4h-24ZM240 173h16v9h-16Z"/>
+  </g>
+  <text x="36" y="272">9 AM · Coastal walk</text>
+  <path class="frame" d="M2 292H420Q414 308 392 308H30Q8 308 2 292Z"/>
+  <path fill="var(--rim)" d="M154 292h84q0 7-8 7h-68q-8 0-8-7"/>
+  <rect class="frame" x="320" y="6" width="232" height="324" rx="36"/>
+  <rect x="402" y="16" width="68" height="10" rx="5" fill="var(--night)"/>
+  <use href="#bot" x="336" y="40"/>
+  <text class="title" x="374" y="62">Jeju</text>
+  <text class="label" x="476" y="62">Phone</text>
+  <text class="label" x="336" y="104">9 AM walk</text>
+  <rect x="342" y="124" width="194" height="80" rx="20" fill="var(--bubble)"/>
+  <text x="354" y="156">Start day one<tspan x="354" dy="32">after lunch.</tspan></text>
+  <text class="label" x="336" y="242">Day one updated</text>
+  <text class="change" x="336" y="280">2 PM walk</text>
+  <path class="line" d="M398 314h76"/>
+</svg>

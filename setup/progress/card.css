@@ -1,0 +1,153 @@
+/* Isolated equivalents of the phone colour roles and task 17 type scale. */
+@font-face {
+  font-family: Oswald;
+  src: url(brand.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --grp-bg: #f8f9fa;
+  --raise: #eef0f3;
+  --ink: #111318;
+  --body: #272b35;
+  --muted: #555a66;
+  --line: #dadde4;
+  --accent: #b32872;
+  --link: #3b5bcc;
+  --needs-text: #8c5606;
+  --ok-text: #147244;
+  --danger-text: #c4343b;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", system-ui, sans-serif;
+  --title: 600 1.25rem/1.4 var(--font);
+  --action: 600 1rem/1.5 var(--font);
+  --copy: 400 .875rem/1.57143 var(--font);
+  --brand: 500 1.25rem/1.4 Oswald, var(--font);
+  --hair: 1px;
+  --ring: 2px;
+  --unit: 4px;
+  --gap: 8px;
+  --edge: 12px;
+  --group: 16px;
+  --pad: 24px;
+  --head: 48px;
+  --target: 44px;
+  --button: 36px;
+  --measure: 520px;
+  --anchor: min(18svh, 160px);
+  --card-radius: 14px;
+  --button-radius: 6px;
+  --stroke: 1.25;
+  --symbol: 1em;
+  --press: 100ms ease-out;
+  --change: 140ms ease-out;
+  --expand: 200ms ease-out;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0e11;
+    --grp-bg: #131418;
+    --raise: #191b20;
+    --ink: #f3f4f6;
+    --body: #d6d9e0;
+    --muted: #9ca0ab;
+    --line: #292c34;
+    --accent: #eb7bc4;
+    --link: #9eb5ff;
+    --needs-text: #e6a944;
+    --ok-text: #5ed49b;
+    --danger-text: #f28286;
+  }
+}
+* { box-sizing: border-box }
+html { scrollbar-color: var(--muted) var(--grp-bg); background: var(--grp-bg) }
+::selection { color: var(--bg); background: var(--ink) }
+body {
+  margin: 0;
+  padding: max(env(safe-area-inset-top), var(--anchor), var(--pad))
+    max(env(safe-area-inset-right), var(--edge)) max(env(safe-area-inset-bottom), var(--pad))
+    max(env(safe-area-inset-left), var(--edge));
+  color: var(--body);
+  font: var(--copy);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+main {
+  margin: auto;
+  max-width: var(--measure);
+  background: var(--bg);
+  border: var(--hair) solid var(--line);
+  border-radius: var(--card-radius);
+  padding: var(--edge) var(--pad) var(--gap);
+}
+header, summary, p, #action {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+header, summary { justify-content: space-between }
+header, p { flex-wrap: wrap; color: var(--muted) }
+header { min-height: var(--head) }
+strong { font: var(--brand); color: var(--ink) }
+strong span { color: var(--accent) }
+section { --tone: var(--muted); padding-block: var(--pad) }
+[data-state="running"], [data-state="recovering"] { --tone: var(--link) }
+[data-state="verified"], [data-state="skipped"] { --tone: var(--ok-text) }
+[data-state="user"], [data-state="stalled"] { --tone: var(--needs-text) }
+[data-state="blocked"] { --tone: var(--danger-text) }
+h1 { margin: 0; color: var(--ink); font: var(--title); text-wrap: balance }
+p { margin: var(--gap) 0 var(--pad); min-height: 1lh; column-gap: var(--group) }
+b { color: var(--body); font-weight: 600 }
+#action { font: var(--action); color: var(--ink); align-items: baseline }
+#action::before { content: "○"; color: var(--tone); flex: none; min-width: var(--symbol) }
+[data-state="verified"] #action::before, [data-state="skipped"] #action::before { content: "✓" }
+[data-state="user"] #action::before { content: "→" }
+[data-state="blocked"] #action::before, [data-state="stalled"] #action::before { content: "!" }
+[data-state="cancelled"] #action::before { content: "×" }
+details { border-top: var(--hair) solid var(--line); padding-top: var(--gap) }
+summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--target);
+  border-radius: var(--button-radius);
+  position: relative;
+  isolation: isolate;
+  color: var(--body);
+  font-weight: 500;
+  touch-action: manipulation;
+}
+summary::-webkit-details-marker { display: none }
+summary::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--target) - var(--button)) / 2) calc(-1 * var(--gap));
+  z-index: -1;
+  border-radius: inherit;
+  transition: background-color var(--change);
+}
+summary:focus-visible { outline: var(--ring) solid var(--link); outline-offset: var(--unit) }
+@media (hover: hover) {
+  summary:hover::before { background: var(--grp-bg) }
+}
+summary:active::before { background: var(--raise); transition: none }
+svg {
+  width: var(--group);
+  flex: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke);
+  fill: none;
+  transition: transform var(--expand);
+}
+details[open] svg { transform: rotate(180deg) }
+summary span { transition: transform var(--press) }
+summary:active span { transform: translateY(var(--hair)) }
+ol { margin: var(--gap) 0 var(--group); padding-inline-start: var(--pad) }
+li { padding: var(--unit) 0 var(--unit) var(--gap) }
+li::marker { color: var(--muted) }
+@media (prefers-reduced-motion: reduce) {
+  summary span, summary::before, svg { transition: none }
+  summary:active span { transform: none }
+}

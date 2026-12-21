@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="88" viewBox="0 0 288 88">
+  <title>1 · 2 · 3</title>
+  <style>
+    :root{--surface:#191b20;--rim:#9ca0ab;--ink:#f3f4f6;--accent:#eb7bc4;--line:2;--step:600 16px system-ui}
+    path,rect{fill:none;stroke:var(--ink);stroke-width:var(--line);stroke-linejoin:round;stroke-linecap:round}
+    rect{fill:var(--surface);stroke:var(--rim)}
+    text{font:var(--step);fill:var(--accent)}
+    .mark{stroke:var(--accent)}
+  </style>
+  <rect x="4" y="4" width="80" height="80" rx="10"/>
+  <rect x="104" y="4" width="80" height="80" rx="10"/>
+  <rect x="204" y="4" width="80" height="80" rx="10"/>
+  <text x="12" y="24">1</text><text x="112" y="24">2</text><text x="212" y="24">3</text>
+  <path d="M44 24l16 8v14q0 12-16 20-16-8-16-20V32Z M128 52v12h32V52 M224 30h40v28h-20l-8 8v-8h-12Z"/>
+  <path class="mark" d="M36 44l6 6 10-12 M144 24v28m-10-10 10 10 10-10 M236 44h16m-8-8v16"/>
+</svg>

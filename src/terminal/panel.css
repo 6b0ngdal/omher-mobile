@@ -1,0 +1,294 @@
+/* The bottom terminal panel. Quiet house style: one hairline on top, a thin tab strip, no cards, no shadows; the
+   tab in front is the selection gray. The terminal keeps its own theme background (--term-bg, set by applyLook). */
+.termpanel {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+  background: var(--term-bg, var(--bg));
+  transition: height var(--dur-panel) var(--ease-snappy), opacity var(--dur-focus) var(--ease-out-quint);
+}
+.termpanel.dragging {
+  transition: none;
+}
+.termpanel[hidden] {
+  display: none;
+}
+.termpanel-resizer {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  z-index: 6;
+  cursor: row-resize;
+}
+.termpanel-resizer:hover,
+.termpanel.dragging .termpanel-resizer,
+.termpanel-resizer:focus-visible {
+  background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat;
+  outline: none;
+}
+.termpanel.dragging,
+.termpanel.dragging * {
+  user-select: none;
+}
+.termpanel-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 6px 0 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 12px;
+}
+.termpanel-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.termpanel-tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+}
+.termpanel-tab:hover {
+  color: var(--ink);
+}
+.termpanel-tab.on {
+  background: var(--raise2);
+  color: var(--ink);
+}
+.termpanel-tab-name {
+  max-width: 180px;
+  padding: 0 4px 0 8px;
+  height: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+  font-family: var(--mono);
+  /* a mark: 11.5px on the desktop (its --fs-2xs is 11px), the bundle's mark floor on a phone */
+  font-size: max(11.5px, var(--fs-2xs));
+  color: inherit;
+}
+.termpanel-tab-x,
+.termpanel-ib {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-sm);
+  color: var(--quiet);
+}
+.termpanel-tab-x svg {
+  width: 9px;
+  height: 9px;
+}
+.termpanel-tab-x:hover,
+.termpanel-ib:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+.termpanel-bodies {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.termpanel .term-wrap {
+  --term-pad: 12px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: calc(var(--term-pad) * 0.5) calc(var(--term-pad) * 0.375) calc(var(--term-pad) * 0.25) var(--term-pad);
+  background: var(--term-bg, var(--bg));
+}
+.termpanel .term-wrap[hidden] {
+  display: none;
+}
+/* a tab's panes: nested flex boxes, a thin divider between each two */
+.termpanel-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.termpanel-layout[hidden] {
+  display: none;
+}
+.termpanel-split {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+.termpanel-split.col {
+  flex-direction: column;
+}
+.termpanel-part {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+.termpanel-divider {
+  flex: none;
+  position: relative;
+  background: var(--term-border, var(--line-soft));
+  z-index: 2;
+  transition: background var(--dur-focus) var(--ease-out-quint);
+}
+.termpanel-split.row > .termpanel-divider {
+  width: 1px;
+  cursor: col-resize;
+}
+.termpanel-split.col > .termpanel-divider {
+  height: 1px;
+  cursor: row-resize;
+}
+/* a wider grab area than the hairline it draws */
+.termpanel-divider::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+.termpanel-divider:hover,
+.termpanel-divider:focus-visible {
+  background: var(--line-strong);
+  outline: none;
+}
+/* several panes: the one with the keyboard shows by its cursor, the others are dimmed to the Settings › Terminal
+   value; no frame or shade, the 1px divider is the only edge (as TERMINALS splits) */
+.termpanel-layout {
+  --pane-dim: 0.72;
+}
+.termpanel .term-wrap.dim > .term-box {
+  opacity: var(--pane-dim);
+  transition: opacity 0.12s ease;
+}
+/* Active focus border & 140ms GPU-composited opacity focus pulse on bottom terminal splits */
+.termpanel-layout[data-focus-border="true"] .termpanel-body.focused::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 24px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent);
+}
+.termpanel-layout[data-focus-border="true"] .termpanel-body.focused::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.88;
+  box-shadow:
+    inset 0 2px 0 0 color-mix(in srgb, var(--accent) 82%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, var(--line-strong));
+}
+.termpanel-layout[data-focus-border="true"] .termpanel-body.focus-pulse::after {
+  animation: termpanel-focus-pulse var(--dur-focus) var(--ease-out-quint) both;
+}
+@keyframes termpanel-focus-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.88;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .termpanel,
+  .termpanel-divider,
+  .termpanel .term-wrap.dim > .term-box {
+    transition: none;
+  }
+  .termpanel-layout[data-focus-border="true"] .termpanel-body.focus-pulse::after {
+    animation: none;
+  }
+}
+.termpanel-tab-n {
+  margin-left: 4px;
+  font-size: 10px;
+  color: var(--quiet);
+}
+/* a shell in the tab rang while the tab was not in front (TERMINALS' bell colour) */
+.termpanel-ring {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: #e8a33c;
+  vertical-align: middle;
+}
+.termpanel-ib:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.termpanel .term-box {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+.termpanel .term-host {
+  position: absolute;
+  inset: 0;
+}
+.termpanel .term-host .xterm {
+  height: 100%;
+}
+.termpanel .term-host .xterm:not(.allow-transparency) .xterm-viewport {
+  background-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
+
+.termpanel-drop-error {
+  position: absolute;
+  inset: auto 8px 8px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  padding-inline-start: 10px;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.termpanel-drop-error .termpanel-ib {
+  min-width: 44px;
+  min-height: 44px;
+}
+.termpanel-close-error {
+  max-height: calc(100% - 54px);
+  overflow: auto;
+  z-index: 4;
+}
+.termpanel-retry {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+}

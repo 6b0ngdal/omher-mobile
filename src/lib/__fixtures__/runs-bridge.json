@@ -1,0 +1,530 @@
+{
+  "runs": [
+    {
+      "id": "dag:20261102_235818_fcfb1bdd/codex-coexist",
+      "kind": "dag",
+      "owner": {
+        "type": "bot",
+        "id": "kami"
+      },
+      "title": "Codex coexistence fixes",
+      "state": "done",
+      "nodes": [
+        {
+          "id": "t1-discovery",
+          "label": "T1 Discovery",
+          "deps": [],
+          "state": "failed",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "failed",
+              "reason": "Sample fence denied the test write",
+              "lane": "fanout",
+              "started": 1700000000.0,
+              "ended": 1700000010.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0,
+          "layer": 0
+        },
+        {
+          "id": "t2-status-update",
+          "label": "T2 Status Update",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000000.0,
+              "ended": 1700000010.0
+            }
+          ],
+          "category": "unspecified-high",
+          "route": "unspecified-high",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0,
+          "handoff": "t2-status-update.md",
+          "layer": 0
+        },
+        {
+          "id": "t1-hermes",
+          "label": "Codex skill discovery reads .agents/skills (Hermes)",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000020.0,
+              "ended": 1700000030.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000020.0,
+          "ended": 1700000030.0,
+          "handoff": "t1-hermes.md",
+          "repairOf": "t1-discovery",
+          "layer": 1
+        },
+        {
+          "id": "t4-fence",
+          "label": "T4 Fence",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000020.0,
+              "ended": 1700000030.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000020.0,
+          "ended": 1700000030.0,
+          "handoff": "t4-fence.md",
+          "repairOf": "t1-discovery",
+          "layer": 1
+        },
+        {
+          "id": "t3-doctor",
+          "label": "Doctor check for the Codex pack",
+          "deps": [
+            "t2-status-update"
+          ],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000040.0,
+              "ended": 1700000050.0
+            }
+          ],
+          "category": "unspecified-low",
+          "route": "unspecified-low",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000040.0,
+          "ended": 1700000050.0,
+          "handoff": "t3-doctor.md",
+          "layer": 1
+        },
+        {
+          "id": "t5-verify",
+          "label": "T5 Verify",
+          "deps": [
+            "t1-discovery",
+            "t2-status-update",
+            "t3-doctor"
+          ],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "retry",
+              "lane": "fanout",
+              "started": 1700000060.0,
+              "ended": 1700000070.0
+            },
+            {
+              "n": 2,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000090.0,
+              "ended": 1700000100.0
+            }
+          ],
+          "category": "review",
+          "route": "review",
+          "role": "verify",
+          "lane": "fanout",
+          "started": 1700000060.0,
+          "ended": 1700000100.0,
+          "handoff": "t5-verify.md",
+          "layer": 2
+        }
+      ],
+      "started": 1700000000.0,
+      "updated": 1700000100.0,
+      "goal": "Check the example scheduler.",
+      "ended": 1700000100.0
+    },
+    {
+      "id": "dag:20261102_235818_fcfb1bdd/codex-coexist-live",
+      "kind": "dag",
+      "owner": {
+        "type": "bot",
+        "id": "kami"
+      },
+      "title": "Codex coexistence (live)",
+      "state": "running",
+      "nodes": [
+        {
+          "id": "t1-discovery",
+          "label": "T1 Discovery",
+          "deps": [],
+          "state": "failed",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "failed",
+              "reason": "Sample fence denied the test write",
+              "lane": "fanout",
+              "started": 1700000000.0,
+              "ended": 1700000010.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0,
+          "layer": 0
+        },
+        {
+          "id": "t2-status-update",
+          "label": "T2 Status Update",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000000.0,
+              "ended": 1700000010.0
+            }
+          ],
+          "category": "unspecified-high",
+          "route": "unspecified-high",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0,
+          "handoff": "t2-status-update.md",
+          "layer": 0
+        },
+        {
+          "id": "t1-hermes",
+          "label": "Codex skill discovery reads .agents/skills (Hermes)",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000020.0,
+              "ended": 1700000030.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000020.0,
+          "ended": 1700000030.0,
+          "handoff": "t1-hermes.md",
+          "repairOf": "t1-discovery",
+          "layer": 1
+        },
+        {
+          "id": "t4-fence",
+          "label": "T4 Fence",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000020.0,
+              "ended": 1700000030.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000020.0,
+          "ended": 1700000030.0,
+          "handoff": "t4-fence.md",
+          "repairOf": "t1-discovery",
+          "layer": 1
+        },
+        {
+          "id": "t3-doctor",
+          "label": "Doctor check for the Codex pack",
+          "deps": [
+            "t2-status-update"
+          ],
+          "state": "running",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "open",
+              "lane": "fanout",
+              "started": 1700000040.0
+            }
+          ],
+          "category": "unspecified-low",
+          "route": "unspecified-low",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000040.0,
+          "layer": 1
+        },
+        {
+          "id": "t5-verify",
+          "label": "T5 Verify",
+          "deps": [
+            "t1-discovery",
+            "t2-status-update",
+            "t3-doctor"
+          ],
+          "state": "waiting",
+          "attempts": [],
+          "category": "review",
+          "route": "review",
+          "role": "verify",
+          "layer": 2
+        }
+      ],
+      "started": 1700000000.0,
+      "updated": 1700000050.0,
+      "goal": "OMH suggests checking the sample calendar."
+    },
+    {
+      "id": "dag:20261028_093610_1b12a114/route-hint-dedup",
+      "kind": "dag",
+      "owner": {
+        "type": "bot",
+        "id": "kami"
+      },
+      "title": "Route hint dedup",
+      "state": "done",
+      "nodes": [
+        {
+          "id": "implement",
+          "label": "Implement",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000000.0,
+              "ended": 1700000010.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0,
+          "handoff": "implement.md",
+          "layer": 0
+        },
+        {
+          "id": "verify",
+          "label": "Verify",
+          "deps": [
+            "implement"
+          ],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000020.0,
+              "ended": 1700000030.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000020.0,
+          "ended": 1700000030.0,
+          "handoff": "verify.md",
+          "layer": 1
+        }
+      ],
+      "started": 1700000000.0,
+      "updated": 1700000030.0,
+      "ended": 1700000030.0
+    },
+    {
+      "id": "dag:20261026_134438_3ae70257/omh-dap",
+      "kind": "dag",
+      "owner": {
+        "type": "bot",
+        "id": "kami"
+      },
+      "title": "omh-dap",
+      "state": "cancelled",
+      "nodes": [
+        {
+          "id": "phase-0",
+          "label": "Phase 0",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000000.0,
+              "ended": 1700000010.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0,
+          "handoff": "phase-0.md",
+          "layer": 0
+        },
+        {
+          "id": "phase-1",
+          "label": "Phase 1",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000000.0,
+              "ended": 1700000010.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0,
+          "handoff": "phase-1.md",
+          "layer": 0
+        },
+        {
+          "id": "phase-2",
+          "label": "Phase 2",
+          "deps": [],
+          "state": "done",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "accepted",
+              "lane": "fanout",
+              "started": 1700000000.0,
+              "ended": 1700000010.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0,
+          "handoff": "phase-2.md",
+          "layer": 0
+        },
+        {
+          "id": "phase-3",
+          "label": "Phase 3",
+          "deps": [],
+          "state": "cancelled",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "open",
+              "lane": "fanout",
+              "started": 1700000000.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "layer": 0
+        },
+        {
+          "id": "phase-4",
+          "label": "Phase 4",
+          "deps": [],
+          "state": "cancelled",
+          "attempts": [
+            {
+              "n": 1,
+              "outcome": "open",
+              "lane": "fanout",
+              "started": 1700000000.0
+            }
+          ],
+          "category": "build",
+          "route": "build",
+          "role": "build",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "layer": 0
+        }
+      ],
+      "started": 1700000000.0,
+      "updated": 1700000020.0,
+      "ended": 1700000020.0
+    }
+  ],
+  "handoffs": {
+    "dag:20261102_235818_fcfb1bdd/codex-coexist": {
+      "t2-status-update": "Sample result for t2-status-update: checks completed.\n",
+      "t1-hermes": "Sample result for t1-hermes: checks completed.\n",
+      "t4-fence": "Sample result for t4-fence: checks completed.\n",
+      "t3-doctor": "Sample result for t3-doctor: checks completed.\n",
+      "t5-verify": "Sample result for t5-verify: checks completed.\n"
+    },
+    "dag:20261102_235818_fcfb1bdd/codex-coexist-live": {
+      "t2-status-update": "Sample result for t2-status-update: checks completed.\n",
+      "t1-hermes": "Sample result for t1-hermes: checks completed.\n",
+      "t4-fence": "Sample result for t4-fence: checks completed.\n"
+    },
+    "dag:20261028_093610_1b12a114/route-hint-dedup": {
+      "implement": "Sample result for implement: checks completed.\n",
+      "verify": "Sample result for verify: checks completed.\n"
+    },
+    "dag:20261026_134438_3ae70257/omh-dap": {
+      "phase-0": "Sample result for phase-0: checks completed.\n",
+      "phase-1": "Sample result for phase-1: checks completed.\n",
+      "phase-2": "Sample result for phase-2: checks completed.\n"
+    },
+    "dag:20261108_213859_c9a97486/omher-v02": {}
+  }
+}

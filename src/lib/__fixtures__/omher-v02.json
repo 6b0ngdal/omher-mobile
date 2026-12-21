@@ -1,0 +1,67 @@
+{
+  "schema_version": "omh_dag/v1",
+  "session_id": "20261108_213859_c9a97486",
+  "run": "omher-v02",
+  "name": "omher-v02",
+  "defined_at": 1700000000,
+  "updated_at": 1700000060,
+  "nodes": [
+    {
+      "id": "t0-t3-runs",
+      "label": "T0 T3 Runs",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "open",
+          "lane": "fanout"
+        }
+      ],
+      "category": "unspecified-high",
+      "role": "build"
+    },
+    {
+      "id": "t7-t10-usage",
+      "label": "T7 T10 Usage",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "open",
+          "lane": "fanout"
+        }
+      ],
+      "category": "visual-engineering",
+      "role": "build"
+    },
+    {
+      "id": "t2-attach",
+      "label": "T2 Attach",
+      "depends_on": [],
+      "attempts": [
+        {
+          "n": 1,
+          "handed_out_at": 1700000000,
+          "outcome": "open",
+          "lane": "fanout"
+        }
+      ],
+      "category": "build",
+      "role": "build"
+    },
+    {
+      "id": "t9-verify",
+      "label": "T9 Verify",
+      "depends_on": [
+        "t0-t3-runs",
+        "t7-t10-usage",
+        "t2-attach"
+      ],
+      "attempts": [],
+      "category": "review",
+      "role": "verify"
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+/* Settings › Agents: the same groups as Settings › General (one bordered group per heading, rows inside), one
+   form group for Add agent, and one confirm card over the page. */
+.ag-row .st-kt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ag-meta {
+  gap: 10px;
+  align-items: center;
+  font-size: 11.5px;
+}
+.ag-tier {
+  white-space: nowrap;
+  /* one width for 메인 / 기본 제공 / ACP, so the state column starts on one x */
+  min-width: 64px;
+  text-align: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--body);
+  font-size: var(--fs-2xs);
+}
+.ag-tier.main {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.ag-state {
+  white-space: nowrap;
+  color: var(--quiet);
+  min-width: 82px;
+  text-align: right;
+}
+.ag-state.on {
+  color: var(--body);
+}
+.ag-cmd {
+  /* under the name, past the 16px mark and its gap */
+  padding-left: 24px;
+  font-family: var(--mono);
+  font-size: var(--fs-2xs) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 460px;
+}
+.ag-row .st-k .ag-cmd {
+  white-space-collapse: preserve;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ag-empty {
+  color: var(--quiet);
+  font-size: var(--fs-xs);
+}
+.ag-addrow {
+  justify-content: flex-start;
+}
+.ag-in {
+  height: 28px;
+  width: 280px;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+}
+.ag-in.mono {
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.ag-in:focus {
+  outline: none;
+  border-color: var(--line-strong);
+}
+.ag-formfoot {
+  gap: 12px;
+}
+.ag-quiet {
+  color: var(--quiet);
+  font-size: 11.5px;
+  margin: 0;
+}
+.ag-acts {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+/* the one primary action of a card: the neutral ink fill */
+.st-btn.ag-primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+.st-btn.ag-primary:hover:not(:disabled) {
+  background: var(--ink);
+  opacity: 0.9;
+}
+.st-btn.ag-danger {
+  color: var(--danger);
+}
+.ag-err {
+  margin: 8px 2px 0;
+  font-size: 12px;
+  color: var(--danger);
+}
+.ag-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  font-size: 12px;
+  color: var(--body);
+}
+.ag-confirm > span {
+  overflow-wrap: anywhere;
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.ag-scrim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: max(env(safe-area-inset-top), var(--vv-top, 0px)) 0 max(env(safe-area-inset-bottom), var(--vv-bottom, 0px));
+  grid-template-rows: minmax(0, 1fr);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.ag-scrim::backdrop {
+  background: transparent;
+}
+.ag-card {
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  width: min(480px, calc(100vw - 48px));
+  padding: 18px 18px 14px;
+  border-radius: var(--r-lg, 12px);
+  border: 1px solid var(--line-strong);
+  background: var(--raise, var(--bg));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--body);
+  font-size: 12.5px;
+}
+.ag-read {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 8px;
+}
+.ag-read > b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ag-card p {
+  margin: 0;
+}
+.ag-card-cmd {
+  display: block;
+  max-height: 40dvh;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--raise2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.ag-card-cmd.missing {
+  color: var(--quiet);
+}
+.ag-card .ag-acts {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+/* Add agent in a narrow page (the 900px window): label and hint over a full-width input, so no hint is squeezed into
+   a sliver and every row keeps the same shape */
+.ag-form {
+  container: agform / inline-size;
+}
+@container agform (max-width: 560px) {
+  .ag-form .st-row:not(.ag-formfoot) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .ag-form .st-row:not(.ag-formfoot) .st-v {
+    max-width: none;
+  }
+  .ag-form .ag-in {
+    width: 100%;
+  }
+}
+
+/* Wave 6 Vendor-Verified Agent Catalog & Health Check */
+.agc-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.agc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.agc-summary {
+  font-size: var(--fs-xs);
+  color: var(--body);
+  font-weight: 500;
+}
+.agc-refresh {
+  min-height: 30px;
+}
+.agc-list {
+  display: flex;
+  flex-direction: column;
+}
+.agc-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.agc-item:last-child {
+  border-bottom: 0;
+}
+.agc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.agc-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--ink);
+}
+.agc-prog {
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+  color: var(--quiet);
+}
+.agc-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+  color: var(--quiet);
+}
+.agc-badge.installed {
+  color: var(--ok, #16a34a);
+  border-color: color-mix(in srgb, var(--ok, #16a34a) 45%, var(--line));
+}
+.agc-badge.error {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+.agc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  min-width: 0;
+}
+.agc-ver,
+.agc-path {
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.agc-err {
+  color: var(--danger);
+  font-size: 11.5px;
+}
+.agc-caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.agc-cap {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--body);
+}
+.agc-install {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.agc-install-cmd {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+  color: var(--ink);
+  word-break: break-all;
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.agc-copy-error {
+  flex: 1 1 100%;
+  font-size: var(--fs-xs);
+  color: var(--danger-text);
+}
+.agc-copy {
+  flex: none;
+  min-height: 30px;
+}
+.agc-docs {
+  align-self: flex-start;
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  text-decoration: none;
+}

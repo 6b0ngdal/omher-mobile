@@ -1,0 +1,111 @@
+{
+  "read": {
+    "omh": "ok",
+    "board": {
+      "state": "ok",
+      "board": "default",
+      "boards": [
+        "default"
+      ],
+      "hermes_version_ok": true,
+      "min": "0.23.5",
+      "dispatcher_presence": "unknown",
+      "selection_capped": false,
+      "tasks": [
+        {
+          "id": "t_par00001",
+          "title": "Render calendar",
+          "status": "running",
+          "evidence": "running",
+          "lane": "running",
+          "assignee": "kami",
+          "parents": [],
+          "children": [],
+          "created_at": 1700000000,
+          "updated_at": 1700000030,
+          "started_at": 1700000001,
+          "completed_at": null,
+          "runs": 1,
+          "retry_pending": false,
+          "contract": null,
+          "worker": null
+        },
+        {
+          "id": "t_par00002",
+          "title": "Choose schedule",
+          "status": "blocked",
+          "evidence": "blocked",
+          "lane": "blocked",
+          "assignee": "kami",
+          "parents": [],
+          "children": [],
+          "created_at": 1700000000,
+          "updated_at": 1700000030,
+          "started_at": 1700000001,
+          "completed_at": null,
+          "runs": 1,
+          "retry_pending": false,
+          "contract": null,
+          "worker": null,
+          "block_kind": "needs_input",
+          "block_reason": "CI on #3300",
+          "block_reason_source": "blocked"
+        },
+        {
+          "id": "t_par00003",
+          "title": "Index samples",
+          "status": "ready",
+          "evidence": "not run",
+          "lane": "queued",
+          "assignee": "friren",
+          "parents": [],
+          "children": [],
+          "created_at": 1700000000,
+          "updated_at": 1700000030,
+          "started_at": null,
+          "completed_at": null,
+          "runs": 0,
+          "retry_pending": false,
+          "contract": null,
+          "worker": null
+        },
+        {
+          "id": "t_par00004",
+          "title": "Measure contrast",
+          "status": "done",
+          "evidence": "reported done",
+          "lane": "done",
+          "assignee": "kami",
+          "parents": [],
+          "children": [],
+          "created_at": 1700000000,
+          "updated_at": 1700000030,
+          "started_at": 1700000001,
+          "completed_at": 1700000030,
+          "runs": 1,
+          "retry_pending": false,
+          "contract": null,
+          "worker": null
+        }
+      ]
+    }
+  },
+  "words": {
+    "t_par00001": {
+      "status": "running",
+      "evidence": "running"
+    },
+    "t_par00002": {
+      "status": "blocked",
+      "evidence": "blocked"
+    },
+    "t_par00003": {
+      "status": "ready",
+      "evidence": "not run"
+    },
+    "t_par00004": {
+      "status": "done",
+      "evidence": "reported done"
+    }
+  }
+}

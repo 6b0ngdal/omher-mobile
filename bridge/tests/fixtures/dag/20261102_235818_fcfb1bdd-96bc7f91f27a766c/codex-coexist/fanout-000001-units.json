@@ -1,0 +1,24 @@
+{
+  "units": [
+    {
+      "unit_id": "t1-discovery",
+      "owner": "codex"
+    },
+    {
+      "unit_id": "t2-status-update",
+      "owner": "codex"
+    },
+    {
+      "unit_id": "t1-hermes",
+      "owner": "codex"
+    },
+    {
+      "unit_id": "t4-fence",
+      "owner": "codex"
+    },
+    {
+      "unit_id": "t3-doctor",
+      "owner": "codex"
+    }
+  ]
+}

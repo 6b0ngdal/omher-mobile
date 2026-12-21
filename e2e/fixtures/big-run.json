@@ -1,0 +1,700 @@
+{
+  "id": "dag:synthetic/big-run",
+  "kind": "dag",
+  "owner": {
+    "type": "bot",
+    "id": "default"
+  },
+  "title": "Big run",
+  "state": "running",
+  "nodes": [
+    {
+      "id": "p0-0",
+      "label": "Read input 1",
+      "deps": [],
+      "state": "done",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000000.0,
+      "ended": 1700000010.0,
+      "layer": 0
+    },
+    {
+      "id": "p0-1",
+      "label": "Read input 2",
+      "deps": [],
+      "state": "done",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000000.0,
+      "ended": 1700000010.0,
+      "layer": 0
+    },
+    {
+      "id": "p0-2",
+      "label": "Read input 3",
+      "deps": [],
+      "state": "done",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000000.0,
+      "ended": 1700000010.0,
+      "layer": 0
+    },
+    {
+      "id": "p0-3",
+      "label": "Read input 4",
+      "deps": [],
+      "state": "done",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000000.0,
+      "ended": 1700000010.0,
+      "layer": 0
+    },
+    {
+      "id": "p0-4",
+      "label": "Read input 5",
+      "deps": [],
+      "state": "done",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000000.0,
+      "ended": 1700000010.0,
+      "layer": 0
+    },
+    {
+      "id": "p0-5",
+      "label": "Read input 6",
+      "deps": [],
+      "state": "done",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000000.0,
+      "ended": 1700000010.0,
+      "layer": 0
+    },
+    {
+      "id": "p0-6",
+      "label": "Read input 7",
+      "deps": [],
+      "state": "done",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000000.0,
+      "ended": 1700000010.0,
+      "layer": 0
+    },
+    {
+      "id": "p0-7",
+      "label": "Read input 8",
+      "deps": [],
+      "state": "done",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "accepted",
+          "lane": "fanout",
+          "started": 1700000000.0,
+          "ended": 1700000010.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000000.0,
+      "ended": 1700000010.0,
+      "layer": 0
+    },
+    {
+      "id": "p1-0",
+      "label": "Build index 1",
+      "deps": [
+        "p0-0"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p1-1",
+      "label": "Build index 2",
+      "deps": [
+        "p0-1"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p1-2",
+      "label": "Build index 3",
+      "deps": [
+        "p0-2"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p1-3",
+      "label": "Build index 4",
+      "deps": [
+        "p0-3"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p1-4",
+      "label": "Build index 5",
+      "deps": [
+        "p0-4"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p1-5",
+      "label": "Build index 6",
+      "deps": [
+        "p0-5"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p1-6",
+      "label": "Build index 7",
+      "deps": [
+        "p0-6"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p1-7",
+      "label": "Build index 8",
+      "deps": [
+        "p0-7"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p1-8",
+      "label": "Build index 9",
+      "deps": [
+        "p0-7"
+      ],
+      "state": "running",
+      "attempts": [
+        {
+          "n": 1,
+          "outcome": "open",
+          "lane": "fanout",
+          "started": 1700000020.0
+        }
+      ],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "lane": "fanout",
+      "started": 1700000020.0,
+      "layer": 1
+    },
+    {
+      "id": "p2-0",
+      "label": "Check index 1",
+      "deps": [
+        "p1-0",
+        "p0-0"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 2
+    },
+    {
+      "id": "p2-1",
+      "label": "Check index 2",
+      "deps": [
+        "p1-1",
+        "p0-1"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 2
+    },
+    {
+      "id": "p2-2",
+      "label": "Check index 3",
+      "deps": [
+        "p1-2",
+        "p0-2"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 2
+    },
+    {
+      "id": "p2-3",
+      "label": "Check index 4",
+      "deps": [
+        "p1-3",
+        "p0-3"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 2
+    },
+    {
+      "id": "p2-4",
+      "label": "Check index 5",
+      "deps": [
+        "p1-4",
+        "p0-4"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 2
+    },
+    {
+      "id": "p2-5",
+      "label": "Check index 6",
+      "deps": [
+        "p1-5"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 2
+    },
+    {
+      "id": "p2-6",
+      "label": "Check index 7",
+      "deps": [
+        "p1-6"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 2
+    },
+    {
+      "id": "p2-7",
+      "label": "Check index 8",
+      "deps": [
+        "p1-7",
+        "p1-8"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 2
+    },
+    {
+      "id": "p3-0",
+      "label": "Validate report 1",
+      "deps": [
+        "p2-0"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 3
+    },
+    {
+      "id": "p3-1",
+      "label": "Validate report 2",
+      "deps": [
+        "p2-1"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 3
+    },
+    {
+      "id": "p3-2",
+      "label": "Validate report 3",
+      "deps": [
+        "p2-2"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 3
+    },
+    {
+      "id": "p3-3",
+      "label": "Validate report 4",
+      "deps": [
+        "p2-3"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 3
+    },
+    {
+      "id": "p3-4",
+      "label": "Validate report 5",
+      "deps": [
+        "p2-4"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 3
+    },
+    {
+      "id": "p3-5",
+      "label": "Validate report 6",
+      "deps": [
+        "p2-5"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 3
+    },
+    {
+      "id": "p3-6",
+      "label": "Validate report 7",
+      "deps": [
+        "p2-6"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 3
+    },
+    {
+      "id": "p3-7",
+      "label": "Validate report 8",
+      "deps": [
+        "p2-7"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 3
+    },
+    {
+      "id": "p4-0",
+      "label": "Bundle results 1",
+      "deps": [
+        "p3-0",
+        "p3-1"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 4
+    },
+    {
+      "id": "p4-1",
+      "label": "Bundle results 2",
+      "deps": [
+        "p3-2",
+        "p3-3"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 4
+    },
+    {
+      "id": "p4-2",
+      "label": "Bundle results 3",
+      "deps": [
+        "p3-4",
+        "p3-5"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 4
+    },
+    {
+      "id": "p4-3",
+      "label": "Bundle results 4",
+      "deps": [
+        "p3-6",
+        "p3-7"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 4
+    },
+    {
+      "id": "p5-4",
+      "label": "Merge bundles",
+      "deps": [
+        "p4-0",
+        "p4-1",
+        "p4-2",
+        "p4-3"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 5
+    },
+    {
+      "id": "p6-5",
+      "label": "Preview combined report",
+      "deps": [
+        "p5-4"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 6
+    },
+    {
+      "id": "p7-6",
+      "label": "Approve report",
+      "deps": [
+        "p6-5"
+      ],
+      "state": "waiting",
+      "attempts": [],
+      "category": "build",
+      "route": "build",
+      "role": "build",
+      "layer": 7
+    }
+  ],
+  "started": 1700000000.0,
+  "updated": 1700000100.0
+}

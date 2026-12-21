@@ -1,72 +1,49 @@
-# omher on Linux
+# Run OMHER Mobile on Linux x86_64
 
-omher ships for Linux x86_64 as an AppImage (one file, runs on most distributions with glibc 2.35 or newer, the
-Ubuntu 22.04 build host's) and a `.deb`. Both come from the `omher-v*` releases on GitHub, next to the macOS and
-Windows builds.
+For administrators with a trusted server bundle. This is a manual systemd deployment, not the automated setup request or a Desktop upgrade. [Check prerequisites](host-support.md) and [review phone privileges](../SECURITY.md) with the account owner first.
 
-## Install
+## Before installation
 
-One command, the same as on macOS:
+1. Confirm the owner and maintenance window. Keep a private backup of the existing installation, both service definitions, configuration and profiles. Record the current service users and state. If there is no verified rollback copy for an upgrade, postpone it.
+2. Use a fresh directory. Verify the publisher's signature using an independently trusted key and the instructions supplied with the artifact. Stop if provenance, signature or checksum is missing or fails. With the verified checksum list beside the archive, run `sha256sum -c SHA256SUMS.txt` and match the exact Linux archive. Extract it as the regular user and enter the directory containing `remote/` and `bin/omher-mobile`.
+3. Confirm an Access policy restricted to the intended user **before** exposing a route. Obtain the HTTPS origin without a path, Access team domain and application audience tag from the administrator. Check the existing DNS and tunnel mapping below. Do not change DNS or restart a shared tunnel as part of setup.
+
+## Install under the owner's account
+
+Use the regular account that owns Hermes. Set `ORIGIN`, `TEAM` and `AUD` privately in that shell to the confirmed values. Check the options first:
 
 ```sh
-curl -fsSL https://omher.app/omher | sh
+sh remote/install-service.sh --help
+sudo sh remote/install-service.sh "${ORIGIN:?}" "${TEAM:?}" "${AUD:?}"
 ```
 
-It installs Hermes and oh-my-hermes when they are missing, then downloads `omher-<version>-linux-x64.AppImage`,
-checks it against the release's `SHA256SUMS.txt`, puts it at `~/.local/bin/omher` (`OMH_APP_DIR` changes the
-folder), and writes `~/.local/share/applications/omher.desktop` plus the icon so omher shows up in the app menu.
-On a machine that is not x86_64 the app step is skipped with a note.
+The installer needs elevated privileges to write system files and enable services. The services normally run as `SUDO_USER`; `--user NAME` explicitly selects the account. Do not use `--as-root` unless the owner explicitly accepts giving the phone a root shell. The default installation directory is `/opt/omher-remote`. Keep `/etc/omher/remote.env` private: it contains separate phone and host tokens.
 
-By hand: download the AppImage from the release, `chmod +x` it and run it.
+A fresh installation checks the default profile and can build a missing `omh-tui` profile. It does not refresh an existing one. An upgrade or reinstall with retained `remote.env` skips provisioning. For a Bun install, the selected package version and `cacheTreeSha256` must match the cache directory in the same user's home. If the check fails, verify the installation and ownership; never pick an arbitrary cache, clone a bot or overwrite a profile.
 
-## What it needs
+## Verify in order
 
-- **WebKitGTK 4.1** (`libwebkit2gtk-4.1-0`), the system web view Tauri uses on Linux. GNOME and KDE desktops on
-  Ubuntu 22.04+, Debian 12+, Fedora 37+ and Arch have it.
-- **FUSE 2** to mount the AppImage (`libfuse2`, or `libfuse2t64` on Ubuntu 24.04). Without it, run
-  `./omher --appimage-extract-and-run`.
-- Hermes Agent on the same machine. omher looks for Hermes' Python at `~/.hermes/hermes-agent/venv/bin/python`
-  (or `HERMES_HOME`, or `OMHER_HERMES_PYTHON`), exactly as on macOS.
+```sh
+systemctl show omher-remote-web.service omher-remote-app.service -p User -p ActiveState -p NRestarts
+systemctl is-enabled omher-remote-web.service omher-remote-app.service
+```
 
-## Updates
+Check **both** units: correct user, active, enabled and no rising restart count. Then check each layer separately:
 
-The update button in the sidebar works on Linux too. The updater reads the same `omher-latest/latest.json`, whose
-`linux-x86_64` entry points at the release's AppImage and its `.sig`; it installs only a build signed with the
-key pinned in `tauri.conf.json`, then replaces the running AppImage file in place and restarts. `latest.json`
-carries no `.deb`, so a `.deb` install is updated by installing the next release's `.deb` by hand
-(`sudo apt install ./omher-<version>-linux-x64.deb`). In a `.deb` install the sidebar still says that a new version
-is out, but its card offers only Skip, Later and a link to the release page, with no download. An AppImage in a folder
-you cannot write is treated the same way.
+| Symptom | Next check |
+| --- | --- |
+| A unit exits | Inspect its journal locally, for example `journalctl -u omher-remote-app.service -n 50 --no-pager`. Check runtime libraries and account access. Do not paste raw logs into chat. |
+| Wrong site or DNS error | Match the hostname's proxied CNAME to the intended tunnel ID followed by `.cfargotunnel.com`. Confirm that the first matching ingress rule covers the whole hostname and targets `http://127.0.0.1:8797` or the configured local port. |
+| Cloudflare 1033 or HTTP 530 | Check connectors for that exact tunnel. A healthy neighboring tunnel proves nothing. Ask its operator to investigate. |
+| Login loop or unexpected public page | An unauthenticated visitor must not reach the app. Check team, audience and policy. After sign-in, require the actual app at the exact HTTPS origin with HTTP 200, not a login redirect or an unrelated page. Stop if anonymous access works. |
+| App opens but no reply | Confirm the intended bot is running, signed in and within its provider limit. Check **First hello** before retrying. |
 
-## What is different on Linux
+Have the owner [check a first reply](start/README.md) on the phone and reopen the same conversation. Service health and successful login do not test the model.
 
-- **Links** open with `xdg-open` (then `gio open`, `kde-open`). Inside an AppImage omher runs it without the
-  AppImage's bundled-library environment (`LD_LIBRARY_PATH`, `XDG_DATA_DIRS` and other entries under the mounted
-  image), because the host's opener and browser crash or pick the wrong handler with it
-  (`apps/omher/src-tauri/src/appimage.rs`).
-- **Terminal agents** (Claude Code, Codex, pi, ...) are found on `PATH`, then `~/.local/bin`, `~/.bun/bin`,
-  `~/.cargo/bin`, `~/.npm-global/bin`, `~/.volta/bin`, `~/.local/share/pnpm`, `/usr/local/bin` and the newest
-  nvm Node (`~/.nvm/versions/node/<v>/bin`), the same search as on macOS minus the app-bundle folders.
-- **The bridge** ships inside the AppImage at `usr/lib/omher/bridge/omher_bridge.py` and is found through Tauri's
-  resource folder, as on the other platforms. The bridge's Hermes Python, the agent CLIs, and the sign-in and
-  install commands get the same host environment as the link opener; AppRun's `PYTHONHOME` would otherwise send
-  the host Python into the image.
-- **Voice** (the composer's microphone; `docs/OMHER-BOUNDARY.md` rule 54). WebKitGTK keeps media capture off and
-  refuses a microphone request nobody answers, so on Linux omher's code turns on the webview's `enable-media-stream`
-  setting and answers the webview's permission request with Allow for the microphone only (the camera, the screen and
-  the rest keep WebKitGTK's own refusal); there is no prompt of its own. That code is built and its Rust tests run on
-  every pull request's Linux CI job, but it has not been run on a Linux desktop with a microphone yet. Capture also
-  depends on the distribution's WebKitGTK build and on the GStreamer plugins it needs, which omher cannot check from
-  the outside. When the window has no recording API, the microphone button is off and says so; when the button is on
-  and a press still fails, the line in the composer says why (no microphone, one in use, access refused): check the
-  desktop's sound settings and that a microphone is connected. Read aloud plays through the same webview.
+## Update, recover or remove
 
-## Troubleshooting
+- **Update:** verify the replacement bundle as above. With restart approval, insert `--allow-restart` before the origin in the install command. Keep the same account. Restarting web and app can interrupt chats and terminals. Repeat all checks afterward.
+- **Failed activation:** the installer attempts rollback. Recheck both units and the previous version before declaring recovery. If rollback is incomplete, stop, retain the printed backup paths and compare the saved tree, units and environment with the pre-change backup. Have the administrator restore them together during an approved outage. Never delete profiles to clear an installer error.
+- **Remove:** only with separate approval, run `sudo sh remote/install-service.sh --uninstall` from a trusted copy. Check that both units have stopped. The environment file and profiles remain; removal is not credential revocation. Ask the network owner to retire unused access separately.
 
-- *Known issue in 0.2.4*: the 0.2.4 AppImage opens its window but cannot reach any bot, because its bridge dies
-  with `No module named 'encodings'`. Fixed in the next release.
-
-- *Blank window*: some GPU drivers need `WEBKIT_DISABLE_DMABUF_RENDERER=1 omher`.
-- *Nothing happens on a link click*: check `xdg-open https://omher.app` works in a terminal; omher uses the same
-  handler.
-- *"AppImages require FUSE"*: install `libfuse2` (see above) or use `--appimage-extract-and-run`.
+[Back to OMHER Mobile](../README.md)

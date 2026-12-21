@@ -1,0 +1,12 @@
+nous: Nous · free tier
+  Example plan
+anthropic (4 credentials):
+  #1  limit oauth id=demo11 priority=1 manual rate-limited usage_limit (429) (2h 14m left) ←
+  #2  expired oauth id=demo12 priority=2 claude_code auth failed (re-auth may be required)
+  #3  ambient api_key id=demo13 priority=3 env:ANTHROPIC_API_KEY
+  #4  sk-example api_key id=9f8e7d priority=4 manual
+openai-codex (2 credentials):
+  #1  later oauth id=demo21 priority=1 manual exhausted (3d 4h left)
+  #2  ready oauth id=demo22 priority=2 manual exhausted (ready to retry)
+openrouter (1 credential):
+  #1  eyJ.example.invalid oauth id=demo31 priority=1 manual

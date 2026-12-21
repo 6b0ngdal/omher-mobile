@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs><linearGradient id="tide" x2="1" y2="1"><stop stop-color="#ffb5ce"/><stop offset="1" stop-color="#ee6292"/></linearGradient></defs>
+<g stroke="#262643" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path fill="url(#tide)" d="M9 59Q2 33 25 32C30 7 57 5 66 28Q96 17 89 54Q104 80 74 84Q49 97 24 83Q2 81 9 59Z"/><path fill="none" d="M34 30L41 24"/>
+<g transform="translate(50 52)" fill="#262643"><path d="M-7 9Q0 23 7 9Z" fill="none" stroke-width="3.5"/><ellipse cx="-16" cy="0" rx="4.3" ry="6" stroke="none"/><ellipse cx="-18.56" cy="10" rx="5" ry="2.8" fill="#fa526c" opacity=".55" stroke="none"/><ellipse cx="16" cy="0" rx="4.3" ry="6" stroke="none"/><ellipse cx="18.56" cy="10" rx="5" ry="2.8" fill="#fa526c" opacity=".55" stroke="none"/></g></g>
+</svg>

@@ -1,0 +1,59 @@
+{
+  "schema_version": "delegation_route_provenance/v1",
+  "records": [
+    {
+      "written_at": 1700000000,
+      "origin": "category",
+      "category": "review",
+      "wire_model": "old-model",
+      "provider": "claude-proxy",
+      "reasoning_effort": "high",
+      "session_id": "20261108_213859_c9a97486"
+    },
+    {
+      "written_at": 1700000001,
+      "origin": "category",
+      "category": "build",
+      "wire_model": "claude-opus-5-5",
+      "provider": "claude-proxy",
+      "reasoning_effort": "high",
+      "session_id": "20261108_213859_c9a97486"
+    },
+    {
+      "written_at": 1700000002,
+      "origin": "category",
+      "category": "visual-engineering",
+      "wire_model": "claude-opus-5-5",
+      "provider": "claude-proxy",
+      "reasoning_effort": "high",
+      "session_id": "20261108_213859_c9a97486"
+    },
+    {
+      "written_at": 1700000003,
+      "origin": "category",
+      "category": "quick",
+      "wire_model": "claude-opus-5-5",
+      "provider": "claude-proxy",
+      "reasoning_effort": "high",
+      "session_id": "20261108_213859_c9a97486"
+    },
+    {
+      "written_at": 1700000004,
+      "origin": "category",
+      "category": "unspecified-high",
+      "wire_model": "claude-opus-5-5",
+      "provider": "claude-proxy",
+      "reasoning_effort": "high",
+      "session_id": "20261108_213859_c9a97486"
+    },
+    {
+      "written_at": 1700000005,
+      "origin": "category",
+      "category": "review",
+      "wire_model": "claude-opus-5-5",
+      "provider": "claude-proxy",
+      "reasoning_effort": "high",
+      "session_id": "20261108_213859_c9a97486"
+    }
+  ]
+}

@@ -1,0 +1,649 @@
+/* Approval / clarify cards. Neutral gray; no brand gradient or pink (selection and actions stay gray). */
+.card {
+  background: var(--raise);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 9px 10px 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  /* about three quarters of the column; a narrow column (the side panel open) lends it up to 520px */
+  max-width: max(76%, min(100%, 520px));
+  font-size: 12px;
+}
+/* .card .card-title, not .card-title: a Korean title carries lang="ko", and [lang="ko"] (theme/base.css, same
+   specificity as a lone class) would otherwise win or lose on stylesheet order for overflow-wrap */
+.card .card-title {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+/* Hermes' own reason under a generic title (another language than English): one quiet line */
+.card-reason {
+  margin-top: -4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+/* A risky command gets a red rail and one warning line; the buttons stay exactly as they are. */
+.card.risky {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+.card-risk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--danger);
+}
+.card-risk-ic {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  flex: none;
+}
+.card-cmd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--body);
+  background: var(--bg);
+  border-radius: var(--r-sm);
+  padding: 6px 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow-y: auto;
+}
+/* plan mode's plan: rendered as an answer is, in its own scroll; the card keeps its width */
+.card-plan {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--body);
+  background: var(--bg);
+  border-radius: var(--r-sm);
+  padding: 7px 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.card:has(.card-plan) {
+  width: max(76%, min(100%, 520px));
+}
+/* the plan's own headings stay under the card's question */
+.card-plan h1,
+.card-plan h2,
+.card-plan h3,
+.card-plan h4 {
+  font-size: 12.5px;
+}
+.card-who {
+  margin-bottom: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-cwd {
+  margin-top: -2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.card-btn {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.card-btn:disabled {
+  opacity: 0.55;
+}
+.card-btn.soft {
+  background: var(--raise2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+/* Light theme: the card sits on a near-white page, so the buttons need a firmer edge to read as buttons. */
+[data-theme="light"] .card-btn.soft {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+[data-theme="light"] .card {
+  border-color: var(--line-strong);
+}
+.card-btn.soft:not(:disabled):hover {
+  background: var(--line-strong);
+}
+/* The approval buttons carry their meaning in colour, the same weight and order (Deny first): Deny in the danger
+   red, Allow once in the link violet, Allow for session in amber, since it allows more than this one command (never
+   green: the broadest choice must not read as the safe one). A tint fill and an edge of the colour, the label in it;
+   on hover the tint deepens. */
+.card-btn.soft.deny,
+.card-btn.soft.once,
+.card-btn.soft.session {
+  --tone: var(--danger);
+  background: color-mix(in srgb, var(--tone) 14%, var(--raise2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, transparent);
+  color: color-mix(in srgb, var(--tone) 80%, var(--ink));
+}
+.card-btn.soft.once {
+  --tone: var(--link);
+}
+.card-btn.soft.session {
+  --tone: #e8a33c;
+}
+[data-theme="light"] .card-btn.soft.session {
+  --tone: #9a5f06;
+}
+[data-theme="light"] .card-btn.soft.deny,
+[data-theme="light"] .card-btn.soft.once,
+[data-theme="light"] .card-btn.soft.session {
+  background: color-mix(in srgb, var(--tone) 9%, var(--bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 50%, transparent), 0 1px 0 rgba(0, 0, 0, 0.04);
+  color: color-mix(in srgb, var(--tone) 88%, var(--ink));
+}
+.card-btn.soft.deny:not(:disabled):hover,
+.card-btn.soft.once:not(:disabled):hover,
+.card-btn.soft.session:not(:disabled):hover {
+  background: color-mix(in srgb, var(--tone) 26%, var(--raise2));
+}
+[data-theme="light"] .card-btn.soft.deny:not(:disabled):hover,
+[data-theme="light"] .card-btn.soft.once:not(:disabled):hover,
+[data-theme="light"] .card-btn.soft.session:not(:disabled):hover {
+  background: color-mix(in srgb, var(--tone) 18%, var(--bg));
+}
+/* The one primary action of a card (Submit): the app's neutral primary, ink on page, as on the setup screen. Never
+   the accent gradient, and not the gray of a selected chip. */
+.card-btn.primary {
+  height: 26px;
+  padding: 0 16px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.card-btn.primary:not(:disabled):hover {
+  background: var(--body);
+}
+.card-ask {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.card-in {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 12px;
+  color: var(--ink);
+  outline: 0;
+}
+.card-in:focus {
+  border-color: var(--quiet);
+}
+.card-in::placeholder {
+  color: var(--quiet);
+}
+.card-err {
+  font-size: 11px;
+  color: var(--danger);
+}
+/* collapsed: one gray line */
+.card-line .line-t {
+  color: var(--muted);
+}
+.card-line-d {
+  color: var(--quiet);
+}
+/* an answered question: one "question → answer" line per question; a click shows the card as answered */
+.card-fold-w {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.line.card-fold {
+  height: auto;
+  min-height: 24px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  max-width: 100%;
+}
+.card-qa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  min-width: 0;
+}
+.card-qa-q {
+  min-width: 0;
+  flex: 0 1 auto;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-qa-to {
+  flex: none;
+  color: var(--quiet);
+}
+.card-qa-a {
+  min-width: 0;
+  flex: 0 1 auto;
+  color: var(--body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-fold:hover .card-qa-q,
+.card-fold:focus-visible .card-qa-q {
+  color: var(--body);
+}
+.card-answered .iv-chips {
+  pointer-events: none;
+}
+/* A card that has focus (Needs-you strip, ⌘J, or a click) shows a gray ring; its number keys work then only. */
+.card:focus {
+  outline: 0;
+}
+.card:focus-within {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 2px var(--line);
+}
+.card.risky:focus-within {
+  box-shadow: inset 3px 0 0 var(--danger), 0 0 0 2px var(--line);
+}
+.card-keys {
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.card:focus-within .card-keys {
+  opacity: 1;
+}
+
+/* Interview: several questions in one card, one Submit. Chips are gray; the selected one is a darker gray. */
+.iv {
+  gap: 9px;
+}
+.iv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.iv-q {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.iv-text {
+  color: var(--body);
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.iv-n {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border-radius: 4px;
+  background: var(--raise2);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.iv-hint {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+/* one choice per row, numbered, full width; long text wraps inside the card */
+.iv-chips {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding-left: 22px;
+  min-width: 0;
+}
+.iv-chips.flat {
+  padding-left: 0;
+}
+/* text fields line up with the rows: same indent, same right edge */
+.iv-q > .card-in {
+  flex: none;
+  margin-left: 22px;
+  width: calc(100% - 22px);
+}
+.iv-chip {
+  min-height: 26px;
+  padding: 4px 9px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--body);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+.iv-num {
+  flex: none;
+  min-width: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.iv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.iv-title {
+  font-weight: 500;
+}
+.iv-desc {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.iv-chip.on .iv-badge {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--quiet);
+}
+.iv-badge {
+  margin-left: 7px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--raise2);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.iv-chip:not(:disabled):hover {
+  background: var(--hover);
+}
+.iv-chip.on {
+  background: var(--seg-on);
+  color: var(--ink);
+  font-weight: 600;
+}
+[data-theme="light"] .iv-chip.on {
+  background: var(--raise2);
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+.iv-chip:disabled {
+  opacity: 0.55;
+}
+.iv-box {
+  flex: none;
+  margin-top: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--quiet);
+  display: inline-grid;
+  place-items: center;
+  font-size: 9px;
+  line-height: 1;
+}
+/* "Other…" is a chip like the rest (selected like the rest once it has text); its field takes the row under
+   the chips. Fields in the card rest on a firm edge, so a filled one and an empty one look the same. */
+.iv .card-in {
+  border-color: var(--line-strong);
+}
+.iv .card-in:focus {
+  border-color: var(--quiet);
+  box-shadow: 0 0 0 2px var(--line);
+}
+.iv .card-acts {
+  margin-top: 2px;
+}
+.iv-chips > .iv-other {
+  flex: none;
+  margin-top: 1px;
+}
+.iv-count {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Under a main-chat answer: the threads the bot opened ("→ thread: <title>") and its "Send this to …?" card. They start
+   at the bubbles' text column like the other cards; a link line is plain text, the title underlined on hover. */
+.thread > .row-threadLink,
+.thread > .row-threadRoute {
+  padding-left: calc(28px + 10px);
+}
+/* consecutive link lines are one tight list: no paragraph gap between them (the 24px line height is the spacing) */
+.thread > .row-threadLink + .row-threadLink {
+  margin-top: -18px;
+}
+:is(.row-assistant, .watch-page) + .row-threadLink,
+:is(.row-assistant, .watch-page) + .row-threadRoute,
+.row-threadLink + .row-threadRoute,
+.row-threadRoute + .row-threadLink {
+  margin-top: -8px;
+}
+.th-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  max-width: 100%;
+}
+.th-link .line-ic {
+  color: var(--muted);
+}
+/* the line's live half: the thread's state mark and its last line, cut to the column */
+.th-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.th-link .line-t {
+  flex: none;
+}
+.th-link .th-g {
+  flex: none;
+}
+.th-link-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+/* the title reads as a link the way the Slack/Discord link chips do (links.css .lk-t): a hairline underline at rest,
+   the full underline and ink on hover */
+.th-link-t {
+  color: var(--body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.th-link:hover .th-link-t,
+.th-link:focus-visible .th-link-t {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.th-route .th-route-q {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.th-route .th-route-l {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+.th-route .th-route-text {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A bot's message to another bot (BOUNDARY rule 59): the sender's card under its step, at the bubbles' text column, and
+   the teammate's message drawn as that bot's, with its name and a small Bot tag above it. Existing tokens only. */
+.thread > .row-botAsk {
+  padding-left: calc(28px + 10px);
+}
+.bm-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.bm-head .card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.bm-face {
+  flex: none;
+  border-radius: 50%;
+}
+.bm-face-none {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--line-strong);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.msg.a.face > .bm-face {
+  margin-top: 1px;
+}
+.bm-state {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+.bm-state.answered {
+  color: var(--ink);
+}
+.bm-state.failed,
+.bm-state.expired,
+.bm-state.uncertain {
+  color: var(--danger);
+}
+.bm-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--body);
+  line-height: 1.5;
+}
+.bm-text.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bm-more {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bm-more:hover {
+  color: var(--ink);
+}
+.bm-expect,
+.bm-outcome,
+.bm-reply-l {
+  font-size: 11px;
+  color: var(--muted);
+}
+.bm-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.bm-open {
+  align-self: flex-start;
+}
+.bm-from {
+  gap: 6px;
+}
+.bm-from-n {
+  color: var(--body);
+  font-weight: 600;
+}
+.bm-tag {
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--muted);
+}
