@@ -1,6 +1,12 @@
-# OMHER Mobile changes
+# Bongdal Pocket changes
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-21
+
+### Linux preview
+
+- The independent fork now uses the Bongdal Pocket name and app identifier. The repository URL and existing service names stay the same.
+- Verify the signed Linux x86_64 bundle before installing. Automated setup remains disabled.
+- Reports and release links now lead to this fork. Phones without an update feed show manual server update instructions.
 
 ### Phone use
 

@@ -1,11 +1,28 @@
-# Run OMHER Mobile on Linux x86_64
+# Run Bongdal Pocket on Linux x86_64
 
 For administrators with a trusted server bundle. This is a manual systemd deployment, not the automated setup request or a Desktop upgrade. [Check prerequisites](host-support.md) and [review phone privileges](../SECURITY.md) with the account owner first.
+
+## Verify the 1.0.0 preview
+
+Use an empty directory on Ubuntu 24.04 x86_64. Download `bongdal-pocket-1.0.0-linux-x86_64.tar.gz`, `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` from the [release page](https://github.com/6b0ngdal/omher-mobile/releases/tag/bongdal-pocket-v1.0.0). Save the [public key](https://raw.githubusercontent.com/6b0ngdal/omher-mobile/bongdal-pocket-v1.0.0/scripts/release-key.pem) as `release-key.pem`.
+
+Confirm the SHA-256 fingerprint of the public key file through an independently trusted channel before proceeding. The expected fingerprint is `4d735d4bb125c8b8763ff19fc8a4321e71a6a30a8f36a5d232618f3ff10e1e0d`. Use OpenSSL 3. Stop on any error.
+
+```sh
+(
+  set -eu
+  echo '4d735d4bb125c8b8763ff19fc8a4321e71a6a30a8f36a5d232618f3ff10e1e0d  release-key.pem' | sha256sum -c -
+  openssl pkeyutl -verify -pubin -inkey release-key.pem -rawin -in SHA256SUMS.txt -sigfile SHA256SUMS.txt.sig
+  sha256sum -c SHA256SUMS.txt
+)
+```
+
+The signed checksum must name exactly `bongdal-pocket-1.0.0-linux-x86_64.tar.gz`. GitHub’s automatic source archives do not include the compiled host. The extra signed `mobile.json` catalog is for tooling. The automated installer stays disabled for this preview.
 
 ## Before installation
 
 1. Confirm the owner and maintenance window. Keep a private backup of the existing installation, both service definitions, configuration and profiles. Record the current service users and state. If there is no verified rollback copy for an upgrade, postpone it.
-2. Use a fresh directory. Verify the publisher's signature using an independently trusted key and the instructions supplied with the artifact. Stop if provenance, signature or checksum is missing or fails. With the verified checksum list beside the archive, run `sha256sum -c SHA256SUMS.txt` and match the exact Linux archive. Extract it as the regular user and enter the directory containing `remote/` and `bin/omher-mobile`.
+2. After verifying the files above, extract the archive as the regular user with `tar -xzf bongdal-pocket-1.0.0-linux-x86_64.tar.gz` and run `cd bongdal-pocket-1.0.0-linux-x86_64`.
 3. Confirm an Access policy restricted to the intended user **before** exposing a route. Obtain the HTTPS origin without a path, Access team domain and application audience tag from the administrator. Check the existing DNS and tunnel mapping below. Do not change DNS or restart a shared tunnel as part of setup.
 
 ## Install under the owner's account
@@ -46,4 +63,4 @@ Have the owner [check a first reply](start/README.md) on the phone and reopen th
 - **Failed activation:** the installer attempts rollback. Recheck both units and the previous version before declaring recovery. If rollback is incomplete, stop, retain the printed backup paths and compare the saved tree, units and environment with the pre-change backup. Have the administrator restore them together during an approved outage. Never delete profiles to clear an installer error.
 - **Remove:** only with separate approval, run `sudo sh remote/install-service.sh --uninstall` from a trusted copy. Check that both units have stopped. The environment file and profiles remain; removal is not credential revocation. Ask the network owner to retire unused access separately.
 
-[Back to OMHER Mobile](../README.md)
+[Back to Bongdal Pocket](../README.md)

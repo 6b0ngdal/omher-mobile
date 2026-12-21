@@ -1,6 +1,6 @@
-# OMHER Mobile setup for agents
+# Bongdal Pocket setup for agents
 
-Guide id: `omher-mobile-install-agent/1` · [User guide](README.md)
+Guide id: `bongdal-pocket-install-agent/1` · [User guide](README.md)
 
 ## Check the request before changing anything
 

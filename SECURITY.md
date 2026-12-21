@@ -8,7 +8,7 @@ If the phone is lost, contact the administrator immediately to revoke access, re
 
 ## Threat model summary
 
-A connected phone holds the Linux user account's terminal. OMHER Mobile does not sandbox the shell or the coding CLIs that run under that user account.
+A connected phone holds the Linux user account's terminal. Bongdal Pocket does not sandbox the shell or the coding CLIs that run under that user account.
 
 Security boundaries are enforced at the server and bridge layers:
 

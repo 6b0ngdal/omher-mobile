@@ -53,3 +53,13 @@
   });
   play.hidden = false;
 }
+
+// Keep the archive usable offline. GitHub Pages serves the guides through the repository.
+if (location.hostname === "6b0ngdal.github.io") {
+  for (const link of document.querySelectorAll('a[href$=".md"]')) {
+    const path = new URL(link.href).pathname;
+    if (path.startsWith("/omher-mobile/")) {
+      link.href = "https://github.com/6b0ngdal/omher-mobile/blob/main/docs/" + path.slice("/omher-mobile/".length);
+    }
+  }
+}

@@ -1,6 +1,6 @@
 <div align="center">
 
-![OMHER Mobile — winged fox, Linux x86_64 host, browser client, MIT code](docs/images/start/mobile.svg)
+![Bongdal Pocket — winged fox, Linux x86_64 host, browser client, MIT code](docs/images/start/mobile.svg)
 
 # Your Hermes bots and terminals, on your phone.
 
@@ -13,7 +13,9 @@ Check a test run or pick up a chat you started at your desk.
 
 </div>
 
-**Manual setup only.** [Check your host](docs/host-support.md) before you start. The automated starter cannot yet verify its source.
+**Linux preview · 1.0.0** — [Download the signed server bundle](https://github.com/6b0ngdal/omher-mobile/releases/tag/bongdal-pocket-v1.0.0) · [Verify and install](docs/omher-linux.md) · [Try the interactive demo](https://6b0ngdal.github.io/omher-mobile/start/)
+
+**Manual setup only.** You need a Linux x86_64 host with Hermes, Oh My Hermes and a protected Cloudflare Access route. A signed-in phone can control the host account’s terminal. The automated starter is disabled.
 
 ## On your phone
 
@@ -31,7 +33,7 @@ Planning a trip to Jeju? If the forecast changes, open the original chat on your
 
 ![Jeju itinerary: move the walk from 9 AM to 2 PM.](docs/images/start/jeju-en.svg)
 
-[Phone quickstart](docs/start/README.md) · [Interactive example](docs/start/index.html)
+[Phone quickstart](docs/start/README.md) · [Interactive example](https://6b0ngdal.github.io/omher-mobile/start/)
 
 ### Reconnecting safely
 
@@ -49,16 +51,30 @@ The server bundle targets **Linux x86_64**. There are no native Windows or macOS
 uname -sm
 node --version
 python3 --version
-command -v systemctl dbus-run-session xvfb-run runuser flock
+command -v systemctl dbus-run-session xvfb-run Xvfb xauth runuser flock ps ss sudo openssl sha256sum tar
 ```
 
 You need `Linux x86_64`, Node.js 22 or newer, Python 3, and a path for each utility, plus the desktop runtime libraries and Cloudflare Access route listed in [host requirements](docs/host-support.md). When those pass, follow the [Linux installation runbook](docs/omher-linux.md) using a signed release bundle and verified `SHA256SUMS.txt`. Stop if you cannot verify the bundle.
+
+### Build from source
+
+On a clean Ubuntu 24.04 x86_64 build host, install Node.js 24, pnpm 12.18.0, stable Rust with Cargo, and the Linux development libraries. From a trusted checkout of the release tag, run the following in the repository root.
+
+```sh
+sudo apt-get install build-essential pkg-config libssl-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf
+pnpm install --frozen-lockfile
+cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+sh scripts/build-release-bundle.sh
+node scripts/first-run/package.mjs release-dist
+```
+
+The build produces a local archive and checksums in `release-dist/`. The rehearsal uses simulated hosts. Only the publisher can sign a reviewed candidate with the pinned key. Use a fresh output directory for each build. [Release verification](docs/omher-linux.md) covers the published files.
 
 ### With a coding agent
 
 If you use a coding agent on the host, ask for a read-only readiness check first:
 
-> Read INSTALL-AGENT.md and docs/host-support.md. Check whether this machine can run OMHER Mobile. List missing dependencies and explain the next step. Do not install anything, change settings, or print credentials.
+> Read INSTALL-AGENT.md and docs/host-support.md. Check whether this machine can run Bongdal Pocket. List missing dependencies and explain the next step. Do not install anything, change settings, or print credentials.
 
 `node setup/entry.mjs` currently exits with `official-unverified` by design. See the [agent setup guide](INSTALL-AGENT.md) for safe handoff rules.
 
@@ -76,7 +92,7 @@ Read the full [security policy](SECURITY.md) and [system boundaries](docs/OMHER-
 
 | I want to… | Read |
 | --- | --- |
-| Use OMHER Mobile from a phone browser | [Phone quickstart](docs/start/README.md) · [Interactive example](docs/start/index.html) |
+| Use Bongdal Pocket from a phone browser | [Phone quickstart](docs/start/README.md) · [Interactive example](https://6b0ngdal.github.io/omher-mobile/start/) |
 | Check Linux host, account, and Access prerequisites | [Host requirements](docs/host-support.md) · [Agent setup guide](INSTALL-AGENT.md) |
 | Install, update, or recover the Linux services | [Linux installation and recovery](docs/omher-linux.md) |
 | Review access controls or report a vulnerability | [Security policy](SECURITY.md) · [System boundaries](docs/OMHER-BOUNDARY.md) |

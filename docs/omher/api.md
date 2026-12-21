@@ -87,7 +87,7 @@ may run, which files it reads, and what it masks are all fixed in the bridge and
 [`docs/OMHER-BOUNDARY.md`](../OMHER-BOUNDARY.md). A client of this API gets exactly the app's power and no more: the
 same ops and the same refusals.
 
-In remote web mode (OMHER Mobile), `remote/server.mjs` tags every proxied `/bridge` upgrade with `X-Omher-Client: phone`
+In remote web mode (Bongdal Pocket), `remote/server.mjs` tags every proxied `/bridge` upgrade with `X-Omher-Client: phone`
 so `bridge/omher_bridge.py` (`PHONE_REFUSED_OPS`) refuses `bots.routes_set`. For `/bridge?link=` connections to remote
 peer bridges, `pipeFilteredPhoneBridge` also filters frames fail-closed before forwarding any byte upstream.
 
