@@ -1966,10 +1966,10 @@ class ReportAProblemAndTheInputTrace(unittest.TestCase):
 
     def test_the_address_and_its_bounds(self) -> None:
         report = self.REPORT.read_text(encoding="utf-8")
-        self.assertIn('export const ISSUE_URL = "https://github.com/6b0ngdal/omher-mobile/issues/new";', report)
+        self.assertIn('export const ISSUE_URL = "https://github.com/6b0ngdal/bongdal-pocket/issues/new";', report)
         self.assertIn('export const ISSUE_LABEL = "bug";', report)
         self.assertIn("export const REPORT_URL_MAX = 8000;", report)
-        self.assertIn("`https://github.com/6b0ngdal/omher-mobile/issues/new`", DOC.read_text(encoding="utf-8"))
+        self.assertIn("`https://github.com/6b0ngdal/bongdal-pocket/issues/new`", DOC.read_text(encoding="utf-8"))
         # every value goes through its check: versions are numbers only, the system and the CLIs from fixed lists
         self.assertIn("const version = versionNumbers(src.version);", report)
         self.assertIn("const v = versionNumbers(src.system?.version);", report)

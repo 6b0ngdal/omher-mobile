@@ -1,10 +1,10 @@
 # Continue a chat on your phone
 
-[Bongdal Pocket](../../README.md) · [Interactive example](https://6b0ngdal.github.io/omher-mobile/start/)
+[Bongdal Pocket](../../README.md) · [Interactive example](https://6b0ngdal.github.io/bongdal-pocket/start/)
 
 ![A phone message moves the coastal walk from 9 AM to 2 PM.](../images/start/jeju-en.svg)
 
-The Jeju itinerary above is an offline preview of picking up a desktop plan from your phone. On the [interactive example](https://6b0ngdal.github.io/omher-mobile/start/), open **Example · Read chat** for the transcript or tap **Step through** to highlight each turn at your own pace.
+The Jeju itinerary above is an offline preview of picking up a desktop plan from your phone. On the [interactive example](https://6b0ngdal.github.io/bongdal-pocket/start/), open **Example · Read chat** for the transcript or tap **Step through** to highlight each turn at your own pace.
 
 ## If you need a host
 

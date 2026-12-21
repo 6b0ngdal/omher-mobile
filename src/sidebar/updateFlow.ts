@@ -204,7 +204,7 @@ export function sizeParts(done: number, total: number | null): { done: string; t
 
 /** The release page of a version: the failed line links here (the manifest's notes say only "omher <version>"). */
 export function releaseUrl(version: string): string {
-  return `https://github.com/6b0ngdal/omher-mobile/releases/tag/bongdal-pocket-v${encodeURIComponent(version)}`;
+  return `https://github.com/6b0ngdal/bongdal-pocket/releases/tag/bongdal-pocket-v${encodeURIComponent(version)}`;
 }
 
 /** Skip this version, kept on this computer. */

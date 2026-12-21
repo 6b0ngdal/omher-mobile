@@ -60,7 +60,7 @@ describe("versions", () => {
   });
 
   it("links a version to its release page", () => {
-    expect(releaseUrl("1.2.5")).toBe("https://github.com/6b0ngdal/omher-mobile/releases/tag/bongdal-pocket-v1.2.5");
+    expect(releaseUrl("1.2.5")).toBe("https://github.com/6b0ngdal/bongdal-pocket/releases/tag/bongdal-pocket-v1.2.5");
   });
 });
 

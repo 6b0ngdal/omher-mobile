@@ -3,7 +3,7 @@ import { createHash, createPublicKey, verify } from "node:crypto";
 // Only an approved public repository (including owner) and its independently
 // pinned Ed25519 public key belong here. Never infer either from the request.
 export const official = Object.freeze({
-  repository: "https://github.com/6b0ngdal/omher-mobile",
+  repository: "https://github.com/6b0ngdal/bongdal-pocket",
   pin: "B9mv_Br0LwItGyWPn5Gmge_na2E_M5lyd4BHnDemhZM",
 });
 export const fixtureRepository = "https://releases.invalid/fixture/bongdal-pocket";

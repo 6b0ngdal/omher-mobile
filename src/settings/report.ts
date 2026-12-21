@@ -14,7 +14,7 @@
 import type { Lang } from "../i18n";
 
 /** The repository's new-issue page. */
-export const ISSUE_URL = "https://github.com/6b0ngdal/omher-mobile/issues/new";
+export const ISSUE_URL = "https://github.com/6b0ngdal/bongdal-pocket/issues/new";
 /** The label every report carries. */
 export const ISSUE_LABEL = "bug";
 /** The title the page opens with; the person writes the rest there. */

@@ -101,7 +101,7 @@ test("the dialog shows the exact text; unticking a line takes it out of the addr
   await expect(dlg).toHaveCount(0);
   expect(opened).toHaveLength(1);
   const url = opened[0]!;
-  expect(url.startsWith("https://github.com/6b0ngdal/omher-mobile/issues/new?title=Bongdal%20Pocket%3A%20&body=")).toBe(true);
+  expect(url.startsWith("https://github.com/6b0ngdal/bongdal-pocket/issues/new?title=Bongdal%20Pocket%3A%20&body=")).toBe(true);
   expect(url.endsWith("&labels=bug")).toBe(true);
   expect(bodyOf(url)).toBe(shown);
   expect(bodyOf(url)).not.toContain("Display language");

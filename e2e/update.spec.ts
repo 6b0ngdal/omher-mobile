@@ -44,7 +44,7 @@ type Plan = {
 
 // The popup navigates before page.route can see it. Serve just the expected tag in this test context.
 async function releasePopup(page: Page, button: ReturnType<Page["getByTestId"]>) {
-  const url = "https://github.com/6b0ngdal/omher-mobile/releases/tag/bongdal-pocket-v0.1.2";
+  const url = "https://github.com/6b0ngdal/bongdal-pocket/releases/tag/bongdal-pocket-v0.1.2";
   const navigations: string[] = [];
   await page.context().route(url, route => {
     const req = route.request();

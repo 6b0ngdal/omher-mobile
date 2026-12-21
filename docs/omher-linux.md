@@ -4,7 +4,7 @@ For administrators with a trusted server bundle. This is a manual systemd deploy
 
 ## Verify the 1.0.0 preview
 
-Use an empty directory on Ubuntu 24.04 x86_64. Download `bongdal-pocket-1.0.0-linux-x86_64.tar.gz`, `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` from the [release page](https://github.com/6b0ngdal/omher-mobile/releases/tag/bongdal-pocket-v1.0.0). Save the [public key](https://raw.githubusercontent.com/6b0ngdal/omher-mobile/bongdal-pocket-v1.0.0/scripts/release-key.pem) as `release-key.pem`.
+Use an empty directory on Ubuntu 24.04 x86_64. Download `bongdal-pocket-1.0.0-linux-x86_64.tar.gz`, `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` from the [release page](https://github.com/6b0ngdal/bongdal-pocket/releases/tag/bongdal-pocket-v1.0.0). Save the [public key](https://raw.githubusercontent.com/6b0ngdal/bongdal-pocket/bongdal-pocket-v1.0.0/scripts/release-key.pem) as `release-key.pem`.
 
 Confirm the SHA-256 fingerprint of the public key file through an independently trusted channel before proceeding. The expected fingerprint is `4d735d4bb125c8b8763ff19fc8a4321e71a6a30a8f36a5d232618f3ff10e1e0d`. Use OpenSSL 3. Stop on any error.
 
